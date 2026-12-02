@@ -55,7 +55,11 @@ jobs:
           stopifnot(requireNamespace("pxweb2r", quietly = TRUE))
           unlink(paketfil)
 
-      - name: Hämta, validera och exportera öppna data
+      - name: Hämta, validera och exportera statistik
+        id: hamtning
+        env:
+          NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
+          NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}
         run: Rscript r/uppdatera_webbdata.R
 
       - name: Spara ändrade webbdata på main
@@ -104,4 +108,12 @@ jobs:
           done
 
           echo "::error::GitHub Pages visar ännu inte de datafiler som sparades på main."
+          exit 1
+
+      - name: Flagga misslyckade hämtningar
+        if: always() && steps.hamtning.outputs.misslyckade != ''
+        env:
+          MISSLYCKADE: ${{ steps.hamtning.outputs.misslyckade }}
+        run: |
+          echo "::error::Följande indikatorer kunde inte uppdateras: $MISSLYCKADE"
           exit 1

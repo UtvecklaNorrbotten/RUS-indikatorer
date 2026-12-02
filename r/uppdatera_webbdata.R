@@ -6,16 +6,27 @@ library(tidyr)
 source("r/exportera_webbdata.R", encoding = "UTF-8")
 
 skript <- c(
+  "1.2/1" = "RUS_malbild_1.2_bostader.R",
+  "1.2/2" = "RUS_malbild_1.2_bostader.R",
+  "1.2/3" = "RUS_malbild_1.2_3.R",
+  "1.2/5" = "RUS_malbild_1.2_5.R",
   "4.3/2" = "RUS_malbild_4.3_2.R",
   "4.3/3" = "RUS_malbild_4.3_3.R"
 )
 indikatorer <- jsonlite::read_json("assets/indikatorer.json")[names(skript)]
 lan_kod <- "25"
 
+valda <- commandArgs(trailingOnly = TRUE)
+if (length(valda)) {
+  stopifnot(all(valda %in% names(indikatorer)))
+  indikatorer <- indikatorer[unique(valda)]
+}
+
 
 # ---- Hämta regionnamn från SCB:s PxWeb 2.0 ----
 
-region_meta <- pxweb2r::pxweb2_get_metadata("TAB5557")
+scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
+region_meta <- pxweb2r::pxweb2_get_metadata("TAB5557", base_url = scb_api)
 regionnamn <- unlist(region_meta$dimension$Region$category$label)
 regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
 saknade_regioner <- setdiff(regioner, names(regionnamn))
@@ -59,10 +70,12 @@ lagg_till_styrande_metadata <- function(df, styrande_kallor) {
 
 # ---- Hämta och validera webbstatistik ----
 
-exportera_webbdata(indikatorer, function(sida, installningar) {
+las_dataset <- function(sida, installningar) {
   message("Hämtar ", installningar$dataset, " för ", sida, ".")
   fil <- file.path("r", "malbilder", skript[[sida]])
-  resultat <- source(fil, local = new.env(), encoding = "UTF-8")$value
+  miljo <- new.env()
+  miljo$installningar <- installningar
+  resultat <- source(fil, local = miljo, encoding = "UTF-8")$value
   data <- resultat[[installningar$dataset]]
   datum <- attr(data, "tillganglighetsdatum", exact = TRUE)
 
@@ -77,11 +90,35 @@ exportera_webbdata(indikatorer, function(sida, installningar) {
     if (!all(tidigare_ar %in% data$Ar)) {
       stop(installningar$dataset, " saknar tidigare publicerade år.")
     }
-    if (!is.null(tidigare$updated) && datum < as.Date(tidigare$updated)) {
+    if (!is.null(tidigare$updated) && (is.na(datum) || datum < as.Date(tidigare$updated))) {
       stop(installningar$dataset, " har ett äldre källdatum än publicerade data.")
     }
   }
 
-  message("Källans uppdateringsdatum: ", datum)
+  message("Källans uppdateringsdatum: ", if (is.na(datum)) "saknas" else as.character(datum))
   list(data = data, datum = datum)
-})
+}
+
+misslyckade <- character()
+for (sida in names(indikatorer)) {
+  if (sida == "1.2/5" && !all(nzchar(Sys.getenv(c("NGP_CLIENT_ID", "NGP_CLIENT_SECRET"))))) {
+    message("Hoppar över 1.2/5. GitHub-hemligheterna för Lantmäteriets NGP behöver läggas till.")
+    next
+  }
+
+  tryCatch(
+    exportera_webbdata(indikatorer[sida], las_dataset),
+    error = function(fel) {
+      message("Fel för ", sida, ": ", conditionMessage(fel))
+      misslyckade <<- c(misslyckade, sida)
+    }
+  )
+}
+
+github_output <- Sys.getenv("GITHUB_OUTPUT")
+if (nzchar(github_output)) {
+  cat("misslyckade=", paste(misslyckade, collapse = " "), "\n",
+      sep = "", file = github_output, append = TRUE)
+} else if (length(misslyckade)) {
+  stop("Hämtning misslyckades för: ", paste(misslyckade, collapse = ", "))
+}

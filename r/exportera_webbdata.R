@@ -78,6 +78,7 @@ exportera_webbdata <- function(indikatorer, las_dataset) {
   for (sida in names(indikatorer)) {
     fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
     mal <- file.path(sida, "data.json")
+    dir.create(dirname(mal), recursive = TRUE, showWarnings = FALSE)
     if (!file.rename(fil, mal)) {
       stop("Kunde inte skriva ", mal, ".")
     }

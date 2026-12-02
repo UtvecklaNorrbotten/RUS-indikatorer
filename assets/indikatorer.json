@@ -1,4 +1,86 @@
 {
+  "1.2/1": {
+    "dataset": "Nybyggda_bostader",
+    "tableId": "TAB4193",
+    "title": "Färdigställda bostäder i nybyggda hus",
+    "unit": "Antal bostäder",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB4193",
+    "note": "I flerbostadshus ingår specialbostäder.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Hustyp",
+        "label": "Hustyp",
+        "total": "Totalt",
+        "totalLabel": "Samtliga hustyper"
+      },
+      {
+        "field": "Upplatelseform",
+        "label": "Upplåtelseform",
+        "total": "Totalt",
+        "totalLabel": "Samtliga upplåtelseformer"
+      }
+    ]
+  },
+  "1.2/2": {
+    "dataset": "Bostadsbestand",
+    "tableId": "TAB824",
+    "title": "Bostadsbestånd",
+    "unit": "Antal bostäder",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB824",
+    "note": "Bestånd per 31 december. Uppgifter för 1991–2012 är omräknade av SCB.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Hustyp",
+        "label": "Hustyp",
+        "total": "Totalt",
+        "totalLabel": "Samtliga hustyper"
+      },
+      {
+        "field": "Upplatelseform",
+        "label": "Upplåtelseform",
+        "total": "Totalt",
+        "totalLabel": "Samtliga upplåtelseformer"
+      }
+    ]
+  },
+  "1.2/3": {
+    "dataset": "Bostadsmarknadslage",
+    "title": "Bostadsmarknadsläget",
+    "unit": "Kommunens bedömning",
+    "source": "Boverkets bostadsmarknadsenkät via Kolada",
+    "sourceUrl": "https://www.boverket.se/sv/om-boverket/oppna-data/bostadsmarknadsenkaten/",
+    "note": "0 = underskott, 1 = balans, 2 = överskott. Saknat svar är null.",
+    "valueLabels": {
+      "0": "Underskott",
+      "1": "Balans",
+      "2": "Överskott"
+    },
+    "regionCodes": ["2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Grupp",
+        "label": "Grupp",
+        "total": "Hela kommunen",
+        "totalLabel": "Hela kommunen"
+      }
+    ]
+  },
+  "1.2/5": {
+    "dataset": "Digitala_detaljplaner",
+    "title": "Digitalt tillgängliggjorda detaljplaner",
+    "unit": "Antal planer",
+    "source": "Lantmäteriet – Nationella geodataplattformen",
+    "sourceUrl": "https://www.lantmateriet.se/sv/nationella-geodataplattformen/datamangder/detaljplan/",
+    "note": "Årets senaste ögonblicksbild av unika planobjekt i NGP. En nolla betyder att inga planobjekt hittades i NGP för kommunen.",
+    "regionCodes": ["2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": []
+  },
   "4.3/2": {
     "dataset": "Utsläpp_transport",
     "title": "Växthusgasutsläpp från transporter",

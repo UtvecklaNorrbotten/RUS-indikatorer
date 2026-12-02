@@ -17,13 +17,15 @@
         "field": "Hustyp",
         "label": "Hustyp",
         "total": "Totalt",
-        "totalLabel": "Samtliga hustyper"
+        "totalLabel": "Samtliga hustyper",
+        "compare": "Jämför hustyper"
       },
       {
         "field": "Upplatelseform",
         "label": "Upplåtelseform",
         "total": "Totalt",
-        "totalLabel": "Samtliga upplåtelseformer"
+        "totalLabel": "Samtliga upplåtelseformer",
+        "compare": "Jämför upplåtelseformer"
       }
     ]
   },
@@ -45,13 +47,15 @@
         "field": "Hustyp",
         "label": "Hustyp",
         "total": "Totalt",
-        "totalLabel": "Samtliga hustyper"
+        "totalLabel": "Samtliga hustyper",
+        "compare": "Jämför hustyper"
       },
       {
         "field": "Upplatelseform",
         "label": "Upplåtelseform",
         "total": "Totalt",
-        "totalLabel": "Samtliga upplåtelseformer"
+        "totalLabel": "Samtliga upplåtelseformer",
+        "compare": "Jämför upplåtelseformer"
       }
     ]
   },
@@ -74,7 +78,8 @@
         "field": "Grupp",
         "label": "Grupp",
         "total": "Hela kommunen",
-        "totalLabel": "Hela kommunen"
+        "totalLabel": "Hela kommunen",
+        "compare": "Jämför grupper"
       }
     ]
   },
@@ -84,6 +89,7 @@
     "rounding": {"step": 1},
     "map": "norrbotten-kommuner.json",
     "defaultView": "map",
+    "mapLabel": "Jämför kommuner",
     "awaitingFirstData": true,
     "title": "Digitalt tillgängliggjorda detaljplaner",
     "unit": "Antal planer",

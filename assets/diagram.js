@@ -114,7 +114,12 @@ export function lineChart(svg, onYear, onLeave) {
     const last = years.at(-1);
     const x = year => last === first ? (right + left) / 2 : left + (year - first) / (last - first) * (right - left);
     const y = value => bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
-    scales = { x, y, top, bottom, left, right };
+    const pointSpacing = valueLabels && series.length > 1
+      ? Math.min(7, (right - left) / Math.max(1, last - first) / series.length * 0.8)
+      : 0;
+    const offsets = new Map(series.map((line, i) => [line.id, (i - (series.length - 1) / 2) * pointSpacing]));
+    const pointX = (year, id) => x(year) + offsets.get(id);
+    scales = { x, pointX, y, top, bottom, left, right };
 
     svgNode(labels, "text", {
       x: 8, y: fontSize + 2, "font-family": profile.headingFont, "font-weight": 700
@@ -144,7 +149,7 @@ export function lineChart(svg, onYear, onLeave) {
         }
         segments.push(`${penDown ? "L" : "M"}${x(year)},${y(value)}`);
         penDown = true;
-        svgNode(group, "circle", { cx: x(year), cy: y(value), r: 2.7, fill: line.color });
+        svgNode(group, "circle", { cx: pointX(year, line.id), cy: y(value), r: 2.7, fill: line.color });
       }
       if (!valueLabels) svgNode(group, "path", {
         d: segments.join(" "), fill: "none", stroke: line.color,
@@ -159,7 +164,7 @@ export function lineChart(svg, onYear, onLeave) {
   function focus(year) {
     model.year = year;
     if (!focusLayer || !scales) return;
-    const { x, y, top, bottom } = scales;
+    const { x, pointX, y, top, bottom } = scales;
     focusLayer.replaceChildren();
     if (!model.years.includes(year)) return;
     svgNode(focusLayer, "line", {
@@ -170,7 +175,7 @@ export function lineChart(svg, onYear, onLeave) {
       const value = line.values.get(year);
       if (Number.isFinite(value)) {
         svgNode(focusLayer, "circle", {
-          cx: x(year), cy: y(value), r: 5, fill: line.color,
+          cx: pointX(year, line.id), cy: y(value), r: 5, fill: line.color,
           stroke: profile.white, "stroke-width": 1.6,
           opacity: model.selected && model.selected !== line.id ? 0.28 : 1
         });

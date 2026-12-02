@@ -82,7 +82,7 @@ export function lineChart(svg, onYear, onLeave) {
   function draw() {
     const { width, height } = svg.getBoundingClientRect();
     if (!model || width < 100 || height < 100) return;
-    const { years, series, unit, selected } = model;
+    const { years, series, unit, selected, valueLabels } = model;
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.setAttribute("font-family", profile.bodyFont);
@@ -95,11 +95,14 @@ export function lineChart(svg, onYear, onLeave) {
     const bottom = height - fontSize - 20;
     const maximum = Math.max(0, ...series.flatMap(line =>
       years.map(year => line.values.get(year)).filter(Number.isFinite)));
-    const axis = yAxis(maximum, model.integerTicks);
+    const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
+    const axis = valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
+      : { min: 0, ...yAxis(maximum, model.integerTicks) };
+    const tickLabel = tick => valueLabels?.[tick] ?? formatValue(tick);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
     const textWidth = svgNode(labels, "text");
     const tickWidths = axis.ticks.map(tick => {
-      textWidth.textContent = formatValue(tick);
+      textWidth.textContent = tickLabel(tick);
       return textWidth.getComputedTextLength();
     });
     textWidth.textContent = String(years.at(-1));
@@ -110,7 +113,7 @@ export function lineChart(svg, onYear, onLeave) {
     const first = years[0];
     const last = years.at(-1);
     const x = year => last === first ? (right + left) / 2 : left + (year - first) / (last - first) * (right - left);
-    const y = value => bottom - value / axis.max * (bottom - top);
+    const y = value => bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
     scales = { x, y, top, bottom, left, right };
 
     svgNode(labels, "text", {
@@ -122,7 +125,7 @@ export function lineChart(svg, onYear, onLeave) {
         x1: left, y1: row, x2: right, y2: row, stroke: tick === 0 ? profile.ink : profile.lightGray,
         "stroke-opacity": tick === 0 ? 0.32 : 1
       });
-      svgNode(labels, "text", { x: left - 9, y: row + fontSize / 3, "text-anchor": "end" }, formatValue(tick));
+      svgNode(labels, "text", { x: left - 9, y: row + fontSize / 3, "text-anchor": "end" }, tickLabel(tick));
     }
     for (const year of yearTicks(years, x, Math.max(48, yearWidth + 12))) {
       svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, String(year));
@@ -143,7 +146,7 @@ export function lineChart(svg, onYear, onLeave) {
         penDown = true;
         svgNode(group, "circle", { cx: x(year), cy: y(value), r: 2.7, fill: line.color });
       }
-      svgNode(group, "path", {
+      if (!valueLabels) svgNode(group, "path", {
         d: segments.join(" "), fill: "none", stroke: line.color,
         "stroke-width": selected === line.id ? 3.8 : 2.8,
         "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": line.dash

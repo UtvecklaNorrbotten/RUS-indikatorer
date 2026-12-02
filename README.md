@@ -4,6 +4,10 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 
 ## Publicerade indikatorsidor
 
+- [1.2/1 Färdigställda bostäder i nybyggda hus](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/)
+- [1.2/2 Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/)
+- [1.2/3 Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/)
+- [1.2/5 Digitalt tillgängliggjorda detaljplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
 
@@ -47,7 +51,7 @@ Hämtningen räknar unika planobjekt som går att hitta i NGP per kommun, oavset
 
 ## Förhandsgranska och bädda in
 
-Kör `python -m http.server 8000` i repo-roten och öppna `/4.3/2/` eller `/4.3/3/` på den lokala servern.
+Kör `python -m http.server 8000` i repo-roten och öppna en indikators sökväg, till exempel `/1.2/1/`, på den lokala servern.
 
 Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en beskrivande titel på ramen. Sidan anpassar sig till bredden och kan rullas i en kort ram. När modulen stödjer flexibel höjd kan den använda meddelandet `{ type: "rus:height", height }`. Hanteraren ska verifiera både publiceringens origin och att `event.source` är den aktuella ramens `contentWindow` innan höjden sätts.
 

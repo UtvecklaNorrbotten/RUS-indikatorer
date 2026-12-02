@@ -2,6 +2,9 @@
   "1.2/1": {
     "dataset": "Nybyggda_bostader",
     "tableId": "TAB4193",
+    "description": "Antal färdigställda bostäder per år.",
+    "rounding": {"step": 1},
+    "map": "norrbotten-kommuner.json",
     "title": "Färdigställda bostäder i nybyggda hus",
     "unit": "Antal bostäder",
     "source": "SCB",
@@ -27,6 +30,9 @@
   "1.2/2": {
     "dataset": "Bostadsbestand",
     "tableId": "TAB824",
+    "description": "Antal bostäder den 31 december varje år.",
+    "rounding": {"step": 1},
+    "map": "norrbotten-kommuner.json",
     "title": "Bostadsbestånd",
     "unit": "Antal bostäder",
     "source": "SCB",
@@ -51,11 +57,12 @@
   },
   "1.2/3": {
     "dataset": "Bostadsmarknadslage",
+    "description": "Kommunernas egna bedömningar i Boverkets bostadsmarknadsenkät.",
     "title": "Bostadsmarknadsläget",
     "unit": "Kommunens bedömning",
     "source": "Boverkets bostadsmarknadsenkät via Kolada",
     "sourceUrl": "https://www.boverket.se/sv/om-boverket/oppna-data/bostadsmarknadsenkaten/",
-    "note": "0 = underskott, 1 = balans, 2 = överskott. Saknat svar är null.",
+    "note": "Bedömningen avser vald grupp. Saknas betyder att en bedömning inte har publicerats för urvalet.",
     "valueLabels": {
       "0": "Underskott",
       "1": "Balans",
@@ -73,6 +80,11 @@
   },
   "1.2/5": {
     "dataset": "Digitala_detaljplaner",
+    "description": "Antal unika planobjekt som är tillgängliga i Nationella geodataplattformen.",
+    "rounding": {"step": 1},
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "awaitingFirstData": true,
     "title": "Digitalt tillgängliggjorda detaljplaner",
     "unit": "Antal planer",
     "source": "Lantmäteriet – Nationella geodataplattformen",

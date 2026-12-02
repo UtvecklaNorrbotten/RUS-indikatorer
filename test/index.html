@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUS – avancerat inbäddningstest</title>
+<style>
+:root{color-scheme:light;--green:#487629;--yellow:#dfaa26;--ink:#252423;--muted:#605e5c;--bg:#f8f9f6;--line:#d5d9d2;--blue:#4977a9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,select{font:inherit}button{cursor:pointer}
+#app{height:100%;min-height:0;display:flex;flex-direction:column;gap:6px;padding:clamp(5px,1vw,12px);overflow:hidden}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none;min-height:0}
+header .heading{min-width:0}h1{font-size:clamp(14px,1.7vw,22px);margin:0;font-weight:700;line-height:1.15}
+.sub{font-size:12px;color:var(--muted);margin:2px 0 0}.notice{font-size:11px;color:var(--muted);white-space:nowrap}
+.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:none}
+.controls label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+select,.btn{border:1px solid #bec7b8;border-radius:5px;background:#fff;padding:5px 7px;color:var(--ink);font-size:12px}
+.btn[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.panels{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(205px,.9fr);gap:9px;min-height:0;flex:1}
+.panel{min-width:0;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;flex-direction:column;padding:8px;overflow:hidden}
+.panelhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex:none}
+h2{font-size:13px;font-weight:650;margin:0}.hint{font-size:11px;color:var(--muted);margin:0}
+.chart{width:100%;min-height:0;flex:1;display:block;touch-action:pan-y}.chart text{font-family:inherit;fill:var(--muted)}
+.values{flex:none;display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:24px;padding-top:4px;border-top:1px solid #ecefeb;font-size:11px}
+.pill{display:inline-flex;gap:4px;align-items:center}.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.pill strong{font-variant-numeric:tabular-nums}.axis-rule{stroke:#e6e9e3;stroke-width:1}.trend{stroke-width:2.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.region-list{overflow:auto;min-height:0;display:grid;align-content:start;gap:3px;padding-top:5px}
+.region{display:grid;grid-template-columns:74px minmax(0,1fr) 40px;align-items:center;gap:6px;width:100%;padding:5px;border:1px solid transparent;border-radius:4px;background:transparent;text-align:left;font-size:12px}
+.region:hover,.region:focus-visible{background:#f1f5ed}.region[aria-pressed=true]{border-color:#9bb98a;background:#edf4e9}
+.bar{height:8px;background:#ecede9;border-radius:3px;overflow:hidden}.bar>span{display:block;height:100%;background:#a4bea0;border-radius:3px}.region[aria-pressed=true] .bar>span{background:var(--green)}
+.num{text-align:right;font-variant-numeric:tabular-nums}.mobile-tabs{display:none}.foot{flex:none;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
+@media(max-width:630px){#app{gap:4px;padding:5px}header{gap:5px}header .sub,.notice{display:none}.panels{display:block;flex:1;min-height:0}.panel{height:100%;padding:5px}.panel[hidden]{display:none}.mobile-tabs{display:flex;gap:5px;flex:none}.mobile-tabs button{font-size:11px;padding:4px 8px}h2{font-size:11px}.hint{display:none}.controls{gap:4px}.controls label{font-size:10px}select{font-size:11px;padding:3px}.values{font-size:10px;padding-top:2px;min-height:18px}.foot{display:none}}
+@media(max-height:320px){#app{gap:3px;padding:4px}header{display:none}.panel{padding:4px}.panelhead{display:none}.controls{gap:3px}.mobile-tabs button{padding:3px 6px}.values{min-height:18px}.foot{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="heading"><h1>RUS – interaktivt stresstest</h1><p class="sub">Kopplade visualiseringar, filtrering, pekskärm och responsiv layout</p></div><div class="notice">Syntetiska testvärden · inte officiell statistik</div></header>
+<div class="controls">
+<label>Serie <select id="category" aria-label="Välj indikator"><option value="andel">Andel (%)</option><option value="index">Index (2020 = 100)</option></select></label>
+<label>Period <select id="period" aria-label="Välj period"><option value="all">2016–2025</option><option value="recent">2021–2025</option></select></label>
+<button class="btn" id="reset" type="button">Återställ</button>
+</div>
+<nav class="mobile-tabs" aria-label="Diagramvy"><button class="btn" id="tab-line" aria-pressed="true" type="button">Utveckling</button><button class="btn" id="tab-region" aria-pressed="false" type="button">Jämför områden</button></nav>
+<main class="panels">
+<section class="panel" id="line-panel" aria-label="Historisk utveckling"><div class="panelhead"><h2>Utveckling över tid</h2><p class="hint">För musen över eller tryck på linjen · klicka på område för att byta</p></div>
+<svg id="trend-chart" class="chart" role="img" aria-label="Linjediagram över valda områdets utveckling jämfört med riket"></svg>
+<div class="values" aria-live="polite"><strong id="year-label">2025</strong><span class="pill"><span class="dot" style="background:var(--green)"></span><span id="region-label">Luleå</span>: <strong id="region-value"></strong></span><span class="pill"><span class="dot" style="background:var(--yellow)"></span>Riket: <strong id="national-value"></strong></span></div>
+</section>
+<section class="panel" id="region-panel" aria-label="Jämförelse mellan områden"><div class="panelhead"><h2>Jämför områden</h2><p class="hint" id="region-year">Värden för 2025</p></div><div id="region-list" class="region-list" role="group" aria-label="Välj område"></div></section>
+</main>
+<footer class="foot"><span>TESTMILJÖ · Alla värden är påhittade · Inga externa datakällor</span><span id="dimensions"></span></footer>
+</div>
+<script>
+"use strict";
+const years=Array.from({length:10},(_,i)=>2016+i);
+const names=["Luleå","Piteå","Boden","Kiruna","Gällivare","Kalix","Haparanda","Älvsbyn"];
+const colors={selected:"#487629",national:"#dfaa26"};
+const base={Luleå:63,Piteå:60,Boden:57,Kiruna:66,Gällivare:55,Kalix:54,Haparanda:50,Älvsbyn:52};
+const trends={Luleå:.9,Piteå:.4,Boden:1.2,Kiruna:-.1,Gällivare:.7,Kalix:.15,Haparanda:.65,Älvsbyn:.35};
+const data={};
+for(const name of names) data[name]=years.map((y,i)=>+(base[name]+trends[name]*i+Math.sin(i*1.6+names.indexOf(name))*.9).toFixed(1));
+data.Riket=years.map((y,i)=>+(60+i*.6+Math.sin(i*.9)*.35).toFixed(1));
+let selected="Luleå",activeIndex=9,mobileView="line";
+const $=s=>document.querySelector(s);
+const svg=$("#trend-chart"),list=$("#region-list");
+const fmt=n=>n.toLocaleString("sv-SE",{maximumFractionDigits:1,minimumFractionDigits:1});
+function value(name,index){let v=data[name][index];return $("#category").value==="index"?100*v/data[name][0]:v}
+function unit(){return $("#category").value==="index"?"":" %"}
+function activeYears(){return $("#period").value==="recent"?years.slice(5):years}
+function render(){
+ const visible=activeYears(),indices=visible.map(y=>years.indexOf(y));
+ if(!indices.includes(activeIndex))activeIndex=indices.at(-1);
+ const w=Math.max(210,svg.clientWidth),h=Math.max(75,svg.clientHeight),mobile=w<450;
+ const margin={left:mobile?27:38,right:mobile?7:15,top:mobile?6:15,bottom:mobile?20:27},pw=w-margin.left-margin.right,ph=h-margin.top-margin.bottom;
+ const all=indices.flatMap(i=>[value(selected,i),value("Riket",i)]),min=Math.floor((Math.min(...all)-3)/5)*5,max=Math.ceil((Math.max(...all)+3)/5)*5;
+ const x=i=>margin.left+(indices.indexOf(i)/(indices.length-1||1))*pw;
+ const y=v=>margin.top+(max-v)/(max-min||1)*ph;
+ const path=name=>indices.map((i,j)=>(j?"L":"M")+x(i).toFixed(1)+" "+y(value(name,i)).toFixed(1)).join(" ");
+ let content="";
+ for(let n=0;n<=3;n++){let v=min+(max-min)*n/3,py=y(v);content+='<line class="axis-rule" x1="'+margin.left+'" x2="'+(w-margin.right)+'" y1="'+py+'" y2="'+py+'"/><text font-size="'+(mobile?9:11)+'" x="'+(margin.left-4)+'" y="'+(py+3)+'" text-anchor="end">'+Math.round(v)+'</text>'}
+ let stride=visible.length>7?2:1;
+ indices.forEach((i,j)=>{if(j%stride===0||j===indices.length-1){content+='<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="middle" font-size="'+(mobile?9:11)+'">'+years[i]+'</text>'}});
+ content+='<path class="trend" d="'+path("Riket")+'" stroke="'+colors.national+'"/><path class="trend" d="'+path(selected)+'" stroke="'+colors.selected+'"/>';
+ const ax=x(activeIndex),ay=y(value(selected,activeIndex)),by=y(value("Riket",activeIndex));
+ content+='<line x1="'+ax+'" x2="'+ax+'" y1="'+margin.top+'" y2="'+(h-margin.bottom)+'" stroke="#828c7d" stroke-width="1" stroke-dasharray="3,3"/>';
+ content+='<circle cx="'+ax+'" cy="'+ay+'" r="'+(mobile?3:4)+'" fill="'+colors.selected+'" stroke="white" stroke-width="1.5"/><circle cx="'+ax+'" cy="'+by+'" r="'+(mobile?3:3.5)+'" fill="'+colors.national+'" stroke="white" stroke-width="1.5"/>';
+ content+='<rect x="'+margin.left+'" y="'+margin.top+'" width="'+pw+'" height="'+ph+'" fill="transparent" style="cursor:crosshair" id="hit"/>';
+ svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.innerHTML=content;
+ $("#year-label").textContent=years[activeIndex];$("#region-label").textContent=selected;$("#region-value").textContent=fmt(value(selected,activeIndex))+unit();$("#national-value").textContent=fmt(value("Riket",activeIndex))+unit();$("#region-year").textContent="Värden för "+years[activeIndex];
+ const ranked=[...names].sort((a,b)=>value(b,activeIndex)-value(a,activeIndex));
+ const maxBar=Math.max(...ranked.map(n=>value(n,activeIndex)));
+ list.innerHTML=ranked.map(name=>'<button type="button" class="region" aria-pressed="'+(name===selected)+'" data-region="'+name+'"><span>'+name+'</span><span class="bar"><span style="width:'+Math.max(3,100*value(name,activeIndex)/maxBar)+'%"></span></span><span class="num">'+fmt(value(name,activeIndex))+'</span></button>').join("");
+ list.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{selected=button.dataset.region;render();if(innerWidth<=630)toggle("line")}));
+ svg.querySelector("#hit").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){updateYear(e,indices,margin.left,pw,w)}});
+ svg.querySelector("#hit").addEventListener("pointerdown",e=>updateYear(e,indices,margin.left,pw,w));
+ $("#dimensions").textContent=Math.round(innerWidth)+" × "+Math.round(innerHeight)+" px";
+}
+function updateYear(e,indices,left,pw,w){const rect=svg.getBoundingClientRect();const px=(e.clientX-rect.left)*w/rect.width;const j=Math.max(0,Math.min(indices.length-1,Math.round((px-left)/pw*(indices.length-1))));if(activeIndex!==indices[j]){activeIndex=indices[j];render()}}
+function toggle(view){mobileView=view;const isLine=view==="line";$("#line-panel").hidden=!isLine;$("#region-panel").hidden=isLine;$("#tab-line").setAttribute("aria-pressed",isLine);$("#tab-region").setAttribute("aria-pressed",!isLine);requestAnimationFrame(render)}
+$("#tab-line").addEventListener("click",()=>toggle("line"));$("#tab-region").addEventListener("click",()=>toggle("region"));
+$("#category").addEventListener("change",render);$("#period").addEventListener("change",render);
+$("#reset").addEventListener("click",()=>{selected="Luleå";activeIndex=9;$("#period").value="all";$("#category").value="andel";toggle("line")});
+const observer=new ResizeObserver(()=>render());observer.observe($("#app"));observer.observe(svg);
+window.addEventListener("resize",()=>{if(innerWidth>630){$("#line-panel").hidden=false;$("#region-panel").hidden=false}else toggle(mobileView);render()});
+if(innerWidth<=630)toggle("line");else render();
+</script>
+</body></html>

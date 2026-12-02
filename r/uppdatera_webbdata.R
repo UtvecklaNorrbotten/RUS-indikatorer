@@ -10,6 +10,10 @@ skript <- c(
   "1.2/2" = "RUS_malbild_1.2_bostader.R",
   "1.2/3" = "RUS_malbild_1.2_3.R",
   "1.2/5" = "RUS_malbild_1.2_5.R",
+  "2.1/1" = "RUS_malbild_2.1.1.R",
+  "2.1/2" = "RUS_malbild_2.1.2.R",
+  "2.1/4" = "RUS_malbild_2.1.4.R",
+  "2.1/5" = "RUS_malbild_2.1.5.R",
   "4.3/2" = "RUS_malbild_4.3_2.R",
   "4.3/3" = "RUS_malbild_4.3_3.R"
 )
@@ -26,9 +30,18 @@ if (length(valda)) {
 # ---- Hämta regionnamn från SCB:s PxWeb 2.0 ----
 
 scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
-region_meta <- pxweb2r::pxweb2_get_metadata("TAB5557", base_url = scb_api)
-regionnamn <- unlist(region_meta$dimension$Region$category$label)
+source("r/hamta_pxweb2.R", encoding = "UTF-8")
+source("r/hamta_folkmangd.R", encoding = "UTF-8")
 regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
+regionnamn <- tryCatch(
+  unlist(pxweb2_meta("TAB5557")$dimension$Region$category$label),
+  error = function(fel) {
+    message("Kunde inte läsa SCB:s regionmetadata, använder senaste publicerade regionnamn.")
+    filer <- Sys.glob("*/*/data.json")
+    namn <- unlist(lapply(filer, function(fil) jsonlite::read_json(fil)$regions))
+    namn[!duplicated(names(namn))]
+  }
+)
 saknade_regioner <- setdiff(regioner, names(regionnamn))
 if (length(saknade_regioner) > 0) {
   stop("SCB:s regionmetadata saknar: ", paste(saknade_regioner, collapse = ", "))
@@ -82,13 +95,14 @@ las_dataset <- function(sida, installningar) {
   tidigare_fil <- file.path(sida, "data.json")
   if (file.exists(tidigare_fil)) {
     tidigare <- jsonlite::read_json(tidigare_fil)
-    tidigare_ar <- if (tidigare$version == 2L) {
-      unlist(tidigare$years)
+    tidigare_perioder <- if (tidigare$version == 2L) {
+      unlist(c(tidigare$years, tidigare$periods))
     } else {
       unique(vapply(tidigare$rows, function(rad) as.integer(rad[[1]]), integer(1)))
     }
-    if (!all(tidigare_ar %in% data$Ar)) {
-      stop(installningar$dataset, " saknar tidigare publicerade år.")
+    tidkolumn <- if (identical(installningar$periodType, "quarter")) "Period" else "Ar"
+    if (!all(tidigare_perioder %in% data[[tidkolumn]])) {
+      stop(installningar$dataset, " saknar tidigare publicerade perioder.")
     }
     if (!is.null(tidigare$updated) && (is.na(datum) || datum < as.Date(tidigare$updated))) {
       stop(installningar$dataset, " har ett äldre källdatum än publicerade data.")

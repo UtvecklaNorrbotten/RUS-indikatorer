@@ -93,6 +93,185 @@
     "regionCodes": ["2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
     "dimensions": []
   },
+  "2.1/1": {
+    "dataset": "Rekryteringslage",
+    "title": "Rekryteringsläget",
+    "description": "Arbetsställenas rekryteringsaktivitet, rekryteringsutfall och anställningsplaner. De lodräta strecken vid mätpunkterna visar SCB:s osäkerhetsmarginaler.",
+    "unit": "Procent",
+    "source": "SCB, Lediga jobb och rekryteringsbehov",
+    "methodUrl": "https://www.scb.se/AM0702",
+    "periodType": "quarter",
+    "uncertainty": true,
+    "comparison": "level",
+    "region": "25",
+    "keepMissingPeriods": true,
+    "regionCodes": ["00", "25"],
+    "dimensions": [
+      {
+        "field": "Delomrade",
+        "label": "Delområde"
+      },
+      {
+        "field": "Svar",
+        "label": "Svar",
+        "compare": "Jämför svarsalternativ"
+      }
+    ],
+    "charts": [
+      {
+        "group": "Rekryteringsaktivitet",
+        "slug": "rekryteringsaktivitet",
+        "title": "Hur vanligt är det att arbetsställen upplever rekryteringsproblem?",
+        "default": "Upplevde problem med rekrytering",
+        "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB2527",
+        "note": "Andel av samtliga arbetsställen. Frågan avser de senaste sex månaderna."
+      },
+      {
+        "group": "Utfall av rekryteringen",
+        "slug": "rekryteringsutfall",
+        "title": "Lyckas arbetsställena rekrytera så många de söker?",
+        "default": "Lyckades inte rekrytera så många som söktes",
+        "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB6056",
+        "note": "Andel av arbetsställen som har rekryterat eller försökt rekrytera under de senaste sex månaderna."
+      },
+      {
+        "group": "Anställningsplaner",
+        "slug": "anstallningsplaner",
+        "title": "Hur väntas antalet anställda förändras?",
+        "default": "Viss ökning",
+        "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB6533",
+        "note": "Arbetsställenas bedömning av hur antalet anställda förändras på ett års sikt."
+      }
+    ]
+  },
+  "2.1/2": {
+    "dataset": "Folkmangd_alder_kon",
+    "title": "Befolkningsutveckling efter ålder och kön",
+    "description": "Folkmängd per 31 december. Andelen avser befolkningen i vald geografi och könskategori.",
+    "unit": "Procent",
+    "source": "SCB, befolkningsstatistik",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB6776",
+    "sources": [
+      {
+        "label": "Historisk folkmängd, TAB638",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB638"
+      }
+    ],
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "methodInfo": {
+      "label": "Röjandeskydd från 2025",
+      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan åldersgrupper eller kön summera till något annat än SCB:s publicerade total. Åldersandelarna beräknas med den publicerade totalen och kan tillsammans avvika något från 100 procent."
+    },
+    "region": "25",
+    "keepMissingPeriods": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "compare": "Jämför åldersgrupper",
+        "default": "__compare",
+        "order": [
+          "0–19 år",
+          "20–64 år",
+          "65+ år"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      },
+      {
+        "field": "Matt",
+        "label": "Visning",
+        "default": "Andel",
+        "order": [
+          "Andel",
+          "Antal"
+        ],
+        "units": {
+          "Andel": "Procent",
+          "Antal": "Antal personer"
+        }
+      }
+    ]
+  },
+  "2.1/4": {
+    "dataset": "Hogskolebehorighet",
+    "title": "Grundläggande högskolebehörighet efter gymnasiet",
+    "description": "Andel av de avgångna från gymnasiet som är behöriga till högskolan.",
+    "unit": "Procent",
+    "source": "SCB, TAB1804",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB1804",
+    "sources": [
+      {
+        "label": "Län, TAB1807",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB1807"
+      },
+      {
+        "label": "Riket, TAB1813",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB1813"
+      }
+    ],
+    "note": "Från 2014 ingår elever med gymnasieexamen eller betygsatt studiebevis bland avgångna. Geografin avser elevens folkbokföring, från 2010 vid slutet av året före avgångsåret.",
+    "seriesBreaks": [
+      2010,
+      2014
+    ],
+    "comparison": "level",
+    "region": "25",
+    "keepMissingPeriods": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ]
+  },
+  "2.1/5": {
+    "dataset": "Ekonomisk_forsorjningskvot",
+    "title": "Ekonomisk försörjningskvot",
+    "description": "Antal sysselsatta invånare per 100 invånare.",
+    "unit": "Sysselsatta per 100 invånare",
+    "source": "SCB, Befolkningens arbetsmarknadsstatus",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3157",
+    "sources": [
+      {
+        "label": "Folkmängd t.o.m. 2024, TAB638",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB638"
+      },
+      {
+        "label": "Folkmängd från 2025, TAB6776",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB6776"
+      }
+    ],
+    "note": "Täljaren är det slutliga årsgenomsnittet av sysselsatta 15–74 år efter bostadens belägenhet. Nämnaren är folkmängden i alla åldrar per 31 december. SCB ändrade klassificeringen av företagare 2024.",
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "methodInfo": {
+      "label": "Röjandeskydd i källuppgifterna",
+      "text": "SCB använder Cell Key Method (CKM) för att skydda enskilda personer. SCB tillför en liten slumpmässig osäkerhet i uppgifterna om sysselsättning och från 2025 även i folkmängden. Kvoten bygger på de publicerade värdena."
+    },
+    "comparison": "level",
+    "region": "25",
+    "keepMissingPeriods": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": []
+  },
   "4.3/2": {
     "dataset": "Utsläpp_transport",
     "title": "Växthusgasutsläpp från transporter",

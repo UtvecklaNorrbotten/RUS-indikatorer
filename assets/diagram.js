@@ -31,13 +31,14 @@ export function svgNode(parent, tag, attributes = {}, text = "") {
   return node;
 }
 
-function yAxis(maximum, integerTicks) {
-  const interval = Math.max(integerTicks ? 1 : 0, (maximum || 1) / 4);
+function valueAxis(maximum, integerTicks, minimum = 0, intervals = 4) {
+  const interval = Math.max(integerTicks ? 1 : 0, ((maximum - minimum) || 1) / intervals);
   const magnitude = 10 ** Math.floor(Math.log10(interval));
   const step = [1, 2, 2.5, 5, 10].map(factor => factor * magnitude)
     .find(step => step >= interval && (!integerTicks || Number.isInteger(step)));
-  const bound = Math.floor(maximum / step) + 1;
-  return { max: bound * step, ticks: Array.from({ length: bound + 1 }, (_, i) => i * step) };
+  const first = Math.floor(minimum / step);
+  const last = Math.floor(maximum / step) + 1;
+  return { min: first * step, max: last * step, ticks: Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step) };
 }
 
 function yearTicks(years, scale, minimumGap) {
@@ -49,6 +50,83 @@ function yearTicks(years, scale, minimumGap) {
   }
   if (end !== ticks[0]) ticks.push(end);
   return ticks;
+}
+
+export function groupedBarChart(svg) {
+  let model;
+  new ResizeObserver(draw).observe(svg);
+  document.fonts.ready.then(draw);
+
+  function draw() {
+    const { width } = svg.getBoundingClientRect();
+    if (!model || width < 100) return;
+    const { groups, legend, unit } = model;
+    const stackedLabels = width < 550;
+    const spacing = stackedLabels ? 53 : 36;
+    const fontSize = Math.min(15, parseFloat(getComputedStyle(svg).fontSize));
+    const top = 60;
+    const height = top + groups.length * spacing + 27;
+    svg.style.height = `${height}px`;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("font-family", profile.bodyFont);
+    svg.setAttribute("font-weight", 300);
+    svg.replaceChildren();
+    svgNode(svg, "rect", { width, height, fill: profile.white });
+    svgNode(svg, "title", {}, `Grupperat stapeldiagram. ${unit}`);
+
+    const colors = [profile.green, profile.orange];
+    const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
+    svgNode(labels, "text", { x: 8, y: 17, "font-weight": 600 }, unit);
+    let legendX = 8;
+    for (const [index, label] of legend.entries()) {
+      svgNode(labels, "rect", { x: legendX, y: 30, width: 14, height: 10, fill: colors[index] });
+      const name = svgNode(labels, "text", { x: legendX + 19, y: 40 }, label);
+      legendX += 37 + name.getComputedTextLength();
+    }
+    const testLabel = svgNode(labels, "text");
+    const widestLabel = Math.max(...groups.map(group => {
+      testLabel.textContent = group.name;
+      return testLabel.getComputedTextLength();
+    }));
+    const largest = Math.max(0, ...groups.flatMap(group => group.values.filter(Number.isFinite)));
+    const axis = valueAxis(largest, true, 0, width < 380 ? 3 : 4);
+    testLabel.textContent = formatValue(axis.max);
+    const right = width - Math.max(15, testLabel.getComputedTextLength() / 2 + 5);
+    testLabel.remove();
+    const left = stackedLabels ? 9 : Math.ceil(widestLabel) + 18;
+    const x = value => left + value / axis.max * (right - left);
+    const bottom = top + groups.length * spacing;
+    for (const tick of axis.ticks) {
+      const position = x(tick);
+      svgNode(labels, "line", {
+        x1: position, y1: top - 8, x2: position, y2: bottom,
+        stroke: profile.lightGray
+      });
+      svgNode(labels, "text", { x: position, y: bottom + 18, "text-anchor": "middle" }, formatValue(tick));
+    }
+
+    for (const [index, group] of groups.entries()) {
+      const y = top + index * spacing;
+      if (stackedLabels) {
+        svgNode(labels, "rect", { x: 0, y: y - 9, width, height: 21, fill: profile.white });
+      }
+      svgNode(labels, "text", {
+        x: stackedLabels ? 8 : left - 8,
+        y: y + (stackedLabels ? 7 : 20),
+        "text-anchor": stackedLabels ? "start" : "end"
+      }, group.name);
+      for (const [position, value] of group.values.entries()) {
+        const label = `${group.name}, ${legend[position]}: ${formatValue(value)}`;
+        const row = y + (stackedLabels ? 15 : 4) + position * 13;
+        const mark = Number.isFinite(value)
+          ? svgNode(svg, "rect", { x: left, y: row, width: Math.max(1, x(value) - left), height: 10, fill: colors[position] })
+          : svgNode(labels, "text", { x: left + 3, y: row + 9 }, "–");
+        svgNode(mark, "title", {}, label);
+      }
+    }
+  }
+
+  return { render(next) { model = next; draw(); } };
 }
 
 export function lineChart(svg, onYear, onLeave) {
@@ -97,9 +175,13 @@ export function lineChart(svg, onYear, onLeave) {
       const value = line.values.get(year);
       return Number.isFinite(value) ? value + (line.margins?.get(year) ?? 0) : 0;
     })));
+    const minimum = Math.min(0, ...series.flatMap(line => years.map(year => {
+      const value = line.values.get(year);
+      return Number.isFinite(value) ? value : 0;
+    })));
     const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
     const axis = valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
-      : { min: 0, ...yAxis(maximum, model.integerTicks) };
+      : valueAxis(maximum, model.integerTicks, minimum);
     const tickLabel = tick => valueLabels?.[tick] ?? formatValue(tick);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
     const textWidth = svgNode(labels, "text");

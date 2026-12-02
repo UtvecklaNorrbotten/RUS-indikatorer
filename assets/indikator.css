@@ -245,3 +245,8 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
   .download-menu > summary, .download-option { min-height: 44px; }
   .method-button { min-width: 44px; min-height: 44px; }
 }
+
+.grouped-bars .values-scroll { max-height: 580px; }
+.grouped-bars :is(th, td) { padding: 7px 4px; }
+.grouped-bars thead th { font-weight: 500; text-align: right; white-space: nowrap; }
+.grouped-bars thead th:first-child { text-align: left; }

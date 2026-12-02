@@ -276,6 +276,367 @@
     "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
     "dimensions": []
   },
+  "2.2/1": {
+    "dataset": "Sysselsatta_bransch_utbildning",
+    "tableId": "TAB1786",
+    "measureCode": "000000QE",
+    "title": "Sysselsatta efter bransch och utbildningsnivå",
+    "description": "Kvinnor och män i åldern 15–74 år, efter arbetsställets belägenhet.",
+    "unit": "Antal personer",
+    "source": "SCB, Befolkningens arbetsmarknadsstatus",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB1786",
+    "note": "SCB redovisar varje utbildningsnivå för sig i den här tabellen. Branschgrupperna följer SNI 2007. SCB ändrade klassificeringen av företagare 2024.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Bransch",
+        "label": "Bransch",
+        "labels": {
+          "A": "Jordbruk, skogsbruk och fiske",
+          "B+C": "Tillverkning och utvinning",
+          "D+E": "Energi och miljö",
+          "F": "Bygg",
+          "G": "Handel och fordonsservice",
+          "H": "Transport och magasinering",
+          "I": "Hotell och restaurang",
+          "J": "Information och kommunikation",
+          "K": "Finans och försäkring",
+          "L": "Fastighetsverksamhet",
+          "M+N": "Företagstjänster",
+          "O": "Offentlig förvaltning och försvar",
+          "P": "Utbildning",
+          "Q": "Vård, omsorg och socialtjänst",
+          "R+S+T+U": "Kultur, nöje och övrig service",
+          "US": "Uppgift om bransch saknas"
+        },
+        "order": [
+          "A",
+          "B+C",
+          "D+E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M+N",
+          "O",
+          "P",
+          "Q",
+          "R+S+T+U",
+          "US"
+        ]
+      },
+      {
+        "field": "Utbildningsniva",
+        "label": "Utbildningsnivå",
+        "default": "gymnasial utbildning, 3 år",
+        "order": [
+          "förgymnasial utbildning",
+          "gymnasial utbildning, högst 2 år",
+          "gymnasial utbildning, 3 år",
+          "eftergymnasial utbildning, mindre än 3 år",
+          "eftergymnasial utbildning 3 år eller längre inkl. forskarutbildning",
+          "uppgift om utbildningsnivå saknas"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ],
+    "awaitingFirstData": true,
+    "methodInfo": {
+      "label": "Röjandeskydd i källuppgifterna",
+      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+    },
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "groupedBars": "Bransch"
+  },
+  "2.2/2": {
+    "dataset": "Sysselsatta_sektor",
+    "tableId": "TAB3176",
+    "measureCode": "000002NI",
+    "title": "Sysselsatta i näringslivet och offentlig förvaltning",
+    "description": "Kvinnor och män efter arbetsställets belägenhet. Antalen är slutliga årsgenomsnitt.",
+    "unit": "Antal personer",
+    "source": "SCB, Befolkningens arbetsmarknadsstatus",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3176",
+    "note": "Offentlig förvaltning omfattar staten, kommunerna och regionerna. SCB ändrade klassificeringen av företagare 2024.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Sektor",
+        "label": "Sektor",
+        "order": [
+          "Näringslivet",
+          "Offentlig förvaltning"
+        ]
+      },
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "default": "15–74 år",
+        "order": [
+          "15–74 år",
+          "15–24 år",
+          "25–54 år",
+          "55–74 år",
+          "16–64 år",
+          "16–65 år",
+          "16–66 år",
+          "20–64 år",
+          "20–65 år",
+          "20–66 år"
+        ]
+      },
+      {
+        "field": "Fodelseregion",
+        "label": "Födelseregion",
+        "total": "Totalt",
+        "totalLabel": "Samtliga födelseregioner",
+        "order": [
+          "Inrikes födda",
+          "Utrikes födda"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ],
+    "awaitingFirstData": true,
+    "methodInfo": {
+      "label": "Röjandeskydd i källuppgifterna",
+      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+    },
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "groupedBars": "Sektor"
+  },
+  "2.2/3": {
+    "dataset": "Median_nettoinkomst",
+    "tableId": "TAB354",
+    "measureCode": "0000021T",
+    "title": "Median nettoinkomst",
+    "description": "Årlig median för personer som bott i Sverige hela året. Beloppen är i löpande priser.",
+    "unit": "Tusen kronor",
+    "source": "SCB, inkomst- och taxeringsregistret",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB354",
+    "note": "Nettoinkomst är skattepliktiga och skattefria inkomster efter skatt och övriga negativa transfereringar. Vistelsetid gäller utrikes födda. Saknade och sekretessmarkerade uppgifter visas som luckor.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "default": "20+ år",
+        "order": [
+          "20+ år",
+          "20–64 år",
+          "20–65 år",
+          "65+ år",
+          "66+ år"
+        ]
+      },
+      {
+        "field": "Fodelseregion",
+        "label": "Födelseregion",
+        "total": "Totalt",
+        "totalLabel": "Samtliga födelseregioner",
+        "order": [
+          "Födda i Sverige",
+          "Utrikes födda"
+        ]
+      },
+      {
+        "field": "Vistelsetid",
+        "label": "Vistelsetid i Sverige",
+        "total": "Totalt",
+        "totalLabel": "Samtliga vistelsetider",
+        "order": [
+          "1–2 år i Sverige",
+          "3–4 år i Sverige",
+          "5–9 år i Sverige",
+          "10–19 år i Sverige",
+          "20 år eller längre i Sverige"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ],
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "default": "__compare"
+      }
+    ],
+    "awaitingFirstData": true,
+    "availableFilters": true,
+    "keepMissingPeriods": true
+  },
+  "2.2/4": {
+    "dataset": "Arbetsloshet",
+    "tableId": "TAB2921",
+    "measureCode": "000001PB",
+    "title": "Arbetslöshet",
+    "description": "Andel arbetslösa i arbetskraften i vald åldersgrupp. Slutlig årsstatistik.",
+    "unit": "Procent",
+    "source": "SCB, Befolkningens arbetsmarknadsstatus",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB2921",
+    "note": "SCB ändrade klassificeringen av företagare 2024. Vissa åldersgrupper redovisas först från senare år. Saknade värden visas som luckor.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ],
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män"
+      },
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "default": "20–64 år",
+        "order": [
+          "20–64 år",
+          "20–65 år",
+          "20–66 år",
+          "16–64 år",
+          "16–65 år",
+          "16–66 år",
+          "15–74 år",
+          "15–19 år",
+          "16–19 år",
+          "20–24 år",
+          "25–29 år",
+          "30–34 år",
+          "35–39 år",
+          "40–44 år",
+          "45–49 år",
+          "50–54 år",
+          "55–59 år",
+          "60–64 år",
+          "65–69 år",
+          "70–74 år"
+        ]
+      },
+      {
+        "field": "Fodelseregion",
+        "label": "Födelseregion",
+        "total": "Totalt",
+        "totalLabel": "Samtliga födelseregioner",
+        "order": [
+          "Inrikes födda",
+          "Utrikes födda"
+        ]
+      }
+    ],
+    "awaitingFirstData": true,
+    "methodInfo": {
+      "label": "Röjandeskydd i källuppgifterna",
+      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+    },
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "comparison": "level",
+    "keepMissingPeriods": true,
+    "seriesBreaks": [
+      2024
+    ]
+  },
+  "2.2/6": {
+    "dataset": "Sysselsattningsgrad",
+    "tableId": "TAB2921",
+    "measureCode": "000001PL",
+    "title": "Sysselsättningsgrad",
+    "description": "Andel sysselsatta i befolkningen i vald åldersgrupp. Slutlig årsstatistik.",
+    "unit": "Procent",
+    "source": "SCB, Befolkningens arbetsmarknadsstatus",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB2921",
+    "note": "SCB ändrade klassificeringen av företagare 2024. Vissa åldersgrupper redovisas först från senare år. Saknade värden visas som luckor.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ],
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män"
+      },
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "default": "20–64 år",
+        "order": [
+          "20–64 år",
+          "20–65 år",
+          "20–66 år",
+          "16–64 år",
+          "16–65 år",
+          "16–66 år",
+          "15–74 år",
+          "15–19 år",
+          "16–19 år",
+          "20–24 år",
+          "25–29 år",
+          "30–34 år",
+          "35–39 år",
+          "40–44 år",
+          "45–49 år",
+          "50–54 år",
+          "55–59 år",
+          "60–64 år",
+          "65–69 år",
+          "70–74 år"
+        ]
+      },
+      {
+        "field": "Fodelseregion",
+        "label": "Födelseregion",
+        "total": "Totalt",
+        "totalLabel": "Samtliga födelseregioner",
+        "order": [
+          "Inrikes födda",
+          "Utrikes födda"
+        ]
+      }
+    ],
+    "awaitingFirstData": true,
+    "methodInfo": {
+      "label": "Röjandeskydd i källuppgifterna",
+      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+    },
+    "methodUrl": "https://www.scb.se/FAQ-CKM",
+    "comparison": "level",
+    "keepMissingPeriods": true,
+    "seriesBreaks": [
+      2024
+    ]
+  },
   "4.3/2": {
     "dataset": "Utsläpp_transport",
     "title": "Växthusgasutsläpp från transporter",

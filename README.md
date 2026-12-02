@@ -12,6 +12,11 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [2.1/2 Befolkningsutveckling efter ålder och kön](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/2/)
 - [2.1/4 Grundläggande högskolebehörighet efter gymnasiet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/4/)
 - [2.1/5 Ekonomisk försörjningskvot](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/5/)
+- [2.2/1 Sysselsatta efter bransch och utbildningsnivå](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/1/)
+- [2.2/2 Sysselsatta i näringslivet och offentlig förvaltning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/2/)
+- [2.2/3 Median nettoinkomst](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/3/)
+- [2.2/4 Arbetslöshet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/4/)
+- [2.2/6 Sysselsättningsgrad](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/6/)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
 
@@ -42,6 +47,11 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 | 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
 | 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
 | 2.1/5 Ekonomisk försörjningskvot | SCB, slutlig BAS i TAB3157 och samma folkmängd som 2.1/2 | [JSON](2.1/5/data.json) |
+| 2.2/1 Sysselsatta efter bransch och utbildningsnivå | SCB, Befolkningens arbetsmarknadsstatus, TAB1786 | [JSON](2.2/1/data.json) |
+| 2.2/2 Sysselsatta i näringslivet och offentlig förvaltning | SCB, Befolkningens arbetsmarknadsstatus, TAB3176 | [JSON](2.2/2/data.json) |
+| 2.2/3 Median nettoinkomst | SCB, inkomst- och taxeringsregistret, TAB354 | [JSON](2.2/3/data.json) |
+| 2.2/4 Arbetslöshet | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/4/data.json) |
+| 2.2/6 Sysselsättningsgrad | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/6/data.json) |
 | 4.3/2 Växthusgasutsläpp från transporter | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
 
@@ -54,6 +64,8 @@ För rekryteringsläget används SCB:s ovägda andelar och osäkerhetsmarginaler
 Befolkningsutvecklingen använder åldersgrupperna 0–19, 20–64 och 65+. Från 2025 hämtas åldersgrupper och totaler direkt från SCB. Andelar har folkmängden inom samma geografi och könskategori som nämnare. [SCB:s frågor och svar om CKM](https://www.scb.se/FAQ-CKM)
 
 Den ekonomiska försörjningskvoten anger slutligt årsgenomsnitt av antal sysselsatta 15–74 år efter bostadens belägenhet per 100 invånare i alla åldrar den 31 december. Serien börjar 2020 och omfattar de år som båda källorna täcker.
+
+Målbild **2.2** omfattar Norrbottens kommuner, länet och riket. Indikator 1 och 2 visar antal kvinnor och män efter arbetsställets belägenhet för valt år. SCB:s branschtabell redovisar separata utbildningsnivåer. Sektorjämförelsen använder SCB:s grupper näringslivet och offentlig förvaltning. Indikator 3 visar median nettoinkomst i tusen kronor i löpande priser. Valen för födelseregion och vistelsetid följer vilka kombinationer SCB redovisar. Indikator 4 och 6 använder SCB:s publicerade procenttal från samma slutliga årstabell. Nämnarna är arbetskraften för arbetslöshet och befolkningen i vald åldersgrupp för sysselsättningsgrad.
 
 ### Aktivera hämtning av detaljplaner
 

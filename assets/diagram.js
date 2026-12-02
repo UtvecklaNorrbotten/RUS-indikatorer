@@ -1,6 +1,22 @@
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 
+const rootStyle = getComputedStyle(document.documentElement);
+const variable = name => rootStyle.getPropertyValue(`--${name}`).trim();
+
+export const profile = {
+  bodyFont: variable("body-font"),
+  headingFont: variable("heading-font"),
+  black: variable("black"),
+  ink: variable("ink"),
+  lightGray: variable("light-gray"),
+  white: variable("white"),
+  green: variable("green"),
+  lightGreen: variable("light-green"),
+  paleGreen: variable("pale-green"),
+  orange: variable("orange")
+};
+
 export function formatValue(value) {
   if (!Number.isFinite(value)) return "Saknas";
   if (value > 0 && value < 0.01) return value.toLocaleString("sv-SE", { maximumSignificantDigits: 2 });
@@ -40,6 +56,7 @@ export function lineChart(svg, onYear, onLeave) {
   let scales;
   const observer = new ResizeObserver(draw);
   observer.observe(svg);
+  document.fonts.ready.then(draw);
 
   svg.addEventListener("pointermove", e => {
     if (e.pointerType === "mouse") pointYear(e);
@@ -67,33 +84,46 @@ export function lineChart(svg, onYear, onLeave) {
     const { years, series, unit, selected } = model;
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.setAttribute("font-family", "Segoe UI, Arial, sans-serif");
-    svgNode(svg, "rect", { width, height, fill: "#fff" });
+    svg.setAttribute("font-family", profile.bodyFont);
+    svg.setAttribute("font-weight", 300);
+    svgNode(svg, "rect", { width, height, fill: profile.white });
     svgNode(svg, "title", {}, `Tidsserie. ${unit}`);
 
-    const top = 36;
-    const bottom = height - 33;
-    const right = width - 25;
+    const fontSize = parseFloat(getComputedStyle(svg).fontSize);
+    const top = fontSize + 19;
+    const bottom = height - fontSize - 20;
     const maximum = Math.max(0, ...series.flatMap(line =>
       years.map(year => line.values.get(year)).filter(Number.isFinite)));
     const axis = yAxis(maximum);
-    const left = Math.max(45, formatValue(axis.max).length * 7.5 + 15);
+    const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
+    const textWidth = svgNode(labels, "text");
+    const tickWidths = axis.ticks.map(tick => {
+      textWidth.textContent = formatValue(tick);
+      return textWidth.getComputedTextLength();
+    });
+    textWidth.textContent = String(years.at(-1));
+    const yearWidth = textWidth.getComputedTextLength();
+    textWidth.remove();
+    const left = Math.max(45, ...tickWidths.map(tickWidth => tickWidth + 18));
+    const right = width - Math.max(25, yearWidth / 2 + 5);
     const first = years[0];
     const last = years.at(-1);
     const x = year => last === first ? (right + left) / 2 : left + (year - first) / (last - first) * (right - left);
     const y = value => bottom - value / axis.max * (bottom - top);
     scales = { x, y, top, bottom, left, right };
 
-    const labels = svgNode(svg, "g", { fill: "#545a50", "font-size": 13 });
-    svgNode(labels, "text", { x: 8, y: 17, "font-weight": 600 }, unit);
+    svgNode(labels, "text", {
+      x: 8, y: fontSize + 2, "font-family": profile.headingFont, "font-weight": 700
+    }, unit);
     for (const tick of axis.ticks) {
       const row = y(tick);
       svgNode(labels, "line", {
-        x1: left, y1: row, x2: right, y2: row, stroke: tick === 0 ? "#a4ad9e" : "#e5e9e2"
+        x1: left, y1: row, x2: right, y2: row, stroke: tick === 0 ? profile.ink : profile.lightGray,
+        "stroke-opacity": tick === 0 ? 0.32 : 1
       });
-      svgNode(labels, "text", { x: left - 9, y: row + 4, "text-anchor": "end" }, formatValue(tick));
+      svgNode(labels, "text", { x: left - 9, y: row + fontSize / 3, "text-anchor": "end" }, formatValue(tick));
     }
-    for (const year of yearTicks(years, x, 48)) {
+    for (const year of yearTicks(years, x, Math.max(48, yearWidth + 12))) {
       svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, String(year));
     }
 
@@ -130,14 +160,14 @@ export function lineChart(svg, onYear, onLeave) {
     if (!model.years.includes(year)) return;
     svgNode(focusLayer, "line", {
       x1: x(year), x2: x(year), y1: top, y2: bottom,
-      stroke: "#7b8675", "stroke-dasharray": "4 4"
+      stroke: profile.ink, "stroke-opacity": 0.55, "stroke-dasharray": "4 4"
     });
     for (const line of model.series) {
       const value = line.values.get(year);
       if (Number.isFinite(value)) {
         svgNode(focusLayer, "circle", {
           cx: x(year), cy: y(value), r: 5, fill: line.color,
-          stroke: "#fff", "stroke-width": 1.6,
+          stroke: profile.white, "stroke-width": 1.6,
           opacity: model.selected && model.selected !== line.id ? 0.28 : 1
         });
       }

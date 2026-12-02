@@ -1,8 +1,8 @@
-import { download, formatValue, lineChart, svgNode } from "./diagram.js";
-import { municipalityMap } from "./kommunkarta.js";
+import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=2";
+import { municipalityMap } from "./kommunkarta.js?v=2";
 
 const compareDimension = "__compare";
-const colors = ["#487629", "#346987", "#944b34", "#74508d", "#8a670d", "#236a65", "#945b80", "#514a96", "#446336", "#9d3e61", "#47647e"];
+const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
 const dashes = ["none", "8 4", "3 4", "9 3 2 3", "12 4"];
 const ordered = (a, b) => a.localeCompare(b, "sv");
 
@@ -110,7 +110,7 @@ function makeSeries(data, config, controls, regions) {
       part,
       raw,
       values: raw,
-      color: compared < 0 && code === "00" ? "#F5C55C" : colors[i % colors.length],
+      color: compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
       dash: compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length]
     };
   }));
@@ -201,12 +201,13 @@ function parsePage(root, config, data, geometry) {
   const visual = add(root, "div", "", "visual");
   const plotCard = add(visual, "section", "", "plot-card");
   const plotTitle = add(plotCard, "h2");
+  plotTitle.tabIndex = -1;
   const svg = svgNode(plotCard, "svg", { class: "chart", role: "img", "aria-label": "Statistik som tidsserie" });
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
   const mapSvg = geometry && svgNode(plotCard, "svg", {
     class: "map", role: "group", "aria-label": "Kommuner i Norrbottens län"
   });
-  const updateMap = geometry && municipalityMap(mapSvg, geometry, changeRegion);
+  const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend);
   const sidePanel = add(visual, "section", "", "panel");
   const yearField = field(sidePanel, "År", [], "", value => {
     state.pinnedYear = Number(value);
@@ -257,9 +258,16 @@ function parsePage(root, config, data, geometry) {
   }
 
   function changeRegion(code) {
-    if (state.region === code && state.view === "map") code = config.region;
     state.region = code;
     filterChanged(state.view === "map");
+  }
+
+  function showMunicipalityTrend(code) {
+    state.region = code;
+    state.highlight = null;
+    changeView("trend");
+    plotTitle.focus({ preventScroll: true });
+    plotTitle.scrollIntoView({ block: "nearest" });
   }
 
   function changeView(view) {
@@ -307,9 +315,7 @@ function parsePage(root, config, data, geometry) {
 
     if (isMap) {
       plotTitle.textContent = `Kommuner i Norrbottens län · ${dimensions.map((dim, i) => categoryTitle(dim, mapParts[i])).join(" · ")}`;
-      selectionNote.textContent = municipalityCodes.includes(state.region)
-        ? `${regions[state.region]} vald. Öppna tidsserien för att se kommunens utveckling.`
-        : "Välj en kommun på kartan eller i tabellen för att följa dess utveckling.";
+      selectionNote.textContent = "Välj en kommun för att visa dess tidsserie.";
     } else {
       const geoLabel = model.series.length === 2 && !isComparingDimension
         ? `${regions[state.region]} och riket` : regions[state.region];
@@ -318,7 +324,7 @@ function parsePage(root, config, data, geometry) {
       plotTitle.textContent = [geoLabel, ...categories].join(" · ");
       selectionNote.textContent = model.hasMissingBase
         ? "Index saknar gemensamt startår med positiva värden. Diagrammet visar nivåer."
-        : model.baseYear !== undefined ? `Båda serierna sätts till 100 år ${model.baseYear}, sitt första gemensamma år med positiva värden.` : "";
+        : model.baseYear !== undefined ? `Båda serierna sätts till 100 för år ${model.baseYear}.` : "";
       if (years.length) chart.render({ ...trend, year: activeYear, selected: state.highlight });
     }
     selectionNote.hidden = !selectionNote.textContent;
@@ -354,7 +360,7 @@ function parsePage(root, config, data, geometry) {
       const heading = add(row, "th");
       heading.scope = "row";
       const choice = button(heading, "", () => {
-        if (isMap) changeRegion(item.id);
+        if (isMap) showMunicipalityTrend(item.id);
         else {
           state.highlight = state.highlight === item.id ? null : item.id;
           state.pinnedYear = activeYear;
@@ -364,9 +370,11 @@ function parsePage(root, config, data, geometry) {
       choice.dataset.series = item.id;
       choice.setAttribute("aria-pressed", String(item.id === (isMap ? state.region : state.highlight)));
       if (item.color) {
-        const swatch = add(choice, "span", "", `swatch${item.dash === "none" ? "" : " dashed"}`);
-        swatch.style.setProperty("--swatch", item.color);
-        swatch.setAttribute("aria-hidden", "true");
+        const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 34 9", "aria-hidden": "true" });
+        svgNode(swatch, "line", {
+          x1: 0, x2: 34, y1: 4.5, y2: 4.5, stroke: item.color,
+          "stroke-width": 3, "stroke-dasharray": item.dash
+        });
       }
       add(choice, "span", item.name);
       add(row, "td", formatValue(item.value));
@@ -377,7 +385,8 @@ function parsePage(root, config, data, geometry) {
   function exportData() {
     const isMap = state.view === "map";
     const indexed = trend.baseYear !== undefined && !isMap;
-    const header = ["År", "Regionkod", "Region", ...dimensions.map(dim => dim.label), config.unit];
+    const csvUnit = config.unit.replaceAll("₂", "2");
+    const header = ["År", "Regionkod", "Region", ...dimensions.map(dim => dim.label), csvUnit];
     if (indexed) header.push(trend.unit);
     const records = [header];
     if (isMap) {
@@ -403,41 +412,67 @@ function parsePage(root, config, data, geometry) {
     download("\uFEFF" + csv, "text/csv;charset=utf-8", `RUS-${id}.csv`);
   }
 
-  function exportChart() {
+  async function exportChart() {
     const isMap = state.view === "map";
     const original = isMap ? mapSvg : svg;
     const w = Math.max(790, Math.round(original.getBoundingClientRect().width));
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
-    const exportHeight = h + 75 + (isMap ? 26 : trend.series.length * 22);
-    exported.setAttribute("font-family", "Segoe UI, Arial, sans-serif");
+    const headerHeight = 65;
+    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : trend.series.length * 24);
+    exported.setAttribute("font-family", profile.bodyFont);
+    exported.setAttribute("font-weight", 300);
+    exported.setAttribute("fill", profile.ink);
     exported.setAttribute("viewBox", `0 0 ${w} ${exportHeight}`);
     exported.setAttribute("width", w);
     exported.setAttribute("height", exportHeight);
-    svgNode(exported, "rect", { width: w, height: exportHeight, fill: "#fff" });
-    svgNode(exported, "text", { x: 16, y: 25, "font-size": 17, "font-weight": 650 }, config.title);
-    svgNode(exported, "text", { x: 16, y: 46, "font-size": 13 }, plotTitle.textContent);
+    svgNode(exported, "rect", { width: w, height: exportHeight, fill: profile.white });
+    svgNode(exported, "text", {
+      x: 16, y: 27, "font-family": profile.headingFont, "font-size": 24,
+      "font-weight": 700, fill: profile.black
+    }, config.title);
+    svgNode(exported, "text", { x: 16, y: 52, "font-size": 19 }, plotTitle.textContent);
     const figure = original.cloneNode(true);
     figure.setAttribute("x", 0);
-    figure.setAttribute("y", 55);
+    figure.setAttribute("y", headerHeight);
     figure.setAttribute("width", w);
     figure.setAttribute("height", h);
     exported.append(figure);
     if (isMap) {
-      svgNode(exported, "text", { x: 16, y: h + 70, "font-size": 13 },
+      svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${config.unit} · Skala 0–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
     } else {
       trend.series.forEach((line, i) => {
-        const y = h + 69 + i * 22;
+        const y = h + headerHeight + 16 + i * 24;
         svgNode(exported, "line", {
           x1: 16, y1: y - 4, x2: 36, y2: y - 4, stroke: line.color, "stroke-width": 3,
           "stroke-dasharray": line.dash
         });
-        svgNode(exported, "text", { x: 44, y, "font-size": 13 }, line.name);
+        svgNode(exported, "text", { x: 44, y, "font-size": 16 }, line.name);
       });
     }
-    svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 12 },
+    svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 14 },
       `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}`);
+    const fonts = [
+      { family: "Roboto", filename: "roboto.woff2", weight: "300 600", license: "Roboto-OFL.txt" },
+      { family: "Titillium Web", filename: "titillium-web-bold.woff2", weight: "700", license: "Titillium-Web-OFL.txt" }
+    ];
+    // Bädda in typsnitten så att en fristående SVG kan visas med webbprofilen.
+    const embedded = await Promise.allSettled(fonts.map(async font => {
+      const [asset, license] = await Promise.all([font.filename, font.license].map(filename =>
+        fetch(new URL(`fonts/${filename}`, import.meta.url))));
+      if (!asset.ok || !license.ok) throw new Error("Typsnittet eller dess licens kunde inte laddas.");
+      const encoded = btoa(String.fromCharCode(...new Uint8Array(await asset.arrayBuffer())));
+      return {
+        rule: `@font-face{font-family:"${font.family}";font-weight:${font.weight};src:url(data:font/woff2;base64,${encoded}) format("woff2")}`,
+        license: await license.text()
+      };
+    }));
+    for (const result of embedded) {
+      if (result.status !== "fulfilled") continue;
+      svgNode(exported, "style", {}, result.value.rule);
+      svgNode(exported, "metadata", {}, result.value.license);
+    }
     download(new XMLSerializer().serializeToString(exported), "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
   }
 

@@ -1,11 +1,17 @@
-import { formatValue, svgNode } from "./diagram.js";
+import { formatValue, profile, svgNode } from "./diagram.js?v=2";
+
+const mapColors = [profile.paleGreen, profile.lightGreen, profile.green].map(hex =>
+  hex.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
+);
 
 function shade(value, top) {
-  if (!Number.isFinite(value)) return "#d9ddd7";
+  if (!Number.isFinite(value)) return profile.lightGray;
   const ratio = top > 0 ? value / top : 0;
-  const from = [232, 240, 228];
-  const to = [55, 102, 43];
-  return `rgb(${from.map((color, i) => Math.round(color + ratio * (to[i] - color))).join(",")})`;
+  const step = ratio < 0.5 ? 0 : 1;
+  const from = mapColors[step];
+  const to = mapColors[step + 1];
+  const blend = ratio * 2 - step;
+  return `rgb(${from.map((color, i) => Math.round(color + blend * (to[i] - color))).join(",")})`;
 }
 
 export function municipalityMap(svg, geometry, selectRegion) {
@@ -16,7 +22,7 @@ export function municipalityMap(svg, geometry, selectRegion) {
   const paths = new Map(Object.entries(geometry.features).map(([code, value]) => {
     const path = svgNode(svg, "path", {
       d: value, "fill-rule": "evenodd", tabindex: 0, role: "button", "data-region": code,
-      stroke: "#fff", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke"
+      stroke: profile.white, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke"
     });
     path.addEventListener("click", () => selectRegion(code));
     path.addEventListener("keydown", event => {
@@ -39,7 +45,7 @@ export function municipalityMap(svg, geometry, selectRegion) {
       path.setAttribute("aria-label", label.textContent);
       path.setAttribute("aria-pressed", String(code === active));
       path.setAttribute("fill", shade(value, top));
-      path.setAttribute("stroke", code === active ? "#172c11" : "#fff");
+      path.setAttribute("stroke", code === active ? profile.black : profile.white);
       path.setAttribute("stroke-width", code === active ? "3" : "1.2");
     }
     return top;

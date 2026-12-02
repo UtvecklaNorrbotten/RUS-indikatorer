@@ -14,6 +14,11 @@ skript <- c(
   "2.1/2" = "RUS_malbild_2.1.2.R",
   "2.1/4" = "RUS_malbild_2.1.4.R",
   "2.1/5" = "RUS_malbild_2.1.5.R",
+  "2.2/1" = "RUS_malbild_2.2.1.R",
+  "2.2/2" = "RUS_malbild_2.2.2.R",
+  "2.2/3" = "RUS_malbild_2.2.3.R",
+  "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
+  "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
   "4.3/2" = "RUS_malbild_4.3_2.R",
   "4.3/3" = "RUS_malbild_4.3_3.R"
 )

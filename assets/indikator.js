@@ -1,4 +1,4 @@
-import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=5";
+import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=6";
 import { municipalityMap } from "./kommunkarta.js?v=4";
 
 const compareDimension = "__compare";
@@ -80,7 +80,19 @@ function readData(config, data) {
     }));
     const get = (year, code, parts, margin = false) =>
       values.get(JSON.stringify([code, ...parts]))?.[Number(margin)]?.[positions.get(year)];
-    return { years, dimensions, get, quarter: Boolean(data.periods) };
+    const available = new Map();
+    if (config.availableFilters) {
+      for (const [key, [observations]] of values) {
+        if (!observations.some(Number.isFinite)) continue;
+        const [code, ...parts] = JSON.parse(key);
+        for (const [index, value] of parts.entries()) {
+          const prefix = JSON.stringify([code, ...parts.slice(0, index)]);
+          if (!available.has(prefix)) available.set(prefix, new Set());
+          available.get(prefix).add(value);
+        }
+      }
+    }
+    return { years, dimensions, get, available, quarter: Boolean(data.periods) };
   }
 
   // Äldre datapaket kan ligga kvar i webbläsarens cache efter en publicering.
@@ -209,6 +221,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const { rounding } = config;
   const observations = readData(config, data);
   const { dimensions, get } = observations;
+  const groupIndex = dimensions.findIndex(dim => dim.field === config.groupedBars);
+  const isGrouped = groupIndex >= 0;
+  const genderIndex = isGrouped ? dimensions.findIndex(dim => dim.field === "Kon") : -1;
+  const groupDimension = dimensions[groupIndex];
+  const legend = isGrouped ? dimensions[genderIndex].parts : [];
   const municipalityCodes = Object.keys(geometry?.features ?? {}).sort((a, b) => ordered(regions[a], regions[b]));
   const geoOptions = Object.keys(regions).sort((a, b) =>
     (b === config.region) - (a === config.region) || (b === "00") - (a === "00") || ordered(regions[a], regions[b])
@@ -230,8 +247,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
   let trend;
   let activeYear;
   let mapRange;
+  let groups;
 
   root.replaceChildren();
+  if (isGrouped) root.classList.add("grouped-bars");
   const header = add(root, "header");
   const heading = add(header, section ? "h2" : "h1", config.title);
   if (section) {
@@ -243,22 +262,26 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
-  const dimensionFields = dimensions.map((dim, i) => {
+  const dimensionOptions = dim => {
     const options = dim.parts.map(part => [part, categoryTitle(dim, part)]);
     if (dim.compare) options.unshift([compareDimension, dim.compare]);
     if (dim.total) options.unshift([dim.total, dim.totalLabel]);
-    return field(controlPanel, dim.label, options, state.values[i], value => {
+    return options;
+  };
+  const dimensionFields = dimensions.map((dim, i) => {
+    if (isGrouped && [groupIndex, genderIndex].includes(i)) return null;
+    return field(controlPanel, dim.label, dimensionOptions(dim), state.values[i], value => {
       if (value === compareDimension) {
         state.values = state.values.map((current, position) =>
           current === compareDimension ? dimensions[position].total ?? dimensions[position].parts[0] : current);
       }
       state.values[i] = value;
-      filterChanged();
+      filterChanged(isGrouped);
     });
   });
   const comparisonOptions = [["none", "Ingen jämförelse"], ["level", "Nivå"]];
   if (!config.uncertainty) comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
-  const comparisonField = field(controlPanel, "Jämförelse med riket", comparisonOptions, state.comparison, value => {
+  const comparisonField = !isGrouped && field(controlPanel, "Jämförelse med riket", comparisonOptions, state.comparison, value => {
     state.comparison = value;
     filterChanged();
   });
@@ -281,16 +304,19 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const plotHeader = add(plotCard, "div", "", "plot-header");
   const plotTitle = add(plotHeader, section ? "h3" : "h2");
   plotTitle.tabIndex = -1;
-  const svg = svgNode(plotCard, "svg", { class: "chart", role: "img", "aria-label": "Statistik som tidsserie" });
+  const svg = svgNode(plotCard, "svg", {
+    class: "chart", role: "img", "aria-label": isGrouped ? "Jämförelse mellan kvinnor och män" : "Statistik som tidsserie"
+  });
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
   const mapSvg = geometry && svgNode(plotCard, "svg", {
     class: "map", role: "group", "aria-label": "Kommuner i Norrbottens län"
   });
   const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend, formatObservation);
   const sidePanel = add(visual, "section", "", "panel");
-  const yearField = field(sidePanel, periodLabel, [], "", value => {
+  const yearField = field(isGrouped ? controlPanel : sidePanel, periodLabel, [], "", value => {
     state.pinnedYear = observations.quarter ? value : Number(value);
-    displayYear(state.pinnedYear);
+    if (isGrouped) render();
+    else displayYear(state.pinnedYear);
   });
   const mapScale = add(sidePanel, "div", "", "map-scale");
   const minimum = add(mapScale, "span", "0");
@@ -298,8 +324,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const scroll = add(sidePanel, "div", "", "values-scroll");
   const table = add(scroll, "table");
   const caption = add(table, "caption");
+  if (isGrouped) {
+    const headings = add(add(table, "thead"), "tr");
+    for (const label of [groupDimension.label, ...legend]) add(headings, "th", label).scope = "col";
+  }
   const rows = add(table, "tbody");
-  const chart = lineChart(svg, (year, pin) => {
+  const chart = isGrouped ? groupedBarChart(svg) : lineChart(svg, (year, pin) => {
     if (pin) state.pinnedYear = year;
     displayYear(year);
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
@@ -359,7 +389,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   function changeRegion(code) {
     state.region = code;
-    filterChanged(state.view === "map");
+    filterChanged(isGrouped || state.view === "map");
   }
 
   function showMunicipalityTrend(code) {
@@ -387,11 +417,65 @@ function parsePage(root, config, data, geometry, id, section = false) {
       value === compareDimension ? dimensions[i].total ?? dimensions[i].parts[0] : value);
   }
 
+  function renderGroupedBars() {
+    const years = observations.years;
+    activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
+    setOptions(yearField.input, years.map(year => [year, String(year)]));
+    yearField.input.value = activeYear;
+    const categories = dimensions.flatMap((dim, index) => [groupIndex, genderIndex].includes(index)
+      ? [] : [categoryTitle(dim, state.values[index])]);
+    plotTitle.textContent = [regions[state.region], activeYear, ...categories].join(" · ");
+    selectionNote.hidden = true;
+    groups = groupDimension.parts.map(group => {
+      const parts = legend.map(gender => state.values.map((value, index) => {
+        if (index === groupIndex) return group;
+        if (index === genderIndex) return gender;
+        return value;
+      }));
+      return {
+        name: categoryTitle(groupDimension, group),
+        parts,
+        values: parts.map(part => get(activeYear, state.region, part))
+      };
+    });
+    const present = groups.some(group => group.values.some(Number.isFinite));
+    svg.toggleAttribute("hidden", !present);
+    empty.hidden = present;
+    svgButton.disabled = !present;
+    if (present) chart.render({ groups, legend, unit: config.unit });
+    caption.textContent = `${activeYear} · ${config.unit}`;
+    rows.replaceChildren();
+    for (const group of groups) {
+      const row = add(rows, "tr");
+      add(row, "th", group.name).scope = "row";
+      for (const value of group.values) add(row, "td", formatObservation(value));
+    }
+  }
+
   function render() {
     const isMap = state.view === "map";
-    const isComparingDimension = state.values.includes(compareDimension);
     geography.input.value = state.region;
-    dimensionFields.forEach((f, i) => { f.input.value = state.values[i]; });
+    dimensionFields.forEach((f, i) => {
+      if (!f) return;
+      const dim = dimensions[i];
+      if (config.availableFilters) {
+        const key = JSON.stringify([state.region, ...state.values.slice(0, i)]);
+        const available = observations.available.get(key) ?? new Set();
+        const options = dimensionOptions(dim).filter(([value]) => value === compareDimension
+          ? dim.parts.filter(part => available.has(part)).length > 1
+          : available.has(value));
+        setOptions(f.input, options);
+        if (!options.some(([value]) => value === state.values[i])) {
+          state.values[i] = options[0]?.[0];
+        }
+      }
+      f.input.value = state.values[i] ?? "";
+    });
+    if (isGrouped) {
+      renderGroupedBars();
+      return;
+    }
+    const isComparingDimension = state.values.includes(compareDimension);
     comparisonField.wrapper.hidden = state.region === "00" || isComparingDimension || isMap || !regions["00"];
     comparisonField.input.value = state.comparison;
     if (geometry) {
@@ -512,7 +596,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   function exportData() {
     const isMap = state.view === "map";
-    const indexed = trend.baseYear !== undefined && !isMap;
+    const indexed = !isGrouped && trend.baseYear !== undefined && !isMap;
     const csvUnit = unitFor(config, state.values).replaceAll("₂", "2");
     const roundedAmounts = rounding?.step > 1;
     const roundedIndex = indexed && rounding?.indexStep !== undefined;
@@ -523,7 +607,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (roundedIndex) header.push(`${trend.unit} (avrundat)`);
     const records = [header];
 
-    if (isMap) {
+    if (isGrouped) {
+      for (const group of groups) {
+        group.parts.forEach((part, i) => addRecord(activeYear, state.region, part, group.values[i]));
+      }
+    } else if (isMap) {
       const parts = coordinatesForMap();
       for (const code of municipalityCodes) {
         addRecord(activeYear, code, parts, get(activeYear, code, parts));
@@ -561,7 +649,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
     const headerHeight = 65;
-    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : trend.series.length * 24);
+    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : isGrouped ? 0 : trend.series.length * 24);
     exported.setAttribute("font-family", profile.bodyFont);
     exported.setAttribute("font-weight", 300);
     exported.setAttribute("fill", profile.ink);
@@ -583,7 +671,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${config.unit} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
-    } else {
+    } else if (!isGrouped) {
       trend.series.forEach((line, i) => {
         const y = h + headerHeight + 16 + i * 24;
         svgNode(exported, "line", {
@@ -661,7 +749,7 @@ function renderCharts(root, config, data, geometry, id) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=6", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=7", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

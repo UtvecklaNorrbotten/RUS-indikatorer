@@ -17,7 +17,7 @@ ngp_json <- function(begaran, steg) {
     # Logga bara kända felkoder. Svarstext, token och nycklar ska stanna utanför loggen.
     tillaten_kod <- length(kod) == 1L && (is.numeric(kod) || is.character(kod)) &&
       !is.na(kod) && grepl(
-        "^(10[0-9]{4}|invalid_client|unauthorized_client|invalid_scope|invalid_grant|invalid_request|access_denied|unsupported_grant_type)$",
+        "^(10[0-9]{4}|900[0-9]{3}|invalid_client|unauthorized_client|invalid_scope|invalid_grant|invalid_request|access_denied|unsupported_grant_type)$",
         as.character(kod)
       )
     stop("NGP ", steg, ": HTTP ", status,

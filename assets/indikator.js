@@ -1,4 +1,4 @@
-import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=4";
+import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=5";
 import { municipalityMap } from "./kommunkarta.js?v=3";
 
 const compareDimension = "__compare";
@@ -197,7 +197,7 @@ function parsePage(root, config, data, geometry) {
   const toolbar = add(root, "div", "", "toolbar");
   const views = add(toolbar, "div", "", "view-switch");
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
-  const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
+  const mapButton = geometry && button(views, config.mapLabel ?? "Karta", () => changeView("map"), "toggle");
   button(toolbar, "Återställ urval", () => {
     state.region = defaultRegion;
     state.comparison = "none";
@@ -543,7 +543,7 @@ function parsePage(root, config, data, geometry) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=4", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=5", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

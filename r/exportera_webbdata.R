@@ -2,8 +2,11 @@
 
 bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
   dimensioner <- vapply(installningar$dimensions, function(x) x$field, "")
-  kolumner <- c("Ar", "Regionkod", dimensioner, "Varde")
-  krav <- c(kolumner, "Region")
+  kvartal <- identical(installningar$periodType, "quarter")
+  tidkolumn <- if (kvartal) "Period" else "Ar"
+  marginal <- isTRUE(installningar$uncertainty)
+  nycklar <- c(tidkolumn, "Regionkod", dimensioner)
+  krav <- c(nycklar, "Region", "Varde", if (marginal) "Marginal")
   if (!all(krav %in% names(data))) {
     stop("Saknade kolumner i ", dataset, ": ", paste(setdiff(krav, names(data)), collapse = ", "))
   }
@@ -11,14 +14,21 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
   # Publicera bara angivna geografier och analyskolumner.
   df <- as.data.frame(data[data$Regionkod %in% installningar$regionCodes, krav])
   regioner <- unique(df[c("Regionkod", "Region")])
+  tider <- df[[tidkolumn]]
+  giltiga_tider <- if (kvartal) {
+    is.character(tider) && all(grepl("^[0-9]{4}K[1-4]$", tider))
+  } else {
+    is.numeric(tider) && all(is.finite(tider) & tider == floor(tider))
+  }
   if (!setequal(regioner$Regionkod, installningar$regionCodes) ||
       anyDuplicated(regioner$Regionkod) ||
-      anyNA(df[setdiff(krav, "Varde")]) ||
+      anyNA(df[c(nycklar, "Region")]) ||
       any(!nzchar(as.character(regioner$Region))) ||
-      anyDuplicated(df[setdiff(kolumner, "Varde")]) ||
-      !is.numeric(df$Ar) || any(df$Ar != floor(df$Ar)) ||
-      !is.numeric(df$Varde) || any(is.infinite(df$Varde))) {
-    stop("Oväntade geografier, dubbletter eller ogiltiga värden i ", dataset, ".")
+      anyDuplicated(df[nycklar]) || !giltiga_tider ||
+      !is.numeric(df$Varde) || any(is.infinite(df$Varde)) ||
+      (marginal && (!is.numeric(df$Marginal) ||
+        any(!is.na(df$Marginal) & (!is.finite(df$Marginal) | df$Marginal < 0))))) {
+    stop("Oväntade geografier, perioder, dubbletter eller ogiltiga värden i ", dataset, ".")
   }
 
   for (dim in installningar$dimensions) {
@@ -29,31 +39,38 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
     }
   }
 
-  # Årtal och kategorier lagras en gång. Varje serie innehåller endast sina värden.
-  ar <- sort(unique(df$Ar))
+  # Perioder och kategorier lagras en gång. Värden och marginaler följer periodernas ordning.
+  perioder <- sort(unique(tider))
   kategorier <- lapply(df[dimensioner], function(x) sort(unique(x), method = "radix"))
   kategorikoder <- Map(function(x, kategorier) match(x, kategorier) - 1L,
                         df[dimensioner], kategorier)
   serie_id <- do.call(paste, c(list(df$Regionkod), unname(kategorikoder), list(sep = ":")))
   serier <- lapply(unname(split(seq_len(nrow(df)), serie_id)), function(rader) {
     forsta_rad <- rader[[1]]
-    varden <- rep(NA_real_, length(ar))
-    varden[match(df$Ar[rader], ar)] <- df$Varde[rader]
+    position <- match(tider[rader], perioder)
+    varden <- rep(NA_real_, length(perioder))
+    varden[position] <- df$Varde[rader]
+    osakerhet <- NULL
+    if (marginal) {
+      osakerhet <- rep(NA_real_, length(perioder))
+      osakerhet[position] <- df$Marginal[rader]
+    }
     c(
       list(df$Regionkod[[forsta_rad]]),
       unname(lapply(kategorikoder, function(x) x[[forsta_rad]])),
-      list(I(varden))
+      list(I(varden)),
+      if (marginal) list(I(osakerhet))
     )
   })
-  list(
+  c(list(
     version = 2L,
     dataset = dataset,
     updated = as.character(datum)[1],
-    regions = as.list(setNames(regioner$Region, regioner$Regionkod)[sort(regioner$Regionkod)]),
-    years = I(ar),
+    regions = as.list(setNames(regioner$Region, regioner$Regionkod)[sort(regioner$Regionkod)])
+  ), setNames(list(I(perioder)), if (kvartal) "periods" else "years"), list(
     dimensions = lapply(kategorier, I),
     series = serier
-  )
+  ))
 }
 
 
@@ -71,7 +88,7 @@ exportera_webbdata <- function(indikatorer, las_dataset) {
     fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
     jsonlite::write_json(webbdata, fil, auto_unbox = TRUE, na = "null", digits = NA)
     message("Validerade ", sida, ": ", length(webbdata$series), " serier, ",
-            length(webbdata$years), " år, ", file.size(fil), " byte.")
+            length(c(webbdata$years, webbdata$periods)), " perioder, ", file.size(fil), " byte.")
   }
 
   # Validera hela publiceringsomgången före det första filbytet.

@@ -1,4 +1,4 @@
-import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=4";
+import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=5";
 import { municipalityMap } from "./kommunkarta.js?v=3";
 
 const compareDimension = "__compare";
@@ -55,12 +55,12 @@ function readData(config, data) {
 
   const packed = data.version === 2;
   const years = packed
-    ? data.years
+    ? data.periods ?? data.years
     : [...new Set(data.rows.map(row => row[0]))].sort((a, b) => a - b);
 
   const dimensions = config.dimensions.map((dim, i) => {
     const categories = packed
-      ? data.dimensions[dim.field]
+      ? [...new Set(data.series.map(row => data.dimensions[dim.field][row[i + 1]]))]
       : [...new Set(data.rows.map(row => row[i + 2]))];
     const parts = categories.filter(value => value !== dim.total);
     parts.sort((a, b) => {
@@ -76,10 +76,11 @@ function readData(config, data) {
     const positions = new Map(years.map((year, i) => [year, i]));
     const values = new Map(data.series.map(([code, ...series]) => {
       const parts = config.dimensions.map((dim, i) => data.dimensions[dim.field][series[i]]);
-      return [JSON.stringify([code, ...parts]), series.at(-1)];
+      return [JSON.stringify([code, ...parts]), series.slice(dimensions.length)];
     }));
-    const get = (year, code, parts) => values.get(JSON.stringify([code, ...parts]))?.[positions.get(year)];
-    return { years, dimensions, get };
+    const get = (year, code, parts, margin = false) =>
+      values.get(JSON.stringify([code, ...parts]))?.[Number(margin)]?.[positions.get(year)];
+    return { years, dimensions, get, quarter: Boolean(data.periods) };
   }
 
   // Äldre datapaket kan ligga kvar i webbläsarens cache efter en publicering.
@@ -91,6 +92,10 @@ function readData(config, data) {
 function categoryTitle(dim, name) {
   if (name === dim.total) return dim.totalLabel;
   return dim.labels?.[name] ?? name;
+}
+
+function unitFor(config, values) {
+  return config.dimensions.map((dim, i) => dim.units?.[values[i]]).find(Boolean) ?? config.unit;
 }
 
 function makeSeries(data, config, controls, regions) {
@@ -110,6 +115,7 @@ function makeSeries(data, config, controls, regions) {
       part,
       raw,
       values: raw,
+      margins: config.uncertainty ? new Map(years.map(year => [year, get(year, code, part, true)])) : undefined,
       color: compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
       dash: compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length]
     };
@@ -129,12 +135,16 @@ function makeSeries(data, config, controls, regions) {
   }
   const usingIndex = baseYear !== undefined;
   const hasMissingBase = comparison === "index" && series.length === 2 && compared < 0 && !usingIndex;
+  const unit = unitFor(config, values);
+  const periods = config.valueLabels || (present.length && config.keepMissingPeriods) ? years : present;
   return {
-    years: config.valueLabels ? years : usingIndex ? present.filter(year => year >= baseYear) : present,
+    years: usingIndex ? periods.filter(year => year >= baseYear) : periods,
     valueLabels: config.valueLabels,
     series,
-    unit: usingIndex ? `Index, ${baseYear} = 100` : config.unit,
-    integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding),
+    unit: usingIndex ? `Index, ${baseYear} = 100` : unit,
+    integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding) || unit === "Antal personer",
+    quarter: data.quarter,
+    seriesBreaks: config.seriesBreaks,
     baseYear, hasMissingBase
   };
 }
@@ -143,7 +153,58 @@ function roundValue(value, step) {
   return step !== undefined && Number.isFinite(value) ? Math.round(value / step) * step : value;
 }
 
-function parsePage(root, config, data, geometry) {
+function addMethodInfo(header, info, id) {
+  const note = add(header, "p", `${info.label} `, "method-note");
+  const help = add(note, "span", "", "method-help");
+  let pinned = false;
+  const toggle = button(help, "?", () => {
+    pinned = !pinned;
+    show(pinned);
+  }, "method-button");
+  const tip = add(help, "span", info.text, "method-tooltip");
+  tip.id = `method-${id}`;
+  tip.setAttribute("role", "tooltip");
+  toggle.setAttribute("aria-label", `Om ${info.label.toLowerCase()}`);
+  toggle.setAttribute("aria-describedby", tip.id);
+  toggle.setAttribute("aria-expanded", "false");
+  tip.hidden = true;
+
+  function show(visible) {
+    tip.hidden = !visible;
+    toggle.setAttribute("aria-expanded", String(visible));
+  }
+  help.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") show(true); });
+  help.addEventListener("pointerleave", () => { if (!pinned && document.activeElement !== toggle) show(false); });
+  toggle.addEventListener("focus", () => show(true));
+  toggle.addEventListener("blur", () => { pinned = false; show(false); });
+  toggle.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      pinned = false;
+      show(false);
+    }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!help.contains(event.target)) {
+      pinned = false;
+      show(false);
+    }
+  });
+}
+
+function setupEmbed(root, footer) {
+  if (window.parent === window) return;
+  link(add(footer, "div"), "Öppna i eget fönster", window.location.href);
+  let lastHeight = 0;
+  new ResizeObserver(() => {
+    const height = Math.ceil(root.getBoundingClientRect().height);
+    if (lastHeight !== height) {
+      lastHeight = height;
+      window.parent.postMessage({ type: "rus:height", height }, "*");
+    }
+  }).observe(root);
+}
+
+function parsePage(root, config, data, geometry, id, section = false) {
   const { regions } = data;
   const { rounding } = config;
   const observations = readData(config, data);
@@ -155,22 +216,29 @@ function parsePage(root, config, data, geometry) {
 
   const defaultRegion = regions[config.region] ? config.region : geoOptions[0][0];
   const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
+  const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
+  const defaultComparison = config.comparison ?? "none";
+  const periodLabel = observations.quarter ? "Kvartal" : "År";
   const state = {
     region: defaultRegion,
-    comparison: "none",
-    values: dimensions.map(dim => dim.total ?? dim.parts[0]),
+    comparison: defaultComparison,
+    values: [...defaultValues],
     pinnedYear: null,
     highlight: null,
     view: defaultView
   };
   let trend;
   let activeYear;
-  const id = root.dataset.indikator.replace("/", "-");
 
   root.replaceChildren();
   const header = add(root, "header");
-  add(header, "h1", config.title);
+  const heading = add(header, section ? "h2" : "h1", config.title);
+  if (section) {
+    heading.id = id;
+    root.setAttribute("aria-labelledby", id);
+  }
   if (config.description) add(header, "p", config.description);
+  if (config.methodInfo) addMethodInfo(header, config.methodInfo, id);
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
@@ -181,15 +249,15 @@ function parsePage(root, config, data, geometry) {
     return field(controlPanel, dim.label, options, state.values[i], value => {
       if (value === compareDimension) {
         state.values = state.values.map((current, position) =>
-          current === compareDimension ? dimensions[position].total : current);
+          current === compareDimension ? dimensions[position].total ?? dimensions[position].parts[0] : current);
       }
       state.values[i] = value;
       filterChanged();
     });
   });
-  const comparisonField = field(controlPanel, "Jämförelse med riket", [
-    ["none", "Ingen jämförelse"], ["index", "Utveckling (index)"], ["level", "Nivå"]
-  ], state.comparison, value => {
+  const comparisonOptions = [["none", "Ingen jämförelse"], ["level", "Nivå"]];
+  if (!config.uncertainty) comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
+  const comparisonField = field(controlPanel, "Jämförelse med riket", comparisonOptions, state.comparison, value => {
     state.comparison = value;
     filterChanged();
   });
@@ -200,8 +268,8 @@ function parsePage(root, config, data, geometry) {
   const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
   button(toolbar, "Återställ urval", () => {
     state.region = defaultRegion;
-    state.comparison = "none";
-    state.values = dimensions.map(dim => dim.total ?? dim.parts[0]);
+    state.comparison = defaultComparison;
+    state.values = [...defaultValues];
     state.view = defaultView;
     filterChanged();
   });
@@ -210,7 +278,7 @@ function parsePage(root, config, data, geometry) {
   const visual = add(root, "div", "", "visual");
   const plotCard = add(visual, "section", "", "plot-card");
   const plotHeader = add(plotCard, "div", "", "plot-header");
-  const plotTitle = add(plotHeader, "h2");
+  const plotTitle = add(plotHeader, section ? "h3" : "h2");
   plotTitle.tabIndex = -1;
   const svg = svgNode(plotCard, "svg", { class: "chart", role: "img", "aria-label": "Statistik som tidsserie" });
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
@@ -219,8 +287,8 @@ function parsePage(root, config, data, geometry) {
   });
   const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend, formatObservation);
   const sidePanel = add(visual, "section", "", "panel");
-  const yearField = field(sidePanel, "År", [], "", value => {
-    state.pinnedYear = Number(value);
+  const yearField = field(sidePanel, periodLabel, [], "", value => {
+    state.pinnedYear = observations.quarter ? value : Number(value);
     displayYear(state.pinnedYear);
   });
   const mapScale = add(sidePanel, "div", "", "map-scale");
@@ -270,6 +338,10 @@ function parsePage(root, config, data, geometry) {
   const meta = add(footer, "p", "", "metadata");
   meta.append("Källa: ");
   link(meta, config.source, config.sourceUrl);
+  for (const source of config.sources ?? []) {
+    meta.append(" · ");
+    link(meta, source.label, source.url);
+  }
   if (updated) meta.append(`. Senast uppdaterad ${updated}.`);
   if (geometry) {
     meta.append(" Kartunderlag: ");
@@ -282,17 +354,7 @@ function parsePage(root, config, data, geometry) {
     link(method, "Metod och kvalitet", config.methodUrl);
   }
 
-  if (window.parent !== window) {
-    link(add(footer, "div"), "Öppna i eget fönster", window.location.href);
-    let lastHeight = 0;
-    new ResizeObserver(() => {
-      const height = Math.ceil(root.getBoundingClientRect().height);
-      if (lastHeight !== height) {
-        lastHeight = height;
-        window.parent.postMessage({ type: "rus:height", height }, "*");
-      }
-    }).observe(root);
-  }
+  if (!section) setupEmbed(root, footer);
 
   function changeRegion(code) {
     state.region = code;
@@ -320,7 +382,8 @@ function parsePage(root, config, data, geometry) {
   }
 
   function coordinatesForMap() {
-    return state.values.map((value, i) => value === compareDimension ? dimensions[i].total : value);
+    return state.values.map((value, i) =>
+      value === compareDimension ? dimensions[i].total ?? dimensions[i].parts[0] : value);
   }
 
   function render() {
@@ -396,7 +459,7 @@ function parsePage(root, config, data, geometry) {
     const mapValues = isMap ? Object.fromEntries(municipalityCodes.map(code => [code, get(year, code, mapParts)])) : {};
     const items = isMap
       ? municipalityCodes.map(code => ({ id: code, name: regions[code], value: mapValues[code] }))
-      : trend.series.map(line => ({ ...line, value: line.values.get(year) }));
+      : trend.series.map(line => ({ ...line, value: line.values.get(year), margin: line.margins?.get(year) }));
     if (isMap) {
       maximum.textContent = formatObservation(updateMap({ year, regions, values: mapValues, active: state.region, unit: config.unit }));
     } else {
@@ -427,7 +490,7 @@ function parsePage(root, config, data, geometry) {
       }
       add(choice, "span", item.name);
       const label = indexed ? formatValue(roundValue(item.value, rounding?.indexStep)) : formatObservation(item.value);
-      add(row, "td", label);
+      add(row, "td", Number.isFinite(item.margin) ? `${label} ± ${formatValue(item.margin)}` : label);
       if (focused === item.id) choice.focus({ preventScroll: true });
     }
   }
@@ -435,10 +498,11 @@ function parsePage(root, config, data, geometry) {
   function exportData() {
     const isMap = state.view === "map";
     const indexed = trend.baseYear !== undefined && !isMap;
-    const csvUnit = config.unit.replaceAll("₂", "2");
+    const csvUnit = unitFor(config, state.values).replaceAll("₂", "2");
     const roundedAmounts = rounding?.step > 1;
     const roundedIndex = indexed && rounding?.indexStep !== undefined;
-    const header = ["År", "Regionkod", "Region", ...dimensions.map(dim => dim.label), csvUnit];
+    const header = [periodLabel, "Regionkod", "Region", ...dimensions.map(dim => dim.label), csvUnit];
+    if (config.uncertainty) header.push("Osäkerhetsmarginal (procentenheter)");
     if (indexed) header.push(trend.unit);
     if (roundedAmounts) header.push(`${csvUnit} (avrundat)`);
     if (roundedIndex) header.push(`${trend.unit} (avrundat)`);
@@ -452,15 +516,16 @@ function parsePage(root, config, data, geometry) {
     } else {
       for (const year of trend.years) {
         for (const line of trend.series) {
-          addRecord(year, line.region, line.part, line.raw.get(year), line.values.get(year));
+          addRecord(year, line.region, line.part, line.raw.get(year), line.values.get(year), line.margins?.get(year));
         }
       }
     }
 
-    function addRecord(year, code, parts, value, indexValue) {
+    function addRecord(year, code, parts, value, indexValue, margin) {
       const categories = parts.map((part, i) => categoryTitle(dimensions[i], part));
       const label = config.valueLabels ? config.valueLabels[value] : value;
       const record = [year, code, regions[code], ...categories, label];
+      if (config.uncertainty) record.push(margin);
       if (indexed) record.push(indexValue);
       if (roundedAmounts) record.push(roundObservation(value));
       if (roundedIndex) record.push(roundValue(indexValue, rounding.indexStep));
@@ -543,7 +608,7 @@ function parsePage(root, config, data, geometry) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=4", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=5", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {
@@ -552,7 +617,24 @@ try {
     if (!response.ok) throw new Error(`HTTP ${response.status} för ${response.url}`);
     const data = await response.json();
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
-    parsePage(root, config, data, geometry);
+    const id = root.dataset.indikator.replace("/", "-");
+    if (config.charts) {
+      root.replaceChildren();
+      const header = add(root, "header");
+      add(header, "h1", config.title);
+      add(header, "p", config.description);
+      for (const chart of config.charts) {
+        const group = data.dimensions.Delomrade.indexOf(chart.group);
+        const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
+        const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
+        const section = add(root, "section", "", "indicator-section");
+        parsePage(section, { ...config, ...chart, dimensions, description: undefined },
+          { ...data, series }, geometry, `${id}-${chart.slug}`, true);
+      }
+      setupEmbed(root, add(root, "footer"));
+    } else {
+      parsePage(root, config, data, geometry, id);
+    }
   }
 } catch (error) {
   const status = root.querySelector("[role=status]") ?? add(root, "p");

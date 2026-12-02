@@ -82,7 +82,7 @@ export function lineChart(svg, onYear, onLeave) {
   function draw() {
     const { width, height } = svg.getBoundingClientRect();
     if (!model || width < 100 || height < 100) return;
-    const { years, series, unit, selected, valueLabels } = model;
+    const { years, series, unit, selected, valueLabels, quarter, seriesBreaks = [] } = model;
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.setAttribute("font-family", profile.bodyFont);
@@ -93,8 +93,10 @@ export function lineChart(svg, onYear, onLeave) {
     const fontSize = parseFloat(getComputedStyle(svg).fontSize);
     const top = fontSize + 19;
     const bottom = height - fontSize - 20;
-    const maximum = Math.max(0, ...series.flatMap(line =>
-      years.map(year => line.values.get(year)).filter(Number.isFinite)));
+    const maximum = Math.max(0, ...series.flatMap(line => years.map(year => {
+      const value = line.values.get(year);
+      return Number.isFinite(value) ? value + (line.margins?.get(year) ?? 0) : 0;
+    })));
     const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
     const axis = valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
       : { min: 0, ...yAxis(maximum, model.integerTicks) };
@@ -105,14 +107,20 @@ export function lineChart(svg, onYear, onLeave) {
       textWidth.textContent = tickLabel(tick);
       return textWidth.getComputedTextLength();
     });
-    textWidth.textContent = String(years.at(-1));
+    const periodLabel = period => quarter ? period.replace("K", " K") : String(period);
+    textWidth.textContent = periodLabel(years.at(-1));
     const yearWidth = textWidth.getComputedTextLength();
     textWidth.remove();
     const left = Math.max(45, ...tickWidths.map(tickWidth => tickWidth + 18));
     const right = width - Math.max(25, yearWidth / 2 + 5);
-    const first = years[0];
-    const last = years.at(-1);
-    const x = year => last === first ? (right + left) / 2 : left + (year - first) / (last - first) * (right - left);
+    const position = period => {
+      if (!quarter) return period;
+      const [year, quarterOfYear] = period.split("K").map(Number);
+      return year * 4 + quarterOfYear;
+    };
+    const first = position(years[0]);
+    const last = position(years.at(-1));
+    const x = year => last === first ? (right + left) / 2 : left + (position(year) - first) / (last - first) * (right - left);
     const y = value => bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
     scales = { x, y, top, bottom, left, right };
 
@@ -128,7 +136,7 @@ export function lineChart(svg, onYear, onLeave) {
       svgNode(labels, "text", { x: left - 9, y: row + fontSize / 3, "text-anchor": "end" }, tickLabel(tick));
     }
     for (const year of yearTicks(years, x, Math.max(48, yearWidth + 12))) {
-      svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, String(year));
+      svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, periodLabel(year));
     }
 
     const ordered = [...series].sort((a, b) => Number(a.id === selected) - Number(b.id === selected));
@@ -142,8 +150,19 @@ export function lineChart(svg, onYear, onLeave) {
           penDown = false;
           continue;
         }
+        if (seriesBreaks.includes(year)) penDown = false;
         segments.push(`${penDown ? "L" : "M"}${x(year)},${y(value)}`);
         penDown = true;
+        const margin = line.margins?.get(year);
+        if (Number.isFinite(margin)) {
+          const center = x(year);
+          const upper = y(value + margin);
+          const lower = y(Math.max(axis.min, value - margin));
+          svgNode(group, "path", {
+            d: `M${center - 3},${upper}h6 M${center},${upper}V${lower} M${center - 3},${lower}h6`,
+            stroke: line.color, "stroke-width": 1.4, "stroke-opacity": 0.75, fill: "none"
+          });
+        }
         svgNode(group, "circle", { cx: x(year), cy: y(value), r: 2.7, fill: line.color });
       }
       if (!valueLabels) svgNode(group, "path", {

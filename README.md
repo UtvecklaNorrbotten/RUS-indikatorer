@@ -8,6 +8,10 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.2/2 Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/)
 - [1.2/3 Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/)
 - [1.2/5 Digitalt tillgängliggjorda detaljplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/)
+- [2.1/1 Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/)
+- [2.1/2 Befolkningsutveckling efter ålder och kön](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/2/)
+- [2.1/4 Grundläggande högskolebehörighet efter gymnasiet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/4/)
+- [2.1/5 Ekonomisk försörjningskvot](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/5/)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
 
@@ -34,12 +38,22 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 | 1.2/2 Bostadsbestånd | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 Bostadsmarknadsläget | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
 | 1.2/5 Digitalt tillgängliggjorda detaljplaner | Lantmäteriets Nationella geodataplattform, Geodatakatalog Sökning v1 – Detaljplan v2 | `1.2/5/data.json` skapas vid första godkända hämtningen |
+| 2.1/1 Rekryteringsläget | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |
+| 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
+| 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
+| 2.1/5 Ekonomisk försörjningskvot | SCB, slutlig BAS i TAB3157 och samma folkmängd som 2.1/2 | [JSON](2.1/5/data.json) |
 | 4.3/2 Växthusgasutsläpp från transporter | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
 
 Bostadsmarknadsläget avser kommunernas bedömningar. Koderna är 0 för underskott, 1 för balans och 2 för överskott. Saknade svar lagras som `null`. Källdatum lämnas tomt eftersom Koladas aktuella KPI-metadata avser nästa planerade publicering.
 
 Det lokala R-flödet kan användas separat för Power BI eller för analys av känsliga uppgifter. Webbflödet hämtar sina underlag direkt från de angivna källorna. Enskilda indikatorer kan hämtas med exempelvis `Rscript r/uppdatera_webbdata.R 1.2/1 1.2/3`.
+
+För rekryteringsläget används SCB:s ovägda andelar och osäkerhetsmarginaler för Norrbotten och riket. Webbdata för indikatorn har kvartalskoder i `periods` och en extra lista med marginaler sist i varje serie. Listorna följer samma periodordning. Prickade och saknade värden lagras som `null`.
+
+Befolkningsutvecklingen använder åldersgrupperna 0–19, 20–64 och 65+. Från 2025 hämtas åldersgrupper och totaler direkt från SCB. Andelar har folkmängden inom samma geografi och könskategori som nämnare. [SCB:s frågor och svar om CKM](https://www.scb.se/FAQ-CKM)
+
+Den ekonomiska försörjningskvoten anger slutligt årsgenomsnitt av antal sysselsatta 15–74 år efter bostadens belägenhet per 100 invånare i alla åldrar den 31 december. Serien börjar 2020 och omfattar de år som båda källorna täcker.
 
 ### Aktivera hämtning av detaljplaner
 

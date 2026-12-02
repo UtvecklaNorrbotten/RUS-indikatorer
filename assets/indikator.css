@@ -41,10 +41,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 1280px; margin-inline: auto; padding: 22px clamp(10px, 2.5vw, 36px) 25px; }
-h1, h2, p { margin: 0; }
-h1, h2 { font-family: var(--heading-font); font-weight: 700; color: var(--black); line-height: 1.25; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--heading-font); font-weight: 700; color: var(--black); line-height: 1.25; }
 h1 { font-size: var(--title-size); }
-h2 { font-size: var(--subtitle-size); }
+h2, h3 { font-size: var(--subtitle-size); }
 header p { margin-top: 6px; }
 a { color: var(--green); text-underline-offset: .15em; }
 button, select { font: inherit; color: inherit; }
@@ -99,7 +99,7 @@ select {
 }
 .plot-card { padding: 11px 6px 4px; }
 .plot-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 9px 5px; }
-.plot-header h2 { min-width: 0; overflow-wrap: anywhere; }
+.plot-header :is(h2, h3) { min-width: 0; overflow-wrap: anywhere; }
 .chart {
   display: block;
   width: 100%;
@@ -149,6 +149,36 @@ tr + tr { border-top: 1px solid var(--light-gray); }
 .selection-note, .metadata { font-size: var(--small-size); }
 .selection-note { margin: 0 0 9px; }
 footer { margin-top: 14px; display: grid; gap: 8px; }
+.indicator-section { margin-block-start: 24px; }
+.indicator-section + .indicator-section { border-top: 1px solid var(--light-gray); padding-top: 16px; }
+.method-note { position: relative; font-size: var(--small-size); }
+.method-help { display: inline-flex; vertical-align: middle; }
+.method-button {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--green);
+  font-weight: 600;
+}
+.method-button:hover, .method-button[aria-expanded="true"] { background: var(--pale-green); }
+.method-tooltip {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: min(100%, 27rem);
+  padding: 9px 12px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
+}
 
 .download-menu { flex: none; position: relative; font-size: var(--small-size); }
 .download-menu > summary {
@@ -213,4 +243,5 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
 @media (pointer: coarse) {
   .button, .toggle, select, .series-button,
   .download-menu > summary, .download-option { min-height: 44px; }
+  .method-button { min-width: 44px; min-height: 44px; }
 }

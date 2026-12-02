@@ -1,0 +1,59 @@
+{
+  "4.3/2": {
+    "dataset": "Utsläpp_transport",
+    "title": "Växthusgasutsläpp från transporter",
+    "description": "Utsläpp från inrikes transporter, i ton koldioxidekvivalenter.",
+    "unit": "Ton CO₂e",
+    "source": "Nationella emissionsdatabasen (SMHI)",
+    "sourceUrl": "https://nationellaemissionsdatabasen.smhi.se/",
+    "methodUrl": "https://www.smhi.se/data/luftkvalitet/nationella-emissionsdatabasen",
+    "note": "Punkterna visar år med källvärden. Linjen visar utvecklingen mellan dessa år.",
+    "region": "25",
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Undersektor",
+        "label": "Undersektor",
+        "total": "Transporter totalt",
+        "totalLabel": "Transporter totalt",
+        "compare": "Jämför undersektorer",
+        "labels": {
+          "Avdunsting fran vägfordon": "Avdunstning från vägfordon",
+          "Inrikes civil sjöfart (inkl privata fritidsbåtar)": "Inrikes civil sjöfart",
+          "Mopeder och Motorcyklar": "Mopeder och motorcyklar",
+          "Slitage fran däck och bromsar": "Slitage från däck och bromsar",
+          "Slitage fran vägbanan": "Slitage från vägbanan"
+        }
+      }
+    ],
+    "map": "norrbotten-kommuner.json"
+  },
+  "4.3/3": {
+    "dataset": "Vägtrafikolyckor",
+    "title": "Skadade i fall-, påkörnings- och cykel-mopedolyckor",
+    "description": "Antal skadade personer som rapporterats av polis eller akutsjukvård.",
+    "unit": "Antal skadade",
+    "source": "Transportstyrelsen (Strada)",
+    "sourceUrl": "https://www.transportstyrelsen.se/sv/om-oss/statistik-och-analys/statistik-inom-vagtrafik/olycksstatistik/statistik-over-vagtrafikolyckor/",
+    "note": "Totalt avser de tre olyckstyperna och de tre skadegraderna. Ändringar i rapportering och bortfall kan påverka utvecklingen över tid.",
+    "region": "25",
+    "regionCodes": ["00", "25"],
+    "dimensions": [
+      {
+        "field": "Olyckstyp",
+        "label": "Olyckstyp",
+        "total": "Totalt",
+        "totalLabel": "Samtliga tre olyckstyper",
+        "compare": "Jämför olyckstyper"
+      },
+      {
+        "field": "Skadegrad",
+        "label": "Skadegrad",
+        "total": "Totalt",
+        "totalLabel": "Samtliga skadegrader",
+        "compare": "Jämför skadegrader",
+        "order": ["Lindrigt skadad (ISS 1-3)", "Måttligt skadad (ISS 4-8)", "Allvarligt skadad (ISS 9-)"]
+      }
+    ]
+  }
+}

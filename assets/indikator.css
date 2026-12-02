@@ -70,7 +70,7 @@ select {
   width: 100%;
   font-size: var(--label-size);
 }
-.toolbar, .view-switch, .downloads { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.toolbar, .view-switch { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 .toolbar { justify-content: space-between; margin-block: 0 11px; }
 .button, .toggle {
   min-height: 40px;
@@ -98,7 +98,8 @@ select {
   border-radius: 9px;
 }
 .plot-card { padding: 11px 6px 4px; }
-.plot-card h2 { padding: 1px 9px 5px; }
+.plot-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 9px 5px; }
+.plot-header h2 { min-width: 0; overflow-wrap: anywhere; }
 .chart {
   display: block;
   width: 100%;
@@ -149,7 +150,7 @@ tr + tr { border-top: 1px solid var(--light-gray); }
 .selection-note { margin: 0 0 9px; }
 footer { margin-top: 14px; display: grid; gap: 8px; }
 
-.download-menu { position: relative; font-size: var(--small-size); }
+.download-menu { flex: none; position: relative; font-size: var(--small-size); }
 .download-menu > summary {
   display: flex;
   gap: 9px;
@@ -178,7 +179,7 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
   position: absolute;
   z-index: 1;
   inset-block-start: calc(100% + 4px);
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   min-width: max(100%, 10rem);
   padding: 4px;
   border: 1px solid var(--light-gray);

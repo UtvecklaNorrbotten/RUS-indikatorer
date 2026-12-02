@@ -206,7 +206,8 @@ function parsePage(root, config, data, geometry) {
   const selectionNote = add(root, "p", "", "selection-note");
   const visual = add(root, "div", "", "visual");
   const plotCard = add(visual, "section", "", "plot-card");
-  const plotTitle = add(plotCard, "h2");
+  const plotHeader = add(plotCard, "div", "", "plot-header");
+  const plotTitle = add(plotHeader, "h2");
   plotTitle.tabIndex = -1;
   const svg = svgNode(plotCard, "svg", { class: "chart", role: "img", "aria-label": "Statistik som tidsserie" });
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
@@ -232,8 +233,7 @@ function parsePage(root, config, data, geometry) {
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
   const footer = add(root, "footer");
-  const downloads = add(footer, "div", "", "downloads");
-  const downloadMenu = add(downloads, "details", "", "download-menu");
+  const downloadMenu = add(plotHeader, "details", "", "download-menu");
   const downloadToggle = add(downloadMenu, "summary", "Ladda ned");
   const downloadOptions = add(downloadMenu, "div", "", "download-options");
   const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
@@ -280,7 +280,7 @@ function parsePage(root, config, data, geometry) {
   }
 
   if (window.parent !== window) {
-    link(downloads, "Öppna i eget fönster", window.location.href);
+    link(add(footer, "div"), "Öppna i eget fönster", window.location.href);
     let lastHeight = 0;
     new ResizeObserver(() => {
       const height = Math.ceil(root.getBoundingClientRect().height);

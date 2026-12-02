@@ -2,8 +2,21 @@
 
 Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstrategi.
 
+## Publicerade indikatorsidor
+
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
+
+## Publicerade datafiler för målbild 1.2
+
+- [1.2/1 Färdigställda bostäder i nybyggda hus (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/data.json)
+- [1.2/2 Bostadsbestånd (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/data.json)
+- [1.2/3 Bostadsmarknadsläget (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/data.json)
+
+## Prototyper för inbäddning
+
+- [Grundprototyp för inbäddning](https://utvecklanorrbotten.github.io/RUS-indikatorer/)
+- [Avancerat inbäddningstest](https://utvecklanorrbotten.github.io/RUS-indikatorer/test/)
 
 ## Uppdatera statistik
 

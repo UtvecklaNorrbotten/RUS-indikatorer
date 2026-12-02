@@ -1,5 +1,5 @@
 import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=5";
-import { municipalityMap } from "./kommunkarta.js?v=3";
+import { municipalityMap } from "./kommunkarta.js?v=4";
 
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
@@ -229,6 +229,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   };
   let trend;
   let activeYear;
+  let mapRange;
 
   root.replaceChildren();
   const header = add(root, "header");
@@ -292,7 +293,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     displayYear(state.pinnedYear);
   });
   const mapScale = add(sidePanel, "div", "", "map-scale");
-  add(mapScale, "span", "0");
+  const minimum = add(mapScale, "span", "0");
   const maximum = add(mapScale, "span");
   const scroll = add(sidePanel, "div", "", "values-scroll");
   const table = add(scroll, "table");
@@ -402,6 +403,15 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const mapParts = coordinatesForMap();
     const availableMapYears = observations.years.filter(year =>
       municipalityCodes.some(code => Number.isFinite(get(year, code, mapParts))));
+    mapRange = undefined;
+    if (isMap && availableMapYears.length && config.mapScaleStep) {
+      const step = config.mapScaleStep;
+      const values = availableMapYears.flatMap(year => municipalityCodes.map(code => get(year, code, mapParts)))
+        .filter(Number.isFinite);
+      const low = Math.floor(Math.min(...values) / step) * step;
+      const high = Math.ceil(Math.max(...values) / step) * step;
+      mapRange = [low, Math.max(high, low + step)];
+    }
     const years = isMap ? availableMapYears : model.years;
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
     trend = model;
@@ -415,7 +425,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
     if (isMap) {
       plotTitle.textContent = ["Kommuner i Norrbottens län", ...dimensions.map((dim, i) => categoryTitle(dim, mapParts[i]))].join(" · ");
-      selectionNote.textContent = "Välj en kommun för att visa dess tidsserie.";
+      selectionNote.textContent = mapRange
+        ? "Välj en kommun för att visa dess tidsserie. Färgskalan är densamma för alla år."
+        : "Välj en kommun för att visa dess tidsserie.";
     } else {
       const geoLabel = model.series.length === 2 && !isComparingDimension
         ? `${regions[state.region]} och riket` : regions[state.region];
@@ -461,7 +473,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
       ? municipalityCodes.map(code => ({ id: code, name: regions[code], value: mapValues[code] }))
       : trend.series.map(line => ({ ...line, value: line.values.get(year), margin: line.margins?.get(year) }));
     if (isMap) {
-      maximum.textContent = formatObservation(updateMap({ year, regions, values: mapValues, active: state.region, unit: config.unit }));
+      minimum.textContent = formatObservation(mapRange?.[0] ?? 0);
+      maximum.textContent = formatObservation(updateMap({
+        year, regions, values: mapValues, active: state.region, unit: config.unit, range: mapRange
+      }));
     } else {
       chart.focus(year);
     }
@@ -567,7 +582,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     exported.append(figure);
     if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
-        `${activeYear} · ${config.unit} · Skala 0–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
+        `${activeYear} · ${config.unit} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
     } else {
       trend.series.forEach((line, i) => {
         const y = h + headerHeight + 16 + i * 24;
@@ -606,9 +621,47 @@ function parsePage(root, config, data, geometry, id, section = false) {
   render();
 }
 
+function renderCharts(root, config, data, geometry, id) {
+  const overviewUrl = new URL(window.location.href);
+  const slug = overviewUrl.searchParams.get("diagram");
+  overviewUrl.searchParams.delete("diagram");
+  overviewUrl.hash = "";
+  const selected = config.charts.find(chart => chart.slug === slug);
+  if (slug !== null && !selected) {
+    const status = root.querySelector("[role=status]");
+    status.textContent = "Diagrammet finns inte. ";
+    link(status, "Visa alla diagram", overviewUrl);
+    return;
+  }
+
+  if (selected) {
+    document.title = `${selected.title} – RUS-indikatorer`;
+  } else {
+    root.replaceChildren();
+    const header = add(root, "header");
+    add(header, "h1", config.title);
+    add(header, "p", [config.description, config.chartDescription].filter(Boolean).join(" "));
+  }
+
+  for (const chart of selected ? [selected] : config.charts) {
+    const group = data.dimensions.Delomrade.indexOf(chart.group);
+    const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
+    const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
+    const container = selected ? root : add(root, "section", "", "indicator-section");
+    parsePage(container, { ...config, ...chart, dimensions, description: selected ? config.chartDescription : undefined },
+      { ...data, series }, geometry, `${id}-${chart.slug}`, !selected);
+    if (!selected) {
+      const chartUrl = new URL(overviewUrl);
+      chartUrl.searchParams.set("diagram", chart.slug);
+      link(add(container.querySelector("footer"), "p", "", "metadata"), "Öppna diagrammet separat", chartUrl);
+    }
+  }
+  if (!selected) setupEmbed(root, add(root, "footer"));
+}
+
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=5", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=6", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {
@@ -618,23 +671,8 @@ try {
     const data = await response.json();
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replace("/", "-");
-    if (config.charts) {
-      root.replaceChildren();
-      const header = add(root, "header");
-      add(header, "h1", config.title);
-      add(header, "p", config.description);
-      for (const chart of config.charts) {
-        const group = data.dimensions.Delomrade.indexOf(chart.group);
-        const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
-        const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
-        const section = add(root, "section", "", "indicator-section");
-        parsePage(section, { ...config, ...chart, dimensions, description: undefined },
-          { ...data, series }, geometry, `${id}-${chart.slug}`, true);
-      }
-      setupEmbed(root, add(root, "footer"));
-    } else {
-      parsePage(root, config, data, geometry, id);
-    }
+    if (config.charts) renderCharts(root, config, data, geometry, id);
+    else parsePage(root, config, data, geometry, id);
   }
 } catch (error) {
   const status = root.querySelector("[role=status]") ?? add(root, "p");

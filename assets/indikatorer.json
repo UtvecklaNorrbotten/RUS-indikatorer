@@ -96,7 +96,8 @@
   "2.1/1": {
     "dataset": "Rekryteringslage",
     "title": "Rekryteringsläget",
-    "description": "Arbetsställenas rekryteringsaktivitet, rekryteringsutfall och anställningsplaner. De lodräta strecken vid mätpunkterna visar SCB:s osäkerhetsmarginaler.",
+    "description": "Arbetsställenas rekryteringsaktivitet, rekryteringsutfall och anställningsplaner.",
+    "chartDescription": "De lodräta strecken vid mätpunkterna visar SCB:s osäkerhetsmarginaler.",
     "unit": "Procent",
     "source": "SCB, Lediga jobb och rekryteringsbehov",
     "methodUrl": "https://www.scb.se/AM0702",
@@ -248,6 +249,9 @@
     "title": "Ekonomisk försörjningskvot",
     "description": "Antal sysselsatta invånare per 100 invånare.",
     "unit": "Sysselsatta per 100 invånare",
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "mapScaleStep": 5,
     "source": "SCB, Befolkningens arbetsmarknadsstatus",
     "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3157",
     "sources": [

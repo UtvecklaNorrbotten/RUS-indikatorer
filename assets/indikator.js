@@ -233,8 +233,36 @@ function parsePage(root, config, data, geometry) {
 
   const footer = add(root, "footer");
   const downloads = add(footer, "div", "", "downloads");
-  const svgButton = button(downloads, "Ladda ned diagram (SVG)", exportChart);
-  button(downloads, "Ladda ned valda data (CSV)", exportData);
+  const downloadMenu = add(downloads, "details", "", "download-menu");
+  const downloadToggle = add(downloadMenu, "summary", "Ladda ned");
+  const downloadOptions = add(downloadMenu, "div", "", "download-options");
+  const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
+    closeDownloads();
+    exportChart();
+  }, "download-option");
+  button(downloadOptions, "Valda data (CSV)", () => {
+    closeDownloads();
+    exportData();
+  }, "download-option");
+
+  function closeDownloads() {
+    downloadMenu.open = false;
+    downloadToggle.focus({ preventScroll: true });
+  }
+
+  downloadMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && downloadMenu.open) {
+      event.preventDefault();
+      closeDownloads();
+    }
+  });
+  downloadMenu.addEventListener("focusout", event => {
+    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) downloadMenu.open = false;
+  });
+  document.addEventListener("pointerdown", event => {
+    if (downloadMenu.open && !downloadMenu.contains(event.target)) downloadMenu.open = false;
+  });
+
   const updated = /^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "") ? data.updated : null;
   const meta = add(footer, "p", "", "metadata");
   meta.append("Källa: ");
@@ -317,7 +345,7 @@ function parsePage(root, config, data, geometry) {
     mapScale.hidden = !isMap;
     empty.hidden = years.length > 0;
     svgButton.disabled = years.length === 0;
-    svgButton.textContent = isMap ? "Ladda ned karta (SVG)" : "Ladda ned diagram (SVG)";
+    svgButton.textContent = isMap ? "Karta (SVG)" : "Diagram (SVG)";
 
     if (isMap) {
       plotTitle.textContent = `Kommuner i Norrbottens län · ${dimensions.map((dim, i) => categoryTitle(dim, mapParts[i])).join(" · ")}`;
@@ -405,25 +433,36 @@ function parsePage(root, config, data, geometry) {
     const isMap = state.view === "map";
     const indexed = trend.baseYear !== undefined && !isMap;
     const csvUnit = config.unit.replaceAll("₂", "2");
+    const roundedAmounts = rounding?.step > 1;
+    const roundedIndex = indexed && rounding?.indexStep !== undefined;
     const header = ["År", "Regionkod", "Region", ...dimensions.map(dim => dim.label), csvUnit];
     if (indexed) header.push(trend.unit);
+    if (roundedAmounts) header.push(`${csvUnit} (avrundat)`);
+    if (roundedIndex) header.push(`${trend.unit} (avrundat)`);
     const records = [header];
+
     if (isMap) {
       const parts = coordinatesForMap();
       for (const code of municipalityCodes) {
-        records.push([activeYear, code, regions[code],
-          ...parts.map((part, i) => categoryTitle(dimensions[i], part)), roundObservation(get(activeYear, code, parts))]);
+        addRecord(activeYear, code, parts, get(activeYear, code, parts));
       }
     } else {
       for (const year of trend.years) {
         for (const line of trend.series) {
-          const record = [year, line.region, regions[line.region],
-            ...line.part.map((part, i) => categoryTitle(dimensions[i], part)), roundObservation(line.raw.get(year))];
-          if (indexed) record.push(roundValue(line.values.get(year), rounding?.indexStep));
-          records.push(record);
+          addRecord(year, line.region, line.part, line.raw.get(year), line.values.get(year));
         }
       }
     }
+
+    function addRecord(year, code, parts, value, indexValue) {
+      const categories = parts.map((part, i) => categoryTitle(dimensions[i], part));
+      const record = [year, code, regions[code], ...categories, value];
+      if (indexed) record.push(indexValue);
+      if (roundedAmounts) record.push(roundObservation(value));
+      if (roundedIndex) record.push(roundValue(indexValue, rounding.indexStep));
+      records.push(record);
+    }
+
     const csv = records.map(record => record.map(value => {
       const str = typeof value === "number" ? String(value).replace(".", ",") : String(value ?? "");
       return `"${str.replaceAll('"', '""')}"`;

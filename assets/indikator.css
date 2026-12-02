@@ -149,6 +149,57 @@ tr + tr { border-top: 1px solid var(--light-gray); }
 .selection-note { margin: 0 0 9px; }
 footer { margin-top: 14px; display: grid; gap: 8px; }
 
+.download-menu { position: relative; font-size: var(--small-size); }
+.download-menu > summary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.download-menu > summary::-webkit-details-marker { display: none; }
+.download-menu > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.download-menu[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+.download-menu > summary:hover, .download-menu[open] > summary { background: var(--white); }
+.download-options {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  min-width: max(100%, 10rem);
+  padding: 4px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  background: var(--white);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
+}
+.download-option {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  white-space: nowrap;
+  text-align: start;
+}
+.download-option:hover, .download-option:focus-visible { background: var(--background); }
+.download-option:disabled { opacity: 0.5; cursor: default; }
+
 @media (max-width: 700px) {
   .visual { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -159,5 +210,6 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
   .controls { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {
-  .button, .toggle, select, .series-button { min-height: 44px; }
+  .button, .toggle, select, .series-button,
+  .download-menu > summary, .download-option { min-height: 44px; }
 }

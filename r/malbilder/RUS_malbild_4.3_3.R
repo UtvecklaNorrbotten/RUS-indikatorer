@@ -24,7 +24,7 @@ strada_metadata <- list()
 for (typ in names(filer)) {
   fil <- tempfile(fileext = ".xlsx")
   httr2::request(paste0(basurl, filer[[typ]])) %>%
-    httr2::req_retry(max_tries = 5) %>%
+    httr2::req_retry(max_tries = 5, retry_on_failure = TRUE) %>%
     httr2::req_perform(path = fil)
   raw <- readxl::read_excel(
     fil, sheet = blad[[typ]], col_names = FALSE, col_types = "text",

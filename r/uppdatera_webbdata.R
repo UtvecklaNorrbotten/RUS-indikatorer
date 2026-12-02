@@ -1,0 +1,87 @@
+# ---- Inställningar för öppna datakällor ----
+
+library(dplyr)
+library(tidyr)
+
+source("r/exportera_webbdata.R", encoding = "UTF-8")
+
+skript <- c(
+  "4.3/2" = "RUS_malbild_4.3_2.R",
+  "4.3/3" = "RUS_malbild_4.3_3.R"
+)
+indikatorer <- jsonlite::read_json("assets/indikatorer.json")[names(skript)]
+lan_kod <- "25"
+
+
+# ---- Hämta regionnamn från SCB:s PxWeb 2.0 ----
+
+region_meta <- pxweb2r::pxweb2_get_metadata("TAB5557")
+regionnamn <- unlist(region_meta$dimension$Region$category$label)
+regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
+saknade_regioner <- setdiff(regioner, names(regionnamn))
+if (length(saknade_regioner) > 0) {
+  stop("SCB:s regionmetadata saknar: ", paste(saknade_regioner, collapse = ", "))
+}
+
+region_tabell <- tibble(
+  Regionkod = regioner,
+  Region = unname(regionnamn[regioner]),
+  Regionkod_kolada = stringr::str_pad(regioner, 4, side = "left", pad = "0")
+) %>%
+  mutate(
+    Typ = case_when(
+      Regionkod == "00" ~ "Riket",
+      nchar(Regionkod) == 2L ~ "Län",
+      TRUE ~ "Kommun"
+    ),
+    Lan = unname(regionnamn[substr(Regionkod, 1, 2)]),
+    Region_kort = sub("s? län$", "", Region),
+    Lan_kort = sub("s? län$", "", Lan)
+  )
+if (anyNA(region_tabell$Lan)) {
+  stop("SCB:s regionmetadata kunde inte koppla alla regioner till län.")
+}
+
+
+# ---- Beräkna källans uppdateringsdatum ----
+
+lagg_till_styrande_metadata <- function(df, styrande_kallor) {
+  metadata <- attr(df, "dataset_metadata", exact = TRUE)
+  datum <- metadata$Kalla_uppdaterad_datum[match(styrande_kallor, metadata$Kalla_id)]
+  if (length(datum) != length(styrande_kallor) || anyNA(datum)) {
+    stop("Uppdateringsdatum saknas för en styrande datakälla.")
+  }
+  attr(df, "styrande_kalla") <- styrande_kallor
+  attr(df, "tillganglighetsdatum") <- max(datum)
+  df
+}
+
+
+# ---- Hämta och validera webbstatistik ----
+
+exportera_webbdata(indikatorer, function(sida, installningar) {
+  message("Hämtar ", installningar$dataset, " för ", sida, ".")
+  fil <- file.path("r", "malbilder", skript[[sida]])
+  resultat <- source(fil, local = new.env(), encoding = "UTF-8")$value
+  data <- resultat[[installningar$dataset]]
+  datum <- attr(data, "tillganglighetsdatum", exact = TRUE)
+
+  tidigare_fil <- file.path(sida, "data.json")
+  if (file.exists(tidigare_fil)) {
+    tidigare <- jsonlite::read_json(tidigare_fil)
+    tidigare_ar <- if (tidigare$version == 2L) {
+      unlist(tidigare$years)
+    } else {
+      unique(vapply(tidigare$rows, function(rad) as.integer(rad[[1]]), integer(1)))
+    }
+    if (!all(tidigare_ar %in% data$Ar)) {
+      stop(installningar$dataset, " saknar tidigare publicerade år.")
+    }
+    if (!is.null(tidigare$updated) && datum < as.Date(tidigare$updated)) {
+      stop(installningar$dataset, " har ett äldre källdatum än publicerade data.")
+    }
+  }
+
+  message("Källans uppdateringsdatum: ", datum)
+  list(data = data, datum = datum)
+})

@@ -29,15 +29,60 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
     }
   }
 
-  sortering <- do.call(order, c(unname(as.list(df[setdiff(kolumner, "Varde")])), list(method = "radix")))
+  # Årtal och kategorier lagras en gång. Varje serie innehåller endast sina värden.
+  ar <- sort(unique(df$Ar))
+  kategorier <- lapply(df[dimensioner], function(x) sort(unique(x), method = "radix"))
+  kategorikoder <- Map(function(x, kategorier) match(x, kategorier) - 1L,
+                        df[dimensioner], kategorier)
+  serie_id <- do.call(paste, c(list(df$Regionkod), unname(kategorikoder), list(sep = ":")))
+  serier <- lapply(unname(split(seq_len(nrow(df)), serie_id)), function(rader) {
+    forsta_rad <- rader[[1]]
+    varden <- rep(NA_real_, length(ar))
+    varden[match(df$Ar[rader], ar)] <- df$Varde[rader]
+    c(
+      list(df$Regionkod[[forsta_rad]]),
+      unname(lapply(kategorikoder, function(x) x[[forsta_rad]])),
+      list(I(varden))
+    )
+  })
   list(
-    version = 1L,
+    version = 2L,
     dataset = dataset,
     updated = as.character(datum)[1],
     regions = as.list(setNames(regioner$Region, regioner$Regionkod)[sort(regioner$Regionkod)]),
-    columns = kolumner,
-    rows = lapply(sortering, function(i) unname(as.list(df[i, kolumner, drop = FALSE])))
+    years = I(ar),
+    dimensions = lapply(kategorier, I),
+    series = serier
   )
+}
+
+
+# ---- Spara validerade dataset tillsammans ----
+
+exportera_webbdata <- function(indikatorer, las_dataset) {
+  staging <- tempfile(pattern = ".webbdata-", tmpdir = ".")
+  dir.create(staging)
+  on.exit(unlink(staging, recursive = TRUE))
+
+  for (sida in names(indikatorer)) {
+    installningar <- indikatorer[[sida]]
+    objekt <- las_dataset(sida, installningar)
+    webbdata <- bygg_webbdata(objekt$data, installningar$dataset, installningar, objekt$datum)
+    fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
+    jsonlite::write_json(webbdata, fil, auto_unbox = TRUE, na = "null", digits = NA)
+    message("Validerade ", sida, ": ", length(webbdata$series), " serier, ",
+            length(webbdata$years), " år, ", file.size(fil), " byte.")
+  }
+
+  # Validera hela publiceringsomgången före det första filbytet.
+  for (sida in names(indikatorer)) {
+    fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
+    mal <- file.path(sida, "data.json")
+    if (!file.rename(fil, mal)) {
+      stop("Kunde inte skriva ", mal, ".")
+    }
+    message("Exporterade ", mal)
+  }
 }
 
 
@@ -50,37 +95,20 @@ if (sys.nframe() == 0L) {
   }
   indata_mapp <- path.expand(argument[[1]])
   indikatorer <- jsonlite::read_json("assets/indikatorer.json")
-  staging <- tempfile(pattern = ".webbdata-", tmpdir = ".")
-  dir.create(staging)
-
-  tryCatch({
-    for (sida in names(indikatorer)) {
-      installningar <- indikatorer[[sida]]
-      dataset <- installningar$dataset
-      data <- arrow::read_parquet(file.path(indata_mapp, paste0(dataset, ".parquet")))
-      metadata_fil <- file.path(indata_mapp, paste0(dataset, ".metadata.json"))
-      datum <- if (file.exists(metadata_fil)) {
-        metadata <- jsonlite::read_json(metadata_fil)
-        if (!identical(metadata$dataset, dataset)) {
-          stop("Fel dataset angivet i ", basename(metadata_fil), ".")
-        }
-        as.Date(c(metadata$tillganglighetsdatum, NA_character_)[1])
-      } else {
-        NA_character_
+  exportera_webbdata(indikatorer, function(sida, installningar) {
+    dataset <- installningar$dataset
+    data <- arrow::read_parquet(file.path(indata_mapp, paste0(dataset, ".parquet")))
+    metadata_fil <- file.path(indata_mapp, paste0(dataset, ".metadata.json"))
+    datum <- if (file.exists(metadata_fil)) {
+      metadata <- jsonlite::read_json(metadata_fil)
+      if (!identical(metadata$dataset, dataset)) {
+        stop("Fel dataset angivet i ", basename(metadata_fil), ".")
       }
-      webbdata <- bygg_webbdata(data, dataset, installningar, datum)
-      fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
-      jsonlite::write_json(webbdata, fil, auto_unbox = TRUE, na = "null", digits = NA)
+      as.Date(c(metadata$tillganglighetsdatum, NA_character_)[1])
+    } else {
+      NA_character_
     }
 
-    # Validera hela publiceringsomgången före det första filbytet.
-    for (sida in names(indikatorer)) {
-      fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
-      mal <- file.path(sida, "data.json")
-      if (!file.rename(fil, mal)) {
-        stop("Kunde inte skriva ", mal, ".")
-      }
-      message("Exporterade ", mal)
-    }
-  }, finally = unlink(staging, recursive = TRUE))
+    list(data = data, datum = datum)
+  })
 }

@@ -7,15 +7,11 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 
 ## Uppdatera statistik
 
-Målbildsskripten i [r/malbilder](r/malbilder/) körs av RUS-projektets befintliga `main.R`. För 4.3 ersätter de tre skripten den tidigare samlade `RUS_malbild_4.3.R` i RUS-projektets målbildsmapp. `main.R` skriver samma Parquet-filer och tillhörande metadata som tidigare, med tillagda riksvärden för utsläpp och olyckor.
+[Uppdatera RUS webbdata](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/uppdatera-webbdata.yml) körs varje måndag kl. 06.37 UTC. Det går också att välja **Run workflow** i GitHub Actions.
 
-Kör från webb-repots rot efter att `main.R` har uppdaterat godkända dataset. Kommandot använder R-paketen `arrow` och `jsonlite`.
+[r/uppdatera_webbdata.R](r/uppdatera_webbdata.R) hämtar de öppna Excel-filerna från SMHI och Transportstyrelsen. Det använder `pxweb2r` med SCB:s PxWeb 2.0 för regionkoder och regionnamn. De validerade serierna sparas som kompakt JSON i `4.3/2/data.json` och `4.3/3/data.json`, med gemensamma årtal och kategorilistor. Arbetsflödet committar bara ändrade datafiler, begär vid behov ett bygge av GitHub Pages och jämför de publicerade filerna med de uppdaterade filerna i repot.
 
-```sh
-Rscript r/exportera_webbdata.R "~/RUS/hamta_indikatorer/utdata"
-```
-
-Exporten använder den uttryckliga listan över dataset, geografier och dimensioner i [indikatorer.json](assets/indikatorer.json). Den validerar alla dataset före filbyte. Granska ändringarna i `4.3/2/data.json` och `4.3/3/data.json` före commit. GitHub Pages publicerar från `main`.
+Det lokala R-flödet kan användas separat för Power BI eller för analys av känsliga uppgifter. Webbflödet hämtar sina underlag direkt från de öppna källorna.
 
 ## Förhandsgranska och bädda in
 

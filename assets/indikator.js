@@ -49,12 +49,19 @@ async function load(url) {
 }
 
 function readData(config, data) {
-  if (data.version !== 1 || data.dataset !== config.dataset) {
+  if (![1, 2].includes(data.version) || data.dataset !== config.dataset) {
     throw new Error("Webbdatan matchar inte indikatorn.");
   }
-  const years = [...new Set(data.rows.map(row => row[0]))].sort((a, b) => a - b);
+
+  const packed = data.version === 2;
+  const years = packed
+    ? data.years
+    : [...new Set(data.rows.map(row => row[0]))].sort((a, b) => a - b);
+
   const dimensions = config.dimensions.map((dim, i) => {
-    const categories = [...new Set(data.rows.map(row => row[i + 2]))];
+    const categories = packed
+      ? data.dimensions[dim.field]
+      : [...new Set(data.rows.map(row => row[i + 2]))];
     const parts = categories.filter(value => value !== dim.total);
     parts.sort((a, b) => {
       const priorities = dim.order ?? [];
@@ -64,6 +71,18 @@ function readData(config, data) {
     });
     return { ...dim, parts };
   });
+
+  if (packed) {
+    const positions = new Map(years.map((year, i) => [year, i]));
+    const values = new Map(data.series.map(([code, ...series]) => {
+      const parts = config.dimensions.map((dim, i) => data.dimensions[dim.field][series[i]]);
+      return [JSON.stringify([code, ...parts]), series.at(-1)];
+    }));
+    const get = (year, code, parts) => values.get(JSON.stringify([code, ...parts]))?.[positions.get(year)];
+    return { years, dimensions, get };
+  }
+
+  // Äldre datapaket kan ligga kvar i webbläsarens cache efter en publicering.
   const values = new Map(data.rows.map(row => [JSON.stringify(row.slice(0, -1)), row.at(-1)]));
   const get = (year, code, parts) => values.get(JSON.stringify([year, code, ...parts]));
   return { years, dimensions, get };

@@ -9,7 +9,7 @@ smhi_kalla_id <- "NED:GGT:county=0:municipality=0"
 
 smhi_fil <- tempfile(fileext = ".xlsx")
 httr2::request(smhi_url) %>%
-  httr2::req_retry(max_tries = 5) %>%
+  httr2::req_retry(max_tries = 5, retry_on_failure = TRUE) %>%
   httr2::req_perform(path = smhi_fil)
 
 smhi_raw <- readxl::read_excel(

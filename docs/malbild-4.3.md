@@ -26,7 +26,7 @@ Analysfilerna innehåller även standardkolumner för regionkod, Koladakod, län
 | Enbart generella funktioner och konfigurationer | Effektivt för standardiserade källor och samma bearbetning. Källspecifik Excel-tolkning och statistiska beräkningar blir mindre tydliga om de uttrycks som konfiguration. |
 | Gemensam körning med fristående dataset och konfigurerade webbvyer | Rekommenderad grund. En hämtning och beräkning per självständigt dataset, med gemensamma hjälptabeller när flera resultat bygger på samma indata. En eller flera visualiseringar kan läsa samma publicerade dataset. |
 
-`main.R` laddar projektets hjälpfunktioner och regiontabell, uppdaterar hjälptabeller och kör målbildsskripten i separata miljöer. Det fortsätter med nästa skript vid ett fel i datahämtning eller bearbetning. Namnen i skriptens returvärden styr Parquet-filernas namn. `main.R` skriver dessutom separata metadatafiler och sammanställer `Dataset_metadata.parquet` för Power BI. Befintliga uppdateringskontroller används där källan erbjuder en metadatafråga, som för PxWeb. SMHI- och Strada-datumen läses ur arbetsböckerna vid hämtningen.
+Webbflödet körs av GitHub Actions med ett fristående R-skript. Det använder `pxweb2r` för regionmetadata från SCB. SMHI- och Strada-uppgifterna kommer från respektive källas Excel-filer, där även uppdateringsdatumen finns. Lokala Power BI-arbetsflöden kan fortsätta skapa Parquet-filer och metadata med `main.R`.
 
 Webben använder statiska HTML-sidor, JavaScript-moduler och SVG. Det ger liten kod för vanliga tidsserier och kartor, styrbar layout i Umbraco och möjlighet att ladda ned figurerna som vektorgrafik. Vega-Lite passar framtida figurer där en deklarativ specifikation förenklar arbetet. D3 kan användas för specifika behov som projektion eller specialinteraktion. React ger större nytta när flera avancerade komponenter måste dela state, och Plotly är ett alternativ när en indikator behöver diagramtyper som saknas i de gemensamma komponenterna.
 
@@ -34,9 +34,9 @@ Kommungeometrierna är byggda från SCB:s [RegSO 2025](https://www.scb.se/vara-t
 
 ## Dataflöde
 
-1. RUS-projektets `main.R` kör skripten och sparar analysdata och källmetadata.
-2. Webbexporten läser bara dataset och kolumner som anges i webbens konfiguration. Den kontrollerar geografier, nycklar och värden, och för över källans tillgänglighetsdatum när det finns. Datumet för hämtningen används aldrig som uppdateringsdatum.
-3. De validerade JSON-filerna granskas och publiceras via GitHub. Gränssnittet hämtar samma filer för diagram, karta och export.
+1. GitHub Actions kör `r/uppdatera_webbdata.R` för uttryckligen angivna öppna källor.
+2. Webbexporten validerar geografier, nycklar, år och värden. Den sparar serierna som kompakt JSON med årtal och kategorier lagrade en gång per dataset. Källdatumet följer med.
+3. Arbetsflödet committar ändrade JSON-filer till `main`, begär vid behov ett bygge av GitHub Pages och verifierar publiceringen. Gränssnittet läser filerna för diagram, karta och export.
 4. Umbraco bäddar in sidorna var för sig. Den faktiska iframe-höjden styrs av Umbracos modul.
 
 Vid jämförelse som index sätts båda serierna till 100 vid det första gemensamma året med positiva värden. Absoluta nivåer kan väljas separat. Tolka Strada-tidsserier med hänsyn till ändrad rapportering och bortfall. För utsläppen markeras de faktiska källåren.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUS – prototyp för inbäddning</title>
+<style>
+:root{font-family:Arial,system-ui,sans-serif;color:#252423;background:#f8f9f6}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}.dashboard{width:100%;height:100%;display:flex;flex-direction:column;padding:clamp(8px,1.6vw,17px);gap:clamp(4px,1vw,10px);min-height:0}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:0}.title{font-size:clamp(13px,2vw,21px);font-weight:700;margin:0;line-height:1.15}.sub{font-size:clamp(9px,1.12vw,12px);color:#59605b;margin:4px 0 0}.controls{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}label{font-size:11px;color:#505c55}select{border:1px solid #c5cec3;background:#fff;border-radius:5px;font:inherit;font-size:clamp(10px,1.18vw,13px);padding:5px 22px 5px 7px;max-width:135px}.plot{flex:1;min-height:0;position:relative;border:1px solid #e4e9df;background:white;border-radius:7px;overflow:hidden}svg{display:block;width:100%;height:100%;touch-action:pan-y}.footer{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#5b645e;font-size:clamp(9px,1vw,11px);line-height:1.2}.legend{display:flex;gap:12px;white-space:nowrap}.key{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}.tooltip{position:absolute;z-index:2;background:#fff;border:1px solid #cbd4c6;box-shadow:0 2px 12px #0002;border-radius:5px;padding:7px 9px;font-size:12px;pointer-events:none;max-width:155px;display:none}.note{font-size:clamp(9px,1vw,11px);color:#7b4d16}.plot text{font-family:Arial,sans-serif;fill:#3c453e}.plot .axis{stroke:#d9dfd7;stroke-width:1}.plot .tick{font-size:12px;fill:#637068}.plot .line{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.plot .dot{stroke:#fff;stroke-width:2;cursor:pointer}.plot .hit{stroke:transparent;stroke-width:22;fill:none;cursor:crosshair}.plot .focus-line{stroke:#829083;stroke-dasharray:3 4;stroke-width:1}.plot .point-focus{stroke:#fff;stroke-width:2}button{font:inherit;cursor:pointer}@media(max-width:520px){.dashboard{padding:7px;gap:4px}.top{flex-direction:column;gap:4px}.controls{justify-content:flex-start;gap:4px}.controls label{font-size:10px}select{padding:3px 18px 3px 5px;max-width:116px}.title{font-size:14px}.sub{font-size:10px;margin-top:2px}.footer{font-size:9px;align-items:flex-start}.legend{gap:8px}.key{width:9px;margin-right:3px}.note{font-size:9px}}@media(max-height:260px){.sub{display:none}.dashboard{gap:3px}.footer{font-size:9px}.top{align-items:center}.plot .tick{font-size:10px}}@media(prefers-reduced-motion:no-preference){.line{transition:stroke .2s}}
+</style>
+</head>
+<body>
+<main class="dashboard" aria-label="Demonstration av responsiv RUS-indikator">
+  <header class="top">
+    <div><h1 class="title">Sysselsättningsgrad – RUS-test</h1><p class="sub">Andel i procent, historisk utveckling</p></div>
+    <div class="controls"><label for="area">Geografi</label><select id="area"><option value="lan">Norrbotten och riket</option><option value="lulea">Luleå och riket</option><option value="pitea">Piteå och riket</option></select><label for="period">Period</label><select id="period"><option value="all">2015–2025</option><option value="recent">2020–2025</option></select></div>
+  </header>
+  <section class="plot" id="plot" aria-label="Interaktivt linjediagram. Tryck eller hovra på linjerna för årsvärden.">
+    <svg id="chart" role="img" aria-label="Linjediagram över syntetiska sysselsättningsgrader"></svg>
+    <div class="tooltip" id="tip" role="status"></div>
+  </section>
+  <footer class="footer"><div class="legend"><span><i class="key" style="background:#487629"></i><span id="series-label">Norrbotten</span></span><span><i class="key" style="background:#d6a62e"></i>Riket</span></div><div class="note">Syntetiska testdata – ej officiell RUS-statistik</div></footer>
+</main>
+<script>
+'use strict';
+const years=Array.from({length:11},(_,i)=>2015+i);
+const values={lan:[74.4,75.0,75.6,76.2,76.7,75.8,76.4,77.1,77.6,77.8,78.1],lulea:[75.6,76.1,76.4,77.2,77.8,76.8,77.4,78.0,78.6,79.0,79.4],pitea:[73.4,73.7,74.4,74.7,75.1,74.2,74.6,75.3,75.9,76.2,76.6],riket:[73.5,74.1,74.8,75.2,75.8,74.8,75.4,76.2,76.5,76.7,77.0]};
+const labels={lan:'Norrbotten',lulea:'Luleå',pitea:'Piteå'};
+const area=document.getElementById('area'), period=document.getElementById('period'),svg=document.getElementById('chart'), plot=document.getElementById('plot'),tip=document.getElementById('tip');
+const ns='http://www.w3.org/2000/svg';let coords=[],currentYears=[];
+function node(t,attrs={},parent=svg){const e=document.createElementNS(ns,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e}
+function draw(){let rect=plot.getBoundingClientRect(),w=Math.max(280,rect.width),h=Math.max(130,rect.height);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.replaceChildren();tip.style.display='none';const compact=w<480,mar={l:compact?33:42,r:compact?12:24,t:compact?10:18,b:compact?23:30},pw=w-mar.l-mar.r,ph=h-mar.t-mar.b,minY=68,maxY=84;const start=period.value==='recent'?5:0;currentYears=years.slice(start);const x=i=>mar.l+i*pw/(currentYears.length-1),y=v=>mar.t+(maxY-v)*ph/(maxY-minY);const idx=years.slice(start).map((_,i)=>i+start);document.getElementById('series-label').textContent=labels[area.value];for(const t of [70,75,80]){const yy=y(t);node('line',{x1:mar.l,y1:yy,x2:w-mar.r,y2:yy,class:'axis'});const text=node('text',{x:mar.l-7,y:yy+4,'text-anchor':'end',class:'tick'});text.textContent=t+'%'}for(let i=0;i<currentYears.length;i++){if(i% (compact?2:1) && i!==currentYears.length-1)continue;const text=node('text',{x:x(i),y:h-7,'text-anchor':'middle',class:'tick'});text.textContent=currentYears[i]}
+coords=[];for(const [key,color] of [[area.value,'#487629'],['riket','#d6a62e']]){const points=idx.map((id,i)=>[x(i),y(values[key][id]),values[key][id],currentYears[i]]);node('polyline',{points:points.map(p=>p.slice(0,2).join(',')).join(' '),class:'line',stroke:color});points.forEach(([px,py,v,yr])=>{node('circle',{cx:px,cy:py,r:compact?3:4,fill:color,class:'dot'});coords.push({px,py,v,yr,key,color})})}
+node('rect',{x:mar.l,y:mar.t,width:pw,height:ph,fill:'transparent','pointer-events':'all'}).addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect();const mouseX=(e.clientX-b.left)*w/b.width;let i=Math.max(0,Math.min(currentYears.length-1,Math.round((mouseX-mar.l)*(currentYears.length-1)/pw)));show(i,x(i),h,w)});svg.addEventListener('pointerleave',()=>{tip.style.display='none'});svg.addEventListener('click',e=>{const b=svg.getBoundingClientRect(),mouseX=(e.clientX-b.left)*w/b.width;const i=Math.max(0,Math.min(currentYears.length-1,Math.round((mouseX-mar.l)*(currentYears.length-1)/pw)));show(i,x(i),h,w)})}
+function show(i,xx,h,w){const id=years.indexOf(currentYears[i]);const a=area.value;tip.innerHTML=`<strong>${currentYears[i]}</strong><br>${labels[a]}: ${values[a][id].toFixed(1).replace('.',',')} %<br>Riket: ${values.riket[id].toFixed(1).replace('.',',')} %`;tip.style.display='block';tip.style.left=Math.max(3,Math.min(w-160,xx+12))+'px';tip.style.top='9px'}
+area.addEventListener('change',draw);period.addEventListener('change',draw);new ResizeObserver(draw).observe(plot);draw();
+</script>
+</body></html>

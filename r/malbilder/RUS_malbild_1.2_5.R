@@ -29,15 +29,15 @@ ngp_json <- function(begaran, steg) {
 # ---- Autentisera mot Lantmäteriets NGP ----
 
 ngp_url <- "https://api.lantmateriet.se/distribution/geodatakatalog/sokning/v1/detaljplan/v2"
-token <- httr2::request("https://api.lantmateriet.se/token") |>
+token <- httr2::request("https://apimanager.lantmateriet.se/oauth2/token") |>
   httr2::req_auth_basic(Sys.getenv("NGP_CLIENT_ID"), Sys.getenv("NGP_CLIENT_SECRET")) |>
   httr2::req_body_form(grant_type = "client_credentials") |>
   httr2::req_options(followlocation = 0L) |>
   httr2::req_timeout(30) |>
-  ngp_json("POST /token (Client Credentials)")
+  ngp_json("POST /oauth2/token (Client Credentials)")
 stopifnot(is.character(token$access_token), length(token$access_token) == 1L,
           nzchar(token$access_token))
-message("NGP POST /token: åtkomsttoken utfärdad.")
+message("NGP POST /oauth2/token: åtkomsttoken utfärdad.")
 
 ngp_anrop <- function(sokvag) {
   httr2::request(paste0(ngp_url, sokvag)) |>

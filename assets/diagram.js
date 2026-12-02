@@ -31,10 +31,11 @@ export function svgNode(parent, tag, attributes = {}, text = "") {
   return node;
 }
 
-function yAxis(maximum) {
-  const interval = (maximum || 1) / 4;
+function yAxis(maximum, integerTicks) {
+  const interval = Math.max(integerTicks ? 1 : 0, (maximum || 1) / 4);
   const magnitude = 10 ** Math.floor(Math.log10(interval));
-  const step = ([1, 2, 2.5, 5, 10].find(factor => factor * magnitude >= interval)) * magnitude;
+  const step = [1, 2, 2.5, 5, 10].map(factor => factor * magnitude)
+    .find(step => step >= interval && (!integerTicks || Number.isInteger(step)));
   const bound = Math.floor(maximum / step) + 1;
   return { max: bound * step, ticks: Array.from({ length: bound + 1 }, (_, i) => i * step) };
 }
@@ -94,7 +95,7 @@ export function lineChart(svg, onYear, onLeave) {
     const bottom = height - fontSize - 20;
     const maximum = Math.max(0, ...series.flatMap(line =>
       years.map(year => line.values.get(year)).filter(Number.isFinite)));
-    const axis = yAxis(maximum);
+    const axis = yAxis(maximum, model.integerTicks);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
     const textWidth = svgNode(labels, "text");
     const tickWidths = axis.ticks.map(tick => {

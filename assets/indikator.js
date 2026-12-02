@@ -1,5 +1,5 @@
-import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=2";
-import { municipalityMap } from "./kommunkarta.js?v=2";
+import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=3";
+import { municipalityMap } from "./kommunkarta.js?v=3";
 
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
@@ -133,12 +133,18 @@ function makeSeries(data, config, controls, regions) {
     years: usingIndex ? present.filter(year => year >= baseYear) : present,
     series,
     unit: usingIndex ? `Index, ${baseYear} = 100` : config.unit,
+    integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding),
     baseYear, hasMissingBase
   };
 }
 
+function roundValue(value, step) {
+  return step !== undefined && Number.isFinite(value) ? Math.round(value / step) * step : value;
+}
+
 function parsePage(root, config, data, geometry) {
   const { regions } = data;
+  const { rounding } = config;
   const observations = readData(config, data);
   const { dimensions, get } = observations;
   const municipalityCodes = Object.keys(geometry?.features ?? {}).sort((a, b) => ordered(regions[a], regions[b]));
@@ -207,7 +213,7 @@ function parsePage(root, config, data, geometry) {
   const mapSvg = geometry && svgNode(plotCard, "svg", {
     class: "map", role: "group", "aria-label": "Kommuner i Norrbottens län"
   });
-  const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend);
+  const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend, formatObservation);
   const sidePanel = add(visual, "section", "", "panel");
   const yearField = field(sidePanel, "År", [], "", value => {
     state.pinnedYear = Number(value);
@@ -331,6 +337,17 @@ function parsePage(root, config, data, geometry) {
     displayYear(activeYear, true);
   }
 
+  function roundObservation(value) {
+    if (!rounding) return value;
+    const step = value >= (rounding.from ?? -Infinity) ? rounding.step : 1;
+    return roundValue(value, step);
+  }
+
+  function formatObservation(value) {
+    const rounded = roundObservation(value);
+    return value > 0 && rounded === 0 ? "<1" : formatValue(rounded);
+  }
+
   function displayYear(year, force = false) {
     if (!force && (year === activeYear || state.view === "map" && !yearField.input.querySelector(`option[value="${year}"]`))) return;
     activeYear = year;
@@ -341,6 +358,7 @@ function parsePage(root, config, data, geometry) {
     }
     table.hidden = false;
     const isMap = state.view === "map";
+    const indexed = !isMap && trend.baseYear !== undefined;
     caption.textContent = `${year} · ${isMap ? config.unit : trend.unit}`;
     const focused = document.activeElement?.dataset?.series;
     const mapParts = coordinatesForMap();
@@ -349,7 +367,7 @@ function parsePage(root, config, data, geometry) {
       ? municipalityCodes.map(code => ({ id: code, name: regions[code], value: mapValues[code] }))
       : trend.series.map(line => ({ ...line, value: line.values.get(year) }));
     if (isMap) {
-      maximum.textContent = formatValue(updateMap({ year, regions, values: mapValues, active: state.region, unit: config.unit }));
+      maximum.textContent = formatObservation(updateMap({ year, regions, values: mapValues, active: state.region, unit: config.unit }));
     } else {
       chart.focus(year);
     }
@@ -377,7 +395,8 @@ function parsePage(root, config, data, geometry) {
         });
       }
       add(choice, "span", item.name);
-      add(row, "td", formatValue(item.value));
+      const label = indexed ? formatValue(roundValue(item.value, rounding?.indexStep)) : formatObservation(item.value);
+      add(row, "td", label);
       if (focused === item.id) choice.focus({ preventScroll: true });
     }
   }
@@ -393,14 +412,14 @@ function parsePage(root, config, data, geometry) {
       const parts = coordinatesForMap();
       for (const code of municipalityCodes) {
         records.push([activeYear, code, regions[code],
-          ...parts.map((part, i) => categoryTitle(dimensions[i], part)), get(activeYear, code, parts)]);
+          ...parts.map((part, i) => categoryTitle(dimensions[i], part)), roundObservation(get(activeYear, code, parts))]);
       }
     } else {
       for (const year of trend.years) {
         for (const line of trend.series) {
           const record = [year, line.region, regions[line.region],
-            ...line.part.map((part, i) => categoryTitle(dimensions[i], part)), line.raw.get(year)];
-          if (indexed) record.push(line.values.get(year));
+            ...line.part.map((part, i) => categoryTitle(dimensions[i], part)), roundObservation(line.raw.get(year))];
+          if (indexed) record.push(roundValue(line.values.get(year), rounding?.indexStep));
           records.push(record);
         }
       }
@@ -482,7 +501,7 @@ function parsePage(root, config, data, geometry) {
 const root = document.querySelector("[data-indikator]");
 try {
   const [configs, data] = await Promise.all([
-    load(new URL("indikatorer.json", import.meta.url)), load(new URL("data.json", document.baseURI))
+    load(new URL("indikatorer.json?v=3", import.meta.url)), load(new URL("data.json", document.baseURI))
   ]);
   const config = configs[root.dataset.indikator];
   const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;

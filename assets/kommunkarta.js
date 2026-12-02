@@ -1,4 +1,4 @@
-import { formatValue, profile, svgNode } from "./diagram.js?v=2";
+import { profile, svgNode } from "./diagram.js?v=3";
 
 const mapColors = [profile.paleGreen, profile.lightGreen, profile.green].map(hex =>
   hex.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
@@ -14,7 +14,7 @@ function shade(value, top) {
   return `rgb(${from.map((color, i) => Math.round(color + blend * (to[i] - color))).join(",")})`;
 }
 
-export function municipalityMap(svg, geometry, selectRegion) {
+export function municipalityMap(svg, geometry, selectRegion, formatObservation) {
   const [x, y, width, height] = geometry.viewBox;
   const margin = 35;
   svg.setAttribute("viewBox", `${x - margin} ${y - margin} ${width + 2 * margin} ${height + 2 * margin}`);
@@ -40,7 +40,7 @@ export function municipalityMap(svg, geometry, selectRegion) {
     for (const [code, { path, label }] of paths) {
       const value = values[code];
       label.textContent = Number.isFinite(value)
-        ? `${regions[code]}, ${formatValue(value)} ${unit.toLowerCase()}`
+        ? `${regions[code]}, ${formatObservation(value)} ${unit.toLowerCase()}`
         : `${regions[code]}, värde saknas`;
       path.setAttribute("aria-label", label.textContent);
       path.setAttribute("aria-pressed", String(code === active));

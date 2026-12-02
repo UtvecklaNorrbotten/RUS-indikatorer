@@ -22,7 +22,7 @@ concurrency:
 jobs:
   uppdatera:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     permissions:
       contents: write
@@ -43,13 +43,17 @@ jobs:
         run: |
           install.packages(c(
             "dplyr", "tidyr", "readxl", "readr", "httr2", "httr",
-            "jsonlite", "rjstat", "remotes"
+            "jsonlite", "rjstat"
           ))
-          remotes::install_github(
-            "FaluPeppe/pxweb2r",
-            ref = "33d7089960c9a90d01d2beb0bfcd8234530a4482",
-            upgrade = "never"
+          paketfil <- tempfile(fileext = ".tar.gz")
+          paket_url <- paste0(
+            "https://codeload.github.com/FaluPeppe/pxweb2r/tar.gz/",
+            "33d7089960c9a90d01d2beb0bfcd8234530a4482"
           )
+          download.file(paket_url, paketfil, mode = "wb")
+          install.packages(paketfil, repos = NULL, type = "source")
+          stopifnot(requireNamespace("pxweb2r", quietly = TRUE))
+          unlink(paketfil)
 
       - name: Hämta, validera och exportera öppna data
         run: Rscript r/uppdatera_webbdata.R

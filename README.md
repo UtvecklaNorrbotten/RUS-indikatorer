@@ -69,4 +69,12 @@ Kör `python -m http.server 8000` i repo-roten och öppna en indikators sökväg
 
 Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en beskrivande titel på ramen. Sidan anpassar sig till bredden och kan rullas i en kort ram. När modulen stödjer flexibel höjd kan den använda meddelandet `{ type: "rus:height", height }`. Hanteraren ska verifiera både publiceringens origin och att `event.source` är den aktuella ramens `contentWindow` innan höjden sätts.
 
+Översikten för **2.1/1 Rekryteringsläget** visar alla tre diagram. För ett diagram per iframe, använd den länk som motsvarar diagrammet.
+
+- [Rekryteringsaktivitet och upplevda problem](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/?diagram=rekryteringsaktivitet)
+- [Utfall av rekryteringen](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/?diagram=rekryteringsutfall)
+- [Anställningsplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/?diagram=anstallningsplaner)
+
+**2.1/5 Ekonomisk försörjningskvot** öppnas med en karta över länets kommuner för det senaste året. Klicka på en kommun för att visa tidsserien. Färgskalan är gemensam för alla år.
+
 [Granskning av målbild 4.3 och struktur för fler indikatorer](docs/malbild-4.3.md)

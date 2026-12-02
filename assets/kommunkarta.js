@@ -4,9 +4,9 @@ const mapColors = [profile.paleGreen, profile.lightGreen, profile.green].map(hex
   hex.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
 );
 
-function shade(value, top) {
+function shade(value, minimum, maximum) {
   if (!Number.isFinite(value)) return profile.lightGray;
-  const ratio = top > 0 ? value / top : 0;
+  const ratio = maximum > minimum ? Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum))) : 0;
   const step = ratio < 0.5 ? 0 : 1;
   const from = mapColors[step];
   const to = mapColors[step + 1];
@@ -34,9 +34,9 @@ export function municipalityMap(svg, geometry, selectRegion, formatObservation) 
     return [code, { path, label: svgNode(path, "title") }];
   }));
 
-  return function render({ year, regions, values, active, unit }) {
+  return function render({ year, regions, values, active, unit, range }) {
     title.textContent = `Kommuner i Norrbottens län, ${year}`;
-    const top = Math.max(0, ...Object.values(values).filter(Number.isFinite));
+    const [minimum, maximum] = range ?? [0, Math.max(0, ...Object.values(values).filter(Number.isFinite))];
     for (const [code, { path, label }] of paths) {
       const value = values[code];
       label.textContent = Number.isFinite(value)
@@ -44,10 +44,10 @@ export function municipalityMap(svg, geometry, selectRegion, formatObservation) 
         : `${regions[code]}, värde saknas`;
       path.setAttribute("aria-label", label.textContent);
       path.setAttribute("aria-pressed", String(code === active));
-      path.setAttribute("fill", shade(value, top));
+      path.setAttribute("fill", shade(value, minimum, maximum));
       path.setAttribute("stroke", code === active ? profile.black : profile.white);
       path.setAttribute("stroke-width", code === active ? "3" : "1.2");
     }
-    return top;
+    return maximum;
   };
 }

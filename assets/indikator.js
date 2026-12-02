@@ -1,4 +1,4 @@
-import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=3";
+import { download, formatValue, lineChart, profile, svgNode } from "./diagram.js?v=4";
 import { municipalityMap } from "./kommunkarta.js?v=3";
 
 const compareDimension = "__compare";
@@ -130,7 +130,8 @@ function makeSeries(data, config, controls, regions) {
   const usingIndex = baseYear !== undefined;
   const hasMissingBase = comparison === "index" && series.length === 2 && compared < 0 && !usingIndex;
   return {
-    years: usingIndex ? present.filter(year => year >= baseYear) : present,
+    years: config.valueLabels ? years : usingIndex ? present.filter(year => year >= baseYear) : present,
+    valueLabels: config.valueLabels,
     series,
     unit: usingIndex ? `Index, ${baseYear} = 100` : config.unit,
     integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding),
@@ -152,13 +153,15 @@ function parsePage(root, config, data, geometry) {
     (b === config.region) - (a === config.region) || (b === "00") - (a === "00") || ordered(regions[a], regions[b])
   ).map(code => [code, regions[code]]);
 
+  const defaultRegion = regions[config.region] ? config.region : geoOptions[0][0];
+  const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
   const state = {
-    region: config.region,
+    region: defaultRegion,
     comparison: "none",
     values: dimensions.map(dim => dim.total ?? dim.parts[0]),
     pinnedYear: null,
     highlight: null,
-    view: "trend"
+    view: defaultView
   };
   let trend;
   let activeYear;
@@ -167,7 +170,7 @@ function parsePage(root, config, data, geometry) {
   root.replaceChildren();
   const header = add(root, "header");
   add(header, "h1", config.title);
-  add(header, "p", config.description);
+  if (config.description) add(header, "p", config.description);
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
@@ -196,10 +199,10 @@ function parsePage(root, config, data, geometry) {
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
   const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
   button(toolbar, "Återställ urval", () => {
-    state.region = config.region;
+    state.region = defaultRegion;
     state.comparison = "none";
     state.values = dimensions.map(dim => dim.total ?? dim.parts[0]);
-    state.view = "trend";
+    state.view = defaultView;
     filterChanged();
   });
 
@@ -348,7 +351,7 @@ function parsePage(root, config, data, geometry) {
     svgButton.textContent = isMap ? "Karta (SVG)" : "Diagram (SVG)";
 
     if (isMap) {
-      plotTitle.textContent = `Kommuner i Norrbottens län · ${dimensions.map((dim, i) => categoryTitle(dim, mapParts[i])).join(" · ")}`;
+      plotTitle.textContent = ["Kommuner i Norrbottens län", ...dimensions.map((dim, i) => categoryTitle(dim, mapParts[i]))].join(" · ");
       selectionNote.textContent = "Välj en kommun för att visa dess tidsserie.";
     } else {
       const geoLabel = model.series.length === 2 && !isComparingDimension
@@ -373,7 +376,7 @@ function parsePage(root, config, data, geometry) {
 
   function formatObservation(value) {
     const rounded = roundObservation(value);
-    return value > 0 && rounded === 0 ? "<1" : formatValue(rounded);
+    return config.valueLabels?.[value] ?? (value > 0 && rounded === 0 ? "<1" : formatValue(rounded));
   }
 
   function displayYear(year, force = false) {
@@ -456,7 +459,8 @@ function parsePage(root, config, data, geometry) {
 
     function addRecord(year, code, parts, value, indexValue) {
       const categories = parts.map((part, i) => categoryTitle(dimensions[i], part));
-      const record = [year, code, regions[code], ...categories, value];
+      const label = config.valueLabels ? config.valueLabels[value] : value;
+      const record = [year, code, regions[code], ...categories, label];
       if (indexed) record.push(indexValue);
       if (roundedAmounts) record.push(roundObservation(value));
       if (roundedIndex) record.push(roundValue(indexValue, rounding.indexStep));
@@ -539,14 +543,20 @@ function parsePage(root, config, data, geometry) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const [configs, data] = await Promise.all([
-    load(new URL("indikatorer.json?v=3", import.meta.url)), load(new URL("data.json", document.baseURI))
-  ]);
+  const configs = await load(new URL("indikatorer.json?v=4", import.meta.url));
   const config = configs[root.dataset.indikator];
-  const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
-  parsePage(root, config, data, geometry);
+  const response = await fetch(new URL("data.json", document.baseURI));
+  if (config.awaitingFirstData && response.status === 404) {
+    root.querySelector("[role=status]").textContent = "Statistiken visas här efter den första godkända hämtningen.";
+  } else {
+    if (!response.ok) throw new Error(`HTTP ${response.status} för ${response.url}`);
+    const data = await response.json();
+    const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
+    parsePage(root, config, data, geometry);
+  }
 } catch (error) {
-  root.replaceChildren();
-  add(root, "p", "Statistiken kunde inte laddas. Ladda om sidan för att försöka igen.").setAttribute("role", "alert");
+  const status = root.querySelector("[role=status]") ?? add(root, "p");
+  status.textContent = "Statistiken kunde inte laddas. Ladda om sidan för att försöka igen.";
+  status.setAttribute("role", "alert");
   console.error(error);
 }

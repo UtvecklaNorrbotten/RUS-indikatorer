@@ -25,6 +25,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.2/1 Färdigställda bostäder i nybyggda hus (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/data.json)
 - [1.2/2 Bostadsbestånd (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/data.json)
 - [1.2/3 Bostadsmarknadsläget (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/data.json)
+- [1.2/5 Digitalt tillgängliggjorda detaljplaner (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/data.json)
 
 ## Prototyper för inbäddning
 
@@ -42,7 +43,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 | 1.2/1 Färdigställda bostäder i nybyggda hus | SCB, TAB4193 | [JSON](1.2/1/data.json) |
 | 1.2/2 Bostadsbestånd | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 Bostadsmarknadsläget | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
-| 1.2/5 Digitalt tillgängliggjorda detaljplaner | Lantmäteriets Nationella geodataplattform, Geodatakatalog Sökning v1 – Detaljplan v2 | `1.2/5/data.json` skapas vid första godkända hämtningen |
+| 1.2/5 Digitalt tillgängliggjorda detaljplaner | Lantmäteriets Nationella geodataplattform, Geodatakatalog Sökning v1 – Detaljplan v2 | [JSON](1.2/5/data.json) |
 | 2.1/1 Rekryteringsläget | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |
 | 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
 | 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
@@ -67,13 +68,17 @@ Den ekonomiska försörjningskvoten anger slutligt årsgenomsnitt av antal sysse
 
 Målbild **2.2** omfattar Norrbottens kommuner, länet och riket. Indikator 1 och 2 visar antal kvinnor och män efter arbetsställets belägenhet för valt år. SCB:s branschtabell redovisar separata utbildningsnivåer. Sektorjämförelsen använder SCB:s grupper näringslivet och offentlig förvaltning. Indikator 3 visar median nettoinkomst i tusen kronor i löpande priser. Valen för födelseregion och vistelsetid följer vilka kombinationer SCB redovisar. Indikator 4 och 6 använder SCB:s publicerade procenttal från samma slutliga årstabell. Nämnarna är arbetskraften för arbetslöshet och befolkningen i vald åldersgrupp för sysselsättningsgrad.
 
-### Aktivera hämtning av detaljplaner
+### Hämta digitalt tillgängliggjorda detaljplaner
 
 1. Använd Region Norrbottens NGP-konsumentkonto och skapa eller använd en OAuth 2.0-applikation i [Lantmäteriets API-portal för produktion](https://apimanager.lantmateriet.se/). Applikationen ska ha åtkomst till **Geodatakatalog Sökning** och stödja **Client Credentials**. Se [Lantmäteriets guide för organisationskonsumenter](https://www.lantmateriet.se/sv/nationella-geodataplattformen/konsument/bli-konsument-som-organisation/).
 2. Öppna [Actions secrets and variables](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/settings/secrets/actions) i repot. Klicka på **New repository secret** och lägg till Client ID som `NGP_CLIENT_ID` och Client Secret som `NGP_CLIENT_SECRET`.
 3. Kör [Uppdatera RUS webbdata](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/uppdatera-webbdata.yml) med **Run workflow** på `main`.
 
-Hämtningen räknar unika planobjekt som går att hitta i NGP per kommun, oavsett planstatus. Planbestämmelser räknas inte. En nolla betyder att inga planobjekt hittades i NGP för kommunen. Varje år visar den senaste ögonblicksbilden som hämtades under året och tidigare mätår behålls. Första godkända körningen startar tidsserien.
+Sökningen räknar unika detaljplaner i NGP per kommun, oavsett planstatus. Vid en godkänd direkthämtning används mätdagen. Noll betyder att sökningen gav noll planer i kommunen.
+
+Vid åtkomst- eller anslutningsfel, eller om nycklar saknas, används den offentliga kommunstatistiken som Daniel Regemar tar fram från NGP. Alla 14 kommuner måste ha ett uttryckligt antal, och summan för Sveriges redovisade kommuner måste stämma med sammanställningens rikssiffra. Saknade kommuner och ofullständiga svar avbryter uppdateringen. [Kommunstatistik](https://digitaladetaljplaner.se/data/) · [Beskrivning av sammanställningen](https://digitaladetaljplaner.se/om/)
+
+För reservkällan används sammanställningens senaste datadatum i riket. Årets senaste mätning sparas. Äldre mätår behålls och en äldre sammanställning får aldrig skriva över en nyare mätning. Källa och datum för respektive år visas på sidan och följer med vid nedladdning.
 
 ## Förhandsgranska och bädda in
 

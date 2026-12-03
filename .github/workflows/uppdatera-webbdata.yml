@@ -43,7 +43,7 @@ jobs:
         run: |
           install.packages(c(
             "dplyr", "tidyr", "readxl", "readr", "httr2", "httr",
-            "jsonlite", "rjstat"
+            "jsonlite", "rjstat", "xml2"
           ))
           paketfil <- tempfile(fileext = ".tar.gz")
           paket_url <- paste0(
@@ -61,54 +61,6 @@ jobs:
           NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
           NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}
         run: Rscript r/uppdatera_webbdata.R
-
-      - name: Jämför NGP-anropet med Python vid källfel
-        if: contains(format(' {0} ', steps.hamtning.outputs.misslyckade), ' 1.2/5 ')
-        env:
-          NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
-          NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from base64 import b64encode
-          import json
-          import os
-          from urllib.error import URLError
-          from urllib.request import HTTPRedirectHandler, Request, build_opener
-
-          class NoRedirect(HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs):
-                  return None
-
-          opener = build_opener(NoRedirect())
-          key = os.environ["NGP_CLIENT_ID"]
-          secret = os.environ["NGP_CLIENT_SECRET"]
-          basic = b64encode(f"{key}:{secret}".encode()).decode()
-
-          step = "POST /oauth2/token"
-          try:
-              with opener.open(Request(
-                  "https://apimanager.lantmateriet.se/oauth2/token",
-                  data=b"grant_type=client_credentials",
-                  headers={"Authorization": f"Basic {basic}",
-                           "Content-Type": "application/x-www-form-urlencoded"},
-              ), timeout=30) as response:
-                  print(f"NGP Python {step}: HTTP {response.status}")
-                  token = json.load(response)["access_token"]
-
-              step = "GET /collections"
-              with opener.open(Request(
-                  "https://api.lantmateriet.se/distribution/geodatakatalog/sokning/v1/detaljplan/v2/collections",
-                  headers={"Authorization": f"Bearer {token}"},
-              ), timeout=30) as response:
-                  print(f"NGP Python {step}: HTTP {response.status}")
-          except URLError as error:
-              status = getattr(error, "code", None)
-              result = f"HTTP {status}" if isinstance(status, int) else "anslutningsfel"
-              print(f"NGP Python {step}: {result}")
-          except (TimeoutError, KeyError, ValueError):
-              print(f"NGP Python {step}: tidsgräns eller oväntat svar")
-          PY
 
       - name: Spara ändrade webbdata på main
         run: |

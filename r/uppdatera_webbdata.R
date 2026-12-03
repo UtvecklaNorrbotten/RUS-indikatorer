@@ -120,11 +120,6 @@ las_dataset <- function(sida, installningar) {
 
 misslyckade <- character()
 for (sida in names(indikatorer)) {
-  if (sida == "1.2/5" && !all(nzchar(Sys.getenv(c("NGP_CLIENT_ID", "NGP_CLIENT_SECRET"))))) {
-    message("Hoppar över 1.2/5. GitHub-hemligheterna för Lantmäteriets NGP behöver läggas till.")
-    next
-  }
-
   tryCatch(
     exportera_webbdata(indikatorer[sida], las_dataset),
     error = function(fel) {

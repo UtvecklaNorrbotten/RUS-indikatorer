@@ -374,6 +374,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     link(meta, source.label, source.url);
   }
   if (updated) meta.append(`. Senast uppdaterad ${updated}.`);
+  const snapshotInfo = data.snapshots && add(meta, "span");
   if (geometry) {
     meta.append(" Kartunderlag: ");
     link(meta, "SCB, RegSO 2025", "https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/regso/");
@@ -542,6 +543,15 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (!force && (year === activeYear || state.view === "map" && !yearField.input.querySelector(`option[value="${year}"]`))) return;
     activeYear = year;
     yearField.input.value = year ?? "";
+    if (snapshotInfo) {
+      snapshotInfo.replaceChildren();
+      const snapshot = data.snapshots[year];
+      if (snapshot) {
+        snapshotInfo.append(`. Underlag för ${year} per ${snapshot.date} via `);
+        link(snapshotInfo, snapshot.via, snapshot.url);
+        snapshotInfo.append(".");
+      }
+    }
     if (!year) {
       table.hidden = true;
       return;
@@ -605,6 +615,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (indexed) header.push(trend.unit);
     if (roundedAmounts) header.push(`${csvUnit} (avrundat)`);
     if (roundedIndex) header.push(`${trend.unit} (avrundat)`);
+    if (data.snapshots) header.push("Mätdatum", "Hämtat via");
     const records = [header];
 
     if (isGrouped) {
@@ -632,6 +643,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
       if (indexed) record.push(indexValue);
       if (roundedAmounts) record.push(roundObservation(value));
       if (roundedIndex) record.push(roundValue(indexValue, rounding.indexStep));
+      if (data.snapshots) {
+        const snapshot = data.snapshots[year];
+        record.push(snapshot?.date, snapshot?.via);
+      }
       records.push(record);
     }
 
@@ -681,8 +696,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
         svgNode(exported, "text", { x: 44, y, "font-size": 16 }, line.name);
       });
     }
+    const snapshot = data.snapshots?.[isMap ? activeYear : trend.years.at(-1)];
     svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 14 },
-      `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}`);
+      `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}` +
+      (snapshot ? ` · ${snapshot.date} via ${snapshot.via}` : ""));
     const fonts = [
       { family: "Roboto", filename: "roboto.woff2", weight: "300 600", license: "Roboto-OFL.txt" },
       { family: "Titillium Web", filename: "titillium-web-bold.woff2", weight: "700", license: "Titillium-Web-OFL.txt" }

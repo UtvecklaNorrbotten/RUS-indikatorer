@@ -85,6 +85,7 @@ exportera_webbdata <- function(indikatorer, las_dataset) {
     installningar <- indikatorer[[sida]]
     objekt <- las_dataset(sida, installningar)
     webbdata <- bygg_webbdata(objekt$data, installningar$dataset, installningar, objekt$datum)
+    webbdata$snapshots <- attr(objekt$data, "snapshots", exact = TRUE)
     fil <- file.path(staging, gsub("/", "-", sida, fixed = TRUE))
     jsonlite::write_json(webbdata, fil, auto_unbox = TRUE, na = "null", digits = NA)
     message("Validerade ", sida, ": ", length(webbdata$series), " serier, ",

@@ -138,9 +138,6 @@ for (sida in names(indikatorer)) {
   kalla <- kalla_per_sida[[sida]]
   installningar <- indikatorer[[sida]]
   tryCatch({
-    if (kalla == "ngp" && !all(nzchar(Sys.getenv(c("NGP_CLIENT_ID", "NGP_CLIENT_SECRET"))))) {
-      stop("NGP_CLIENT_ID och NGP_CLIENT_SECRET behöver konfigureras i GitHub Actions.")
-    }
     fil <- file.path(sida, "data.json")
     version <- tryCatch(
       las_kallversion(kalla, skript[[sida]], installningar),

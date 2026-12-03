@@ -1,0 +1,40 @@
+name: Kontrollera detaljplaner utan publicering
+on:
+  push:
+    branches:
+      - kontroll/ngp-kommunstatistik
+permissions:
+  contents: read
+jobs:
+  kontroll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Installera paket för kommunstatistiken
+        shell: Rscript {0}
+        run: install.packages(c("dplyr", "tidyr", "httr2", "xml2", "jsonlite"))
+      - name: Hämta 1.2/5 med ordinarie skript och offentlig källa
+        run: Rscript r/uppdatera_webbdata.R 1.2/5
+      - name: Stäm av samtliga kommunvärden mot uppdateringstabellen
+        shell: Rscript {0}
+        run: |
+          data <- jsonlite::read_json("1.2/5/data.json", simplifyVector = FALSE)
+          ar <- as.character(tail(unlist(data$years), 1))
+          matning <- data$snapshots[[ar]]
+          stopifnot(length(data$series) == 14L, matning$via == "Digitala detaljplaner")
+          namn <- vapply(data$series, function(x) data$regions[[x[[1]]]], "")
+          antal <- vapply(data$series, function(x) tail(unlist(x[[2]]), 1), numeric(1))
+          tabell <- httr2::request("https://digitaladetaljplaner.se/senaste-andringarna/") |>
+            httr2::req_timeout(30) |> httr2::req_perform() |> httr2::resp_body_raw() |>
+            xml2::read_html(encoding = "UTF-8")
+          rader <- xml2::xml_find_all(tabell, "//main//table//tr[td]")
+          kommun <- xml2::xml_text(xml2::xml_find_first(rader, "./td[1]"), trim = TRUE)
+          kontroll <- as.integer(xml2::xml_text(xml2::xml_find_first(rader, "./td[3]"), trim = TRUE))
+          stopifnot(!anyDuplicated(kommun), all(namn %in% kommun), all(antal == kontroll[match(namn, kommun)]))
+          message(matning$date, " via ", matning$via, ". ", length(antal), " kommuner, ", sum(antal), " planer.")

@@ -1,0 +1,31 @@
+name: RUS webbdata · Lantmäteriet NGP
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-ngp.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'r/uppdatera_webbdata.R'
+      - 'r/exportera_webbdata.R'
+      - 'r/webbkallor.R'
+      - 'r/regionnamn.json'
+      - 'assets/indikatorer.json'
+      - 'r/malbilder/RUS_malbild_1.2_5.R'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: ngp
+    secrets:
+      NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
+      NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}

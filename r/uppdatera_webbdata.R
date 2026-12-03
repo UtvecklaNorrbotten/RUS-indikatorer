@@ -5,48 +5,43 @@ library(tidyr)
 
 source("r/exportera_webbdata.R", encoding = "UTF-8")
 
-skript <- c(
-  "1.2/1" = "RUS_malbild_1.2_bostader.R",
-  "1.2/2" = "RUS_malbild_1.2_bostader.R",
-  "1.2/3" = "RUS_malbild_1.2_3.R",
-  "1.2/5" = "RUS_malbild_1.2_5.R",
-  "2.1/1" = "RUS_malbild_2.1.1.R",
-  "2.1/2" = "RUS_malbild_2.1.2.R",
-  "2.1/4" = "RUS_malbild_2.1.4.R",
-  "2.1/5" = "RUS_malbild_2.1.5.R",
-  "2.2/1" = "RUS_malbild_2.2.1.R",
-  "2.2/2" = "RUS_malbild_2.2.2.R",
-  "2.2/3" = "RUS_malbild_2.2.3.R",
-  "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
-  "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
-  "4.3/2" = "RUS_malbild_4.3_2.R",
-  "4.3/3" = "RUS_malbild_4.3_3.R"
-)
+source("r/webbkallor.R", encoding = "UTF-8")
+
+argument <- commandArgs(trailingOnly = TRUE)
+tvinga <- "--force" %in% argument
+kallargument <- grep("^--source=", argument, value = TRUE)
+valda <- setdiff(argument, c("--force", kallargument))
+kallor <- if (length(kallargument)) sub("^--source=", "", kallargument) else names(webbkallor)
+stopifnot(all(kallor %in% names(webbkallor)), length(kallargument) <= 1L)
+
+skript <- do.call(c, unname(webbkallor[kallor]))
+kalla_per_sida <- setNames(rep(kallor, lengths(webbkallor[kallor])), names(skript))
+if (length(valda)) {
+  stopifnot(all(valda %in% names(skript)))
+  skript <- skript[unique(valda)]
+}
+kallor <- unique(kalla_per_sida[names(skript)])
 indikatorer <- jsonlite::read_json("assets/indikatorer.json")[names(skript)]
+stopifnot(all(lengths(indikatorer) > 0L))
 lan_kod <- "25"
 
-valda <- commandArgs(trailingOnly = TRUE)
-if (length(valda)) {
-  stopifnot(all(valda %in% names(indikatorer)))
-  indikatorer <- indikatorer[unique(valda)]
-}
 
+# ---- Förbered geografier och källfunktioner ----
 
-# ---- Hämta regionnamn från SCB:s PxWeb 2.0 ----
-
-scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
-source("r/hamta_pxweb2.R", encoding = "UTF-8")
-source("r/hamta_folkmangd.R", encoding = "UTF-8")
 regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
-regionnamn <- tryCatch(
-  unlist(pxweb2_meta("TAB5557")$dimension$Region$category$label),
-  error = function(fel) {
-    message("Kunde inte läsa SCB:s regionmetadata, använder senaste publicerade regionnamn.")
-    filer <- Sys.glob("*/*/data.json")
-    namn <- unlist(lapply(filer, function(fil) jsonlite::read_json(fil)$regions))
-    namn[!duplicated(names(namn))]
-  }
-)
+regionnamn <- unlist(jsonlite::read_json("r/regionnamn.json"))
+if ("scb" %in% kallor) {
+  scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
+  source("r/hamta_pxweb2.R", encoding = "UTF-8")
+  source("r/hamta_folkmangd.R", encoding = "UTF-8")
+  regionnamn <- tryCatch(
+    unlist(pxweb2_meta("TAB5557")$dimension$Region$category$label),
+    error = function(fel) {
+      message("Kunde inte läsa SCB:s regionmetadata, använder sparade regionnamn.")
+      regionnamn
+    }
+  )
+}
 saknade_regioner <- setdiff(regioner, names(regionnamn))
 if (length(saknade_regioner) > 0) {
   stop("SCB:s regionmetadata saknar: ", paste(saknade_regioner, collapse = ", "))
@@ -88,11 +83,12 @@ lagg_till_styrande_metadata <- function(df, styrande_kallor) {
 
 # ---- Hämta och validera webbstatistik ----
 
-las_dataset <- function(sida, installningar) {
+las_dataset <- function(sida, installningar, kallversion = NULL) {
   message("Hämtar ", installningar$dataset, " för ", sida, ".")
-  fil <- file.path("r", "malbilder", skript[[sida]])
+  fil <- file.path("r", "malbilder", skript[[sida]][[1L]])
   miljo <- new.env()
   miljo$installningar <- installningar
+  miljo$kallversion <- kallversion
   resultat <- source(fil, local = miljo, encoding = "UTF-8")$value
   data <- resultat[[installningar$dataset]]
   datum <- attr(data, "tillganglighetsdatum", exact = TRUE)
@@ -118,21 +114,88 @@ las_dataset <- function(sida, installningar) {
   list(data = data, datum = datum)
 }
 
-misslyckade <- character()
+# ---- Jämför metadata med senast validerade export ----
+
+statusfil <- function(kalla) file.path(".github", "kallstatus", paste0(kalla, ".json"))
+metadatakallor <- intersect(c("scb", "strada"), kallor)
+status <- setNames(lapply(metadatakallor, function(kalla) {
+  fil <- statusfil(kalla)
+  if (file.exists(fil)) jsonlite::read_json(fil) else list()
+}), metadatakallor)
+hash <- function(filer) as.list(unname(tools::md5sum(filer)))
+gemensam_kod <- hash(c("r/uppdatera_webbdata.R", "r/exportera_webbdata.R", "r/webbkallor.R",
+                       "r/regionnamn.json"))
+kod_per_kalla <- list()
+if ("scb" %in% kallor) {
+  kod_per_kalla$scb <- hash(c("r/hamta_pxweb2.R", "r/hamta_folkmangd.R",
+                             ".github/workflows/webbdata.yml"))
+}
+datafalt <- c("dataset", "regionCodes", "periodType", "dimensions", "uncertainty",
+              "tableId", "measureCode")
+
+misslyckade <- oforandrade <- hamtade <- character()
 for (sida in names(indikatorer)) {
-  tryCatch(
-    exportera_webbdata(indikatorer[sida], las_dataset),
-    error = function(fel) {
-      message("Fel för ", sida, ": ", conditionMessage(fel))
-      misslyckade <<- c(misslyckade, sida)
+  kalla <- kalla_per_sida[[sida]]
+  installningar <- indikatorer[[sida]]
+  tryCatch({
+    fil <- file.path(sida, "data.json")
+    version <- tryCatch(
+      las_kallversion(kalla, skript[[sida]], installningar),
+      error = function(fel) {
+        message("Metadatakontrollen för ", sida, " misslyckades, försöker hämta data: ",
+                conditionMessage(fel))
+        NULL
+      }
+    )
+    underlag <- list(
+      version = version,
+      kod = c(gemensam_kod, kod_per_kalla[[kalla]],
+              hash(file.path("r", "malbilder", skript[[sida]][[1L]]))),
+      urval = installningar[intersect(datafalt, names(installningar))]
+    )
+    sparad <- status[[kalla]][[sida]]
+    if (!tvinga && length(version) && file.exists(fil) &&
+        identical(sparad, c(underlag, list(data = hash(fil))))) {
+      message(sida, ": oförändrad källmetadata. Hoppar över datahämtningen.")
+      oforandrade <- c(oforandrade, sida)
+      next
     }
-  )
+
+    exportera_webbdata(indikatorer[sida], function(sida, installningar) {
+      las_dataset(sida, installningar, version)
+    })
+    hamtade <- c(hamtade, sida)
+    if (kalla %in% metadatakallor) {
+      status[[kalla]][sida] <- if (length(version)) {
+        list(c(underlag, list(data = hash(fil))))
+      } else {
+        list(NULL)
+      }
+    }
+  }, error = function(fel) {
+    message("Fel för ", sida, ": ", conditionMessage(fel))
+    misslyckade <<- c(misslyckade, sida)
+  })
+}
+
+for (kalla in names(status)) {
+  fil <- statusfil(kalla)
+  aktuell <- Filter(Negate(is.null), status[[kalla]][intersect(names(webbkallor[[kalla]]),
+                                                             names(status[[kalla]]))])
+  if (length(aktuell) || file.exists(fil)) {
+    dir.create(dirname(fil), recursive = TRUE, showWarnings = FALSE)
+    jsonlite::write_json(aktuell, fil, auto_unbox = TRUE, pretty = TRUE, null = "null")
+  }
 }
 
 github_output <- Sys.getenv("GITHUB_OUTPUT")
 if (nzchar(github_output)) {
-  cat("misslyckade=", paste(misslyckade, collapse = " "), "\n",
-      sep = "", file = github_output, append = TRUE)
+  utfall <- list(valda = names(indikatorer), hamtade = hamtade, oforandrade = oforandrade,
+                 misslyckade = misslyckade)
+  for (namn in names(utfall)) {
+    cat(namn, "=", paste(utfall[[namn]], collapse = " "), "\n",
+        sep = "", file = github_output, append = TRUE)
+  }
 } else if (length(misslyckade)) {
   stop("Hämtning misslyckades för: ", paste(misslyckade, collapse = ", "))
 }

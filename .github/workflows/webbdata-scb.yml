@@ -1,0 +1,36 @@
+name: RUS webbdata · SCB
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      tvinga:
+        description: Hämta data även om metadata är oförändrade
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-scb.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'r/uppdatera_webbdata.R'
+      - 'r/exportera_webbdata.R'
+      - 'r/webbkallor.R'
+      - 'r/regionnamn.json'
+      - 'assets/indikatorer.json'
+      - 'r/hamta_*.R'
+      - 'r/malbilder/RUS_malbild_1.2_bostader.R'
+      - 'r/malbilder/RUS_malbild_2.[12]*.R'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: scb
+      tvinga: ${{ inputs.tvinga || false }}

@@ -1,7 +1,5 @@
 # ---- Hämta regional och nationell olycksstatistik från Strada ----
 
-basurl <- "https://www.transportstyrelsen.se/globalassets/global/press/statistik/olycksstatistik/"
-filer <- c(Län = "regional_arsstatistik.xlsx", Riket = "nationell_arstatistik.xlsx")
 blad <- c(Län = "Län_Olyckstyp (P+S)", Riket = "Skadade (P+S)")
 kallor <- c(
   Län = "Strada:regional_arsstatistik:Län_Olyckstyp_P+S",
@@ -21,11 +19,16 @@ skadegrader <- c(
 strada_data <- list()
 strada_metadata <- list()
 
-for (typ in names(filer)) {
+for (typ in names(strada_filer)) {
   fil <- tempfile(fileext = ".xlsx")
-  httr2::request(paste0(basurl, filer[[typ]])) %>%
-    httr2::req_retry(max_tries = 5, retry_on_failure = TRUE) %>%
-    httr2::req_perform(path = fil)
+  begaran <- httr2::request(strada_filer[[typ]]) |>
+    httr2::req_timeout(60) |>
+    httr2::req_retry(max_tries = 5, retry_on_failure = TRUE)
+  svar <- httr2::req_perform(begaran, path = fil)
+  if (length(kallversion) && !identical(httr2::resp_header(svar, "etag"), kallversion[[typ]])) {
+    unlink(fil)
+    stop("Stradas fil för ", typ, " ändrades mellan metadatakontrollen och hämtningen.")
+  }
   raw <- readxl::read_excel(
     fil, sheet = blad[[typ]], col_names = FALSE, col_types = "text",
     .name_repair = "unique_quiet"
@@ -107,7 +110,7 @@ for (typ in names(filer)) {
 
 df_vagtrafik_detalj <- bind_rows(strada_data)
 nyckel <- c("Region", "Ar", "Olyckstyp", "Skadegrad")
-if (length(strada_data) != length(filer) * length(skadegrader) ||
+if (length(strada_data) != length(strada_filer) * length(skadegrader) ||
     anyDuplicated(df_vagtrafik_detalj[nyckel]) ||
     any(count(df_vagtrafik_detalj, Region, Ar)$n != length(olyckstyper) * length(skadegrader))) {
   stop("Strada-data saknar kombinationer av region, år, olyckstyp och skadegrad.")

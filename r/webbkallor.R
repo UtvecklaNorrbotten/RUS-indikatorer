@@ -1,0 +1,70 @@
+# ---- Indikatorernas källor och skript ----
+
+webbkallor <- list(
+  scb = list(
+    "1.2/1" = "RUS_malbild_1.2_bostader.R",
+    "1.2/2" = "RUS_malbild_1.2_bostader.R",
+    "2.1/1" = c("RUS_malbild_2.1.1.R", "TAB2527", "TAB6056", "TAB6533"),
+    "2.1/2" = c("RUS_malbild_2.1.2.R", "folkmangd"),
+    "2.1/4" = c("RUS_malbild_2.1.4.R", "TAB1804", "TAB1807", "TAB1813"),
+    "2.1/5" = c("RUS_malbild_2.1.5.R", "TAB3157", "folkmangd"),
+    "2.2/1" = "RUS_malbild_2.2.1.R",
+    "2.2/2" = "RUS_malbild_2.2.2.R",
+    "2.2/3" = "RUS_malbild_2.2.3.R",
+    "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
+    "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R"
+  ),
+  kolada = list("1.2/3" = "RUS_malbild_1.2_3.R"),
+  ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),
+  smhi = list("4.3/2" = "RUS_malbild_4.3_2.R"),
+  strada = list("4.3/3" = "RUS_malbild_4.3_3.R")
+)
+
+strada_filer <- setNames(
+  paste0(
+    "https://www.transportstyrelsen.se/globalassets/global/press/statistik/olycksstatistik/",
+    c("regional_arsstatistik.xlsx", "nationell_arstatistik.xlsx")
+  ),
+  c("Län", "Riket")
+)
+
+
+# ---- Kontrollera källversion via metadata ----
+
+las_kallversion <- function(kalla, skriptinfo, installningar) {
+  if (kalla == "scb") {
+    tabeller <- c(installningar$tableId, skriptinfo[-1L])
+    if ("folkmangd" %in% tabeller) {
+      tabeller <- c(setdiff(tabeller, "folkmangd"), "TAB638", folkmangdens_arstabeller()$id)
+    }
+    tabeller <- sort(unique(tabeller))
+    stopifnot(length(tabeller) > 0L)
+    versioner <- vapply(tabeller, function(tabell) {
+      meta <- pxweb2_meta(tabell)
+      uppdaterad <- meta$updated
+      if (length(uppdaterad) != 1L ||
+          !isTRUE(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", uppdaterad))) {
+        return(NA_character_)
+      }
+      uppdaterad
+    }, "")
+    if (anyNA(versioner)) return(NULL)
+    return(as.list(versioner))
+  }
+
+  if (kalla == "strada") {
+    versioner <- vapply(strada_filer, function(url) {
+      svar <- httr2::request(url) |>
+        httr2::req_method("HEAD") |>
+        httr2::req_timeout(15) |>
+        httr2::req_perform()
+      etag <- httr2::resp_header(svar, "etag")
+      if (is.null(etag) || !grepl('^"[^"]+"$', etag)) return(NA_character_)
+      etag
+    }, "")
+    if (anyNA(versioner)) return(NULL)
+    return(as.list(versioner))
+  }
+
+  NULL
+}

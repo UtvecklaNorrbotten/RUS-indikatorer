@@ -33,9 +33,19 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 
 ## Uppdatera statistik
 
-[Uppdatera RUS webbdata](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/uppdatera-webbdata.yml) körs varje måndag kl. 06.37 UTC. Det går också att välja **Run workflow** i GitHub Actions.
+Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och **Run workflow** på `main` för en manuell körning. SCB och Strada har också valet **Hämta data även om metadata är oförändrade**.
 
-[r/uppdatera_webbdata.R](r/uppdatera_webbdata.R) hämtar och validerar källorna nedan. Det använder `pxweb2r` med SCB:s PxWeb 2.0 för regionkoder och regionnamn. Arbetsflödet committar bara ändrade datafiler, begär vid behov ett bygge av GitHub Pages och jämför de publicerade filerna med de uppdaterade filerna i repot. Om en indikator misslyckas behålls dess senaste datafil, de övriga kan uppdateras och körningen flaggar felet.
+| Arbetsflöde | Indikatorer | Kontroll före hämtning |
+| --- | --- | --- |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4 och 2.2/6 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
+| [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. En lista över tillgängliga samlingar visar vilka kommuner som går att fråga. |
+| [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
+| [Transportstyrelsen Strada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-strada.yml) | 4.3/3 | HTTP HEAD läser ETag för båda arbetsböckerna. Filerna hämtas om en version ändrats eller filversionen saknas. |
+
+Första körningen skapar en referensversion efter validerad hämtning. SCB och Strada hämtar därefter data vid ändrad källversion, ändrad bearbetningskod eller ändrat dataurval. Om en metadatakontroll misslyckas försöker körningen hämta data direkt. Versionsfilerna under `.github/kallstatus/` sparas med tillhörande data på `main`. Fältet `updated` i webbfilen visar fortsatt det styrande källdatumet.
+
+Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. De köas för att spara till och publicera från aktuell `main` i turordning. Varje körning kontrollerar sina egna datafiler på webbplatsen. Vid fel behåller indikatorn sin senast validerade datafil. Körsammanfattningen visar vilka indikatorer som hämtades, var oförändrade eller misslyckades.
 
 | Indikator | Källa | Datafil |
 | --- | --- | --- |
@@ -57,7 +67,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 
 Bostadsmarknadsläget avser kommunernas bedömningar. Koderna är 0 för underskott, 1 för balans och 2 för överskott. Saknade svar lagras som `null`. Källdatum lämnas tomt eftersom Koladas aktuella KPI-metadata avser nästa planerade publicering.
 
-Det lokala R-flödet kan användas separat för Power BI eller för analys av känsliga uppgifter. Webbflödet hämtar sina underlag direkt från de angivna källorna. Enskilda indikatorer kan hämtas med exempelvis `Rscript r/uppdatera_webbdata.R 1.2/1 1.2/3`.
+Det lokala R-flödet kan användas separat för Power BI eller för analys av känsliga uppgifter. Webbflödet hämtar sina underlag direkt från de angivna källorna. En källa kan köras lokalt med `Rscript r/uppdatera_webbdata.R --source=scb`. Välj enskilda indikatorer med exempelvis `Rscript r/uppdatera_webbdata.R 1.2/1 1.2/3`. Lägg till `--force` för att hämta även vid oförändrad metadata. [r/webbkallor.R](r/webbkallor.R) anger källans indikatorer och vilka SCB-tabeller metadatakontrollen ska omfatta.
 
 För rekryteringsläget används SCB:s ovägda andelar och osäkerhetsmarginaler för Norrbotten och riket. Webbdata för indikatorn har kvartalskoder i `periods` och en extra lista med marginaler sist i varje serie. Listorna följer samma periodordning. Prickade och saknade värden lagras som `null`.
 
@@ -71,7 +81,7 @@ Målbild **2.2** omfattar Norrbottens kommuner, länet och riket. Indikator 1 oc
 
 1. Använd Region Norrbottens NGP-konsumentkonto och skapa eller använd en OAuth 2.0-applikation i [Lantmäteriets API-portal för produktion](https://apimanager.lantmateriet.se/). Applikationen ska ha åtkomst till **Geodatakatalog Sökning** och stödja **Client Credentials**. Se [Lantmäteriets guide för organisationskonsumenter](https://www.lantmateriet.se/sv/nationella-geodataplattformen/konsument/bli-konsument-som-organisation/).
 2. Öppna [Actions secrets and variables](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/settings/secrets/actions) i repot. Klicka på **New repository secret** och lägg till Client ID som `NGP_CLIENT_ID` och Client Secret som `NGP_CLIENT_SECRET`.
-3. Kör [Uppdatera RUS webbdata](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/uppdatera-webbdata.yml) med **Run workflow** på `main`.
+3. Kör [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) med **Run workflow** på `main`.
 
 Hämtningen räknar unika planobjekt som går att hitta i NGP per kommun, oavsett planstatus. Planbestämmelser räknas inte. En nolla betyder att inga planobjekt hittades i NGP för kommunen. Varje år visar den senaste ögonblicksbilden som hämtades under året och tidigare mätår behålls. Första godkända körningen startar tidsserien.
 

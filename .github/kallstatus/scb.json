@@ -1,0 +1,785 @@
+{
+  "1.2/1": {
+    "version": {
+      "TAB4193": "2026-05-11T06:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "da8cb0e95814aaa84a0133f2b682918e"
+    ],
+    "urval": {
+      "dataset": "Nybyggda_bostader",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Hustyp",
+          "label": "Hustyp",
+          "total": "Totalt",
+          "totalLabel": "Samtliga hustyper"
+        },
+        {
+          "field": "Upplatelseform",
+          "label": "Upplåtelseform",
+          "total": "Totalt",
+          "totalLabel": "Samtliga upplåtelseformer"
+        }
+      ],
+      "tableId": "TAB4193"
+    },
+    "data": [
+      "a9fcf5ea509592f19ecc31a4f1e6513a"
+    ]
+  },
+  "1.2/2": {
+    "version": {
+      "TAB824": "2026-04-17T06:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "da8cb0e95814aaa84a0133f2b682918e"
+    ],
+    "urval": {
+      "dataset": "Bostadsbestand",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Hustyp",
+          "label": "Hustyp",
+          "total": "Totalt",
+          "totalLabel": "Samtliga hustyper"
+        },
+        {
+          "field": "Upplatelseform",
+          "label": "Upplåtelseform",
+          "total": "Totalt",
+          "totalLabel": "Samtliga upplåtelseformer"
+        }
+      ],
+      "tableId": "TAB824"
+    },
+    "data": [
+      "bac7f43d3f821436a237e6f0ef493bd5"
+    ]
+  },
+  "2.1/1": {
+    "version": {
+      "TAB2527": "2026-11-27T07:00:00Z",
+      "TAB6056": "2026-11-27T07:00:00Z",
+      "TAB6533": "2026-11-27T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "7d7294081b792bb96e3c246ecb0d947f"
+    ],
+    "urval": {
+      "dataset": "Rekryteringslage",
+      "regionCodes": [
+        "00",
+        "25"
+      ],
+      "periodType": "quarter",
+      "dimensions": [
+        {
+          "field": "Delomrade",
+          "label": "Delområde"
+        },
+        {
+          "field": "Svar",
+          "label": "Svar",
+          "compare": "Jämför svarsalternativ"
+        }
+      ],
+      "uncertainty": true
+    },
+    "data": [
+      "dec7a93d59ba10a660c7d3c4ffef9b0b"
+    ]
+  },
+  "2.1/2": {
+    "version": {
+      "TAB638": "2025-02-21T07:00:00Z",
+      "TAB6776": "2026-02-24T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "a70c6963087b0b99cb72c79167cf97cc"
+    ],
+    "urval": {
+      "dataset": "Folkmangd_alder_kon",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "compare": "Jämför åldersgrupper",
+          "default": "__compare",
+          "order": [
+            "0–19 år",
+            "20–64 år",
+            "65+ år"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        },
+        {
+          "field": "Matt",
+          "label": "Visning",
+          "default": "Andel",
+          "order": [
+            "Andel",
+            "Antal"
+          ],
+          "units": {
+            "Andel": "Procent",
+            "Antal": "Antal personer"
+          }
+        }
+      ]
+    },
+    "data": [
+      "03560f9d40b10ae1e3a3ffcd37d46274"
+    ]
+  },
+  "2.1/4": {
+    "version": {
+      "TAB1804": "2024-12-23T07:00:00Z",
+      "TAB1807": "2024-12-23T07:00:00Z",
+      "TAB1813": "2024-12-23T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "48e2a9b0cba4a5442c2025e77c9083e7"
+    ],
+    "urval": {
+      "dataset": "Hogskolebehorighet",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ]
+    },
+    "data": [
+      "b74254ebb8e1eb3645fff32e492a5406"
+    ]
+  },
+  "2.1/5": {
+    "version": {
+      "TAB3157": "2026-11-30T07:00:00Z",
+      "TAB638": "2025-02-21T07:00:00Z",
+      "TAB6776": "2026-02-24T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "58cca3a5fca7dbdb5d4d0e445f541e3f"
+    ],
+    "urval": {
+      "dataset": "Ekonomisk_forsorjningskvot",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": []
+    },
+    "data": [
+      "14d5c23093190279a7c614ab83994977"
+    ]
+  },
+  "2.2/1": {
+    "version": {
+      "TAB1786": "2026-11-30T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "aa517a113b2b0f42c22d1deb6eae918b"
+    ],
+    "urval": {
+      "dataset": "Sysselsatta_bransch_utbildning",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Bransch",
+          "label": "Bransch",
+          "labels": {
+            "A": "Jordbruk, skogsbruk och fiske",
+            "B+C": "Tillverkning och utvinning",
+            "D+E": "Energi och miljö",
+            "F": "Bygg",
+            "G": "Handel och fordonsservice",
+            "H": "Transport och magasinering",
+            "I": "Hotell och restaurang",
+            "J": "Information och kommunikation",
+            "K": "Finans och försäkring",
+            "L": "Fastighetsverksamhet",
+            "M+N": "Företagstjänster",
+            "O": "Offentlig förvaltning och försvar",
+            "P": "Utbildning",
+            "Q": "Vård, omsorg och socialtjänst",
+            "R+S+T+U": "Kultur, nöje och övrig service",
+            "US": "Uppgift om bransch saknas"
+          },
+          "order": [
+            "A",
+            "B+C",
+            "D+E",
+            "F",
+            "G",
+            "H",
+            "I",
+            "J",
+            "K",
+            "L",
+            "M+N",
+            "O",
+            "P",
+            "Q",
+            "R+S+T+U",
+            "US"
+          ]
+        },
+        {
+          "field": "Utbildningsniva",
+          "label": "Utbildningsnivå",
+          "default": "gymnasial utbildning, 3 år",
+          "order": [
+            "förgymnasial utbildning",
+            "gymnasial utbildning, högst 2 år",
+            "gymnasial utbildning, 3 år",
+            "eftergymnasial utbildning, mindre än 3 år",
+            "eftergymnasial utbildning 3 år eller längre inkl. forskarutbildning",
+            "uppgift om utbildningsnivå saknas"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ],
+      "tableId": "TAB1786",
+      "measureCode": "000000QE"
+    },
+    "data": [
+      "fdf8681cd495de8e2b5ab6336b1e38ba"
+    ]
+  },
+  "2.2/2": {
+    "version": {
+      "TAB3176": "2026-11-30T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "9c662875e51b58cc68e4780505ae548a"
+    ],
+    "urval": {
+      "dataset": "Sysselsatta_sektor",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Sektor",
+          "label": "Sektor",
+          "order": [
+            "Näringslivet",
+            "Offentlig förvaltning"
+          ]
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "default": "15–74 år",
+          "order": [
+            "15–74 år",
+            "15–24 år",
+            "25–54 år",
+            "55–74 år",
+            "16–64 år",
+            "16–65 år",
+            "16–66 år",
+            "20–64 år",
+            "20–65 år",
+            "20–66 år"
+          ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "totalLabel": "Samtliga födelseregioner",
+          "order": [
+            "Inrikes födda",
+            "Utrikes födda"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ],
+      "tableId": "TAB3176",
+      "measureCode": "000002NI"
+    },
+    "data": [
+      "71d9157bcfd773695eab53a385e0ba7d"
+    ]
+  },
+  "2.2/3": {
+    "version": {
+      "TAB354": "2026-01-20T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "bf766135f5b32d70b7a695dab31db1a2"
+    ],
+    "urval": {
+      "dataset": "Median_nettoinkomst",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "default": "20+ år",
+          "order": [
+            "20+ år",
+            "20–64 år",
+            "20–65 år",
+            "65+ år",
+            "66+ år"
+          ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "totalLabel": "Samtliga födelseregioner",
+          "order": [
+            "Födda i Sverige",
+            "Utrikes födda"
+          ]
+        },
+        {
+          "field": "Vistelsetid",
+          "label": "Vistelsetid i Sverige",
+          "total": "Totalt",
+          "totalLabel": "Samtliga vistelsetider",
+          "order": [
+            "1–2 år i Sverige",
+            "3–4 år i Sverige",
+            "5–9 år i Sverige",
+            "10–19 år i Sverige",
+            "20 år eller längre i Sverige"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ],
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "default": "__compare"
+        }
+      ],
+      "tableId": "TAB354",
+      "measureCode": "0000021T"
+    },
+    "data": [
+      "aed6ea6dc165f833058fd38373289f4c"
+    ]
+  },
+  "2.2/4": {
+    "version": {
+      "TAB2921": "2026-11-30T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "0a4ff73da85b91b152dc1e6bd0a5425c"
+    ],
+    "urval": {
+      "dataset": "Arbetsloshet",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ],
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män"
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "default": "20–64 år",
+          "order": [
+            "20–64 år",
+            "20–65 år",
+            "20–66 år",
+            "16–64 år",
+            "16–65 år",
+            "16–66 år",
+            "15–74 år",
+            "15–19 år",
+            "16–19 år",
+            "20–24 år",
+            "25–29 år",
+            "30–34 år",
+            "35–39 år",
+            "40–44 år",
+            "45–49 år",
+            "50–54 år",
+            "55–59 år",
+            "60–64 år",
+            "65–69 år",
+            "70–74 år"
+          ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "totalLabel": "Samtliga födelseregioner",
+          "order": [
+            "Inrikes födda",
+            "Utrikes födda"
+          ]
+        }
+      ],
+      "tableId": "TAB2921",
+      "measureCode": "000001PB"
+    },
+    "data": [
+      "91beeb5b51d3f9f51298466400d0ba72"
+    ]
+  },
+  "2.2/6": {
+    "version": {
+      "TAB2921": "2026-11-30T07:00:00Z"
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "8da1584931b5d0a2b4ffe1bafca41a89",
+      "0a4ff73da85b91b152dc1e6bd0a5425c"
+    ],
+    "urval": {
+      "dataset": "Sysselsattningsgrad",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ],
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män"
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "default": "20–64 år",
+          "order": [
+            "20–64 år",
+            "20–65 år",
+            "20–66 år",
+            "16–64 år",
+            "16–65 år",
+            "16–66 år",
+            "15–74 år",
+            "15–19 år",
+            "16–19 år",
+            "20–24 år",
+            "25–29 år",
+            "30–34 år",
+            "35–39 år",
+            "40–44 år",
+            "45–49 år",
+            "50–54 år",
+            "55–59 år",
+            "60–64 år",
+            "65–69 år",
+            "70–74 år"
+          ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "totalLabel": "Samtliga födelseregioner",
+          "order": [
+            "Inrikes födda",
+            "Utrikes födda"
+          ]
+        }
+      ],
+      "tableId": "TAB2921",
+      "measureCode": "000001PL"
+    },
+    "data": [
+      "93f019bfbe3400eea9e7d2ceaa84d62a"
+    ]
+  }
+}

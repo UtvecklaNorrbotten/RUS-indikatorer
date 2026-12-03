@@ -1,0 +1,46 @@
+{
+  "4.3/3": {
+    "version": {
+      "Län": "\"1DCF4D20183DA00\"",
+      "Riket": "\"1DCF4D20183DA00\""
+    },
+    "kod": [
+      "509a04a907e27bf8a66d61510790db77",
+      "05c9f3dd838bfe2f5b7644b8cde04222",
+      "45495c27349e6cb59cf762ce5afd1e07",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "3178bb232932c070b1e41c3fd2f44110"
+    ],
+    "urval": {
+      "dataset": "Vägtrafikolyckor",
+      "regionCodes": [
+        "00",
+        "25"
+      ],
+      "dimensions": [
+        {
+          "field": "Olyckstyp",
+          "label": "Olyckstyp",
+          "total": "Totalt",
+          "totalLabel": "Samtliga tre olyckstyper",
+          "compare": "Jämför olyckstyper"
+        },
+        {
+          "field": "Skadegrad",
+          "label": "Skadegrad",
+          "total": "Totalt",
+          "totalLabel": "Samtliga skadegrader",
+          "compare": "Jämför skadegrader",
+          "order": [
+            "Lindrigt skadad (ISS 1-3)",
+            "Måttligt skadad (ISS 4-8)",
+            "Allvarligt skadad (ISS 9-)"
+          ]
+        }
+      ]
+    },
+    "data": [
+      "d96563cdd8bc2d84094146d73d406b11"
+    ]
+  }
+}

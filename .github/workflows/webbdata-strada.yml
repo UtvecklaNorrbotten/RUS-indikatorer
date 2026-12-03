@@ -1,0 +1,34 @@
+name: RUS webbdata · Transportstyrelsen Strada
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      tvinga:
+        description: Hämta data även om metadata är oförändrade
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-strada.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'r/uppdatera_webbdata.R'
+      - 'r/exportera_webbdata.R'
+      - 'r/webbkallor.R'
+      - 'r/regionnamn.json'
+      - 'assets/indikatorer.json'
+      - 'r/malbilder/RUS_malbild_4.3_3.R'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: strada
+      tvinga: ${{ inputs.tvinga || false }}

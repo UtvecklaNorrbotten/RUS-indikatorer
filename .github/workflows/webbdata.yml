@@ -1,0 +1,172 @@
+name: RUS webbdata · gemensam körning
+
+on:
+  workflow_call:
+    inputs:
+      kalla:
+        type: string
+        required: true
+      tvinga:
+        type: boolean
+        default: false
+    secrets:
+      NGP_CLIENT_ID:
+        required: false
+      NGP_CLIENT_SECRET:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  uppdatera:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      # Köa alla källor. Varje körning läser main efter att föregående har publicerat.
+      group: rus-webbdata-main
+      queue: max
+    permissions:
+      contents: write
+      pages: write
+    env:
+      KALLA: ${{ inputs.kalla }}
+    steps:
+      - name: Hämta aktuell main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Installera R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Installera källans R-paket
+        shell: Rscript {0}
+        run: |
+          kalla <- Sys.getenv("KALLA")
+          paket <- c("dplyr", "tidyr", "httr2", "jsonlite")
+          if (kalla %in% c("smhi", "strada")) paket <- c(paket, "readxl", "readr")
+          if (kalla == "scb") paket <- c(paket, "httr", "rjstat")
+          install.packages(paket)
+          stopifnot(all(vapply(paket, requireNamespace, logical(1), quietly = TRUE)))
+
+          if (kalla == "scb") {
+            paketfil <- tempfile(fileext = ".tar.gz")
+            paket_url <- paste0(
+              "https://codeload.github.com/FaluPeppe/pxweb2r/tar.gz/",
+              "33d7089960c9a90d01d2beb0bfcd8234530a4482"
+            )
+            download.file(paket_url, paketfil, mode = "wb")
+            install.packages(paketfil, repos = NULL, type = "source")
+            stopifnot(requireNamespace("pxweb2r", quietly = TRUE))
+            unlink(paketfil)
+          }
+
+      - name: Kontrollera metadata och hämta statistik
+        id: hamtning
+        env:
+          TVINGA: ${{ inputs.tvinga }}
+          NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
+          NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}
+        shell: bash
+        run: |
+          argument=("--source=$KALLA")
+          if [[ "$TVINGA" == true ]]; then
+            argument+=(--force)
+          fi
+          Rscript r/uppdatera_webbdata.R "${argument[@]}"
+
+      - name: Spara validerade data och källversioner på main
+        env:
+          VALDA: ${{ steps.hamtning.outputs.valda }}
+        shell: bash
+        run: |
+          read -r -a indikatorer <<< "$VALDA"
+          for indikator in "${indikatorer[@]}"; do
+            fil="$indikator/data.json"
+            if [[ -f "$fil" ]]; then git add -- "$fil"; fi
+          done
+          statusfil=".github/kallstatus/$KALLA.json"
+          if [[ -f "$statusfil" ]]; then git add -- "$statusfil"; fi
+          if git diff --cached --quiet; then
+            echo "Inga ändringar att spara."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Uppdatera RUS webbdata ($KALLA)"
+          for forsok in {1..3}; do
+            if git push origin HEAD:main; then exit 0; fi
+            if [[ "$forsok" == 3 ]]; then break; fi
+            git fetch --no-tags origin main
+            if ! git diff --quiet HEAD^ FETCH_HEAD -- r assets/indikatorer.json .github/workflows; then
+              echo "::error::Hämtningskoden ändrades under körningen. Starta en ny körning."
+              exit 1
+            fi
+            git rebase FETCH_HEAD
+          done
+          echo "::error::Kunde inte spara webbdata på main."
+          exit 1
+
+      - name: Verifiera källans publicerade data på GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_URL: https://utvecklanorrbotten.github.io/RUS-indikatorer
+          VALDA: ${{ steps.hamtning.outputs.valda }}
+        shell: bash
+        run: |
+          read -r -a indikatorer <<< "$VALDA"
+          datafiler=()
+          for indikator in "${indikatorer[@]}"; do
+            fil="$indikator/data.json"
+            if [[ -f "$fil" ]]; then datafiler+=("$fil"); fi
+          done
+          if (( ${#datafiler[@]} == 0 )); then exit 0; fi
+
+          provfil=$(mktemp)
+          trap 'rm -f "$provfil"' EXIT
+          samma_webbdata() {
+            local forsok=$1 fil
+            for fil in "${datafiler[@]}"; do
+              curl --fail --silent --show-error --location --max-time 12 \
+                "$PAGES_URL/$fil?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$forsok" \
+                -o "$provfil" || return 1
+              cmp --silent "$fil" "$provfil" || return 1
+            done
+          }
+
+          if ! samma_webbdata 0; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+            for forsok in {1..15}; do
+              sleep 12
+              if samma_webbdata "$forsok"; then
+                echo "GitHub Pages visar källans aktuella datafiler."
+                exit 0
+              fi
+            done
+            echo "::error::GitHub Pages visar ännu inte källans aktuella datafiler."
+            exit 1
+          fi
+          echo "GitHub Pages visar redan källans aktuella datafiler."
+
+      - name: Sammanfatta körningen
+        if: always() && steps.hamtning.outcome == 'success'
+        env:
+          HAMTADE: ${{ steps.hamtning.outputs.hamtade }}
+          OFORANDRADE: ${{ steps.hamtning.outputs.oforandrade }}
+          MISSLYCKADE: ${{ steps.hamtning.outputs.misslyckade }}
+        shell: bash
+        run: |
+          {
+            echo "## Webbdata för $KALLA"
+            echo "- Hämtade och validerade — ${HAMTADE:-inga}"
+            echo "- Oförändrade enligt metadata — ${OFORANDRADE:-inga}"
+            echo "- Misslyckade — ${MISSLYCKADE:-inga}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$MISSLYCKADE" ]]; then
+            echo "::error::Följande indikatorer kunde inte uppdateras: $MISSLYCKADE"
+            exit 1
+          fi

@@ -1,3 +1,29 @@
+# ---- Hitta nya årstabeller via SCB:s katalogmetadata ----
+
+folkmangdens_arstabeller <- local({
+  sparade <- NULL
+
+  function() {
+    if (!is.null(sparade)) return(sparade)
+    # Katalogen fångar även om SCB lägger efterföljande år i en ny årstabell.
+    katalog <- httr2::request(sub("/$", "", scb_api)) |>
+      httr2::req_url_query(lang = "sv", query = "utökade åldersgrupper", pageSize = 100L) |>
+      httr2::req_retry(max_tries = 3) |>
+      httr2::req_timeout(30) |>
+      httr2::req_perform() |>
+      httr2::resp_body_json(simplifyVector = TRUE)
+    tabeller <- katalog$tables
+    prefix <- "Folkmängden efter region, ålder (utökade åldersgrupper) och kön."
+    stopifnot(is.data.frame(tabeller), katalog$page$totalPages == 1L)
+    tabeller <- tabeller[startsWith(tabeller$label, prefix) &
+      grepl("^[0-9]{4}$", tabeller$lastPeriod) & tabeller$lastPeriod >= "2025", ]
+    if (!nrow(tabeller)) stop("SCB:s årstabell för folkmängd från 2025 saknas.")
+    sparade <<- tabeller[order(tabeller$updated, decreasing = TRUE), ]
+    sparade
+  }
+})
+
+
 # ---- Hämta folkmängd per 31 december för de två indikatorerna ----
 
 hamta_folkmangd <- local({
@@ -26,20 +52,7 @@ hamta_folkmangd <- local({
       summarise(Antal = sum(Antal), .by = c(Ar, Regionkod, Aldersgrupp)) |>
       mutate(Kon = "TotSa"))
 
-    # Katalogen fångar även om SCB lägger efterföljande år i en ny årstabell.
-    katalog <- httr2::request(sub("/$", "", scb_api)) |>
-      httr2::req_url_query(lang = "sv", query = "utökade åldersgrupper", pageSize = 100L) |>
-      httr2::req_retry(max_tries = 3) |>
-      httr2::req_timeout(30) |>
-      httr2::req_perform() |>
-      httr2::resp_body_json(simplifyVector = TRUE)
-    tabeller <- katalog$tables
-    prefix <- "Folkmängden efter region, ålder (utökade åldersgrupper) och kön."
-    stopifnot(is.data.frame(tabeller), katalog$page$totalPages == 1L)
-    tabeller <- tabeller[startsWith(tabeller$label, prefix) &
-      grepl("^[0-9]{4}$", tabeller$lastPeriod) & tabeller$lastPeriod >= "2025", ]
-    if (!nrow(tabeller)) stop("SCB:s årstabell för folkmängd från 2025 saknas.")
-    tabeller <- tabeller[order(tabeller$updated, decreasing = TRUE), ]
+    tabeller <- folkmangdens_arstabeller()
 
     grupper <- c("-19" = "0–19 år", "20-64" = "20–64 år", "65+" = "65+ år", TotSA = "Totalt")
     nyare <- bind_rows(lapply(tabeller$id, function(tabell) {

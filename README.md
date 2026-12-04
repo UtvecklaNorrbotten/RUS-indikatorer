@@ -21,7 +21,6 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [3.1/2 Andel företagare bland de sysselsatta](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.1/2/)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
-- [4.4/2 Elproduktion efter produktionssätt](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/2/)
 
 ## Publicerade datafiler för målbild 1.2
 
@@ -41,7 +40,7 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 
 | Arbetsflöde | Indikatorer | Kontroll före hämtning |
 | --- | --- | --- |
-| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6, 3.1/2 och 4.4/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
 | [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
 | [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sökningen omfattar Norrbottens 14 kommuner och har en offentlig reservkälla. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
@@ -70,13 +69,14 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 3.1/2 Andel företagare bland de sysselsatta | SCB, slutlig BAS efter arbetsställets belägenhet, TAB3166 | [JSON](3.1/2/data.json) |
 | 4.3/2 Växthusgasutsläpp från transporter | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
-| 4.4/2 Elproduktion efter produktionssätt | Energimyndigheten via SCB, TAB3451. Bränsletyp 17 avser producerad el i MWh | [JSON](4.4/2/data.json) |
 
 För **1.1/1** summeras SCB:s fyra kommunala kulturposter före division med folkmängden. Regionen är en egen huvudman. I kommunvyn visas kommunens egen kostnad. För länet och riket kan huvudmännen visas var för sig eller tillsammans.
 
+[4.4/2 Elproduktion per energislag](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/2/) väntar på ett manuellt uttag från Energiluppen. Lägg exporten i [indata/energiluppen/4.4-2](indata/energiluppen/4.4-2/).
+
 Pipos-uttag för den planerade indikatorn **1.3/2 Närhet till dagligvarubutik** läggs i [indata/pipos/1.3-2](indata/pipos/1.3-2/). Där finns instruktioner för uppladdning i GitHub och med Git.
 
-För **3.1/2** används SCB:s publicerade antal sysselsatta som nämnare i varje grupp. Från 2024 gäller en ändrad företagarindelning. För **4.4/2** används SCB:s publicerade total. Sekretessmarkerad elproduktion och solkraft före 2021 lagras som `null`.
+För **3.1/2** används SCB:s publicerade antal sysselsatta som nämnare i varje grupp. Från 2024 gäller en ändrad företagarindelning.
 
 Bostadsmarknadsläget avser kommunernas bedömningar. Koderna är 0 för underskott, 1 för balans och 2 för överskott. Saknade svar lagras som `null`. Källdatum lämnas tomt eftersom Koladas aktuella KPI-metadata avser nästa planerade publicering.
 

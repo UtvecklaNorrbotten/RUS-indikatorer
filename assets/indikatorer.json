@@ -738,25 +738,5 @@
         "order": ["Lindrigt skadad (ISS 1-3)", "Måttligt skadad (ISS 4-8)", "Allvarligt skadad (ISS 9-)"]
       }
     ]
-  },
-  "4.4/2": {
-    "dataset": "Elproduktion",
-    "tableId": "TAB3451",
-    "measureCode": "EN0203AD",
-    "title": "Elproduktion efter produktionssätt",
-    "description": "Årlig elproduktion i megawattimmar (MWh). Välj ett produktionssätt för att se hur mycket el som produceras i kommunerna.",
-    "unit": "MWh",
-    "source": "Energimyndigheten via SCB",
-    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3451",
-    "note": "Totalt visar källans publicerade total. Sekretessmarkerade och saknade värden visas som Saknas. Solkraft redovisas från 2021.",
-    "region": "25",
-    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
-    "map": "norrbotten-kommuner.json",
-    "defaultView": "map",
-    "keepMissingPeriods": true,
-    "rounding": {"step": 1},
-    "dimensions": [
-      {"field": "Produktionssatt", "label": "Produktionssätt", "total": "Totalt", "totalLabel": "Samtliga produktionssätt", "compare": "Jämför produktionssätt", "order": ["Vattenkraft", "Vindkraft", "Solkraft", "Kraftvärmeverk + industriellt mottryck"], "labels": {"Kraftvärmeverk + industriellt mottryck": "Kraftvärme och industriellt mottryck", "Övrig värmekraft (kärnkraft, kondenskraft o.dyl.)": "Övrig värmekraft, inklusive kärnkraft"}}
-    ]
   }
 }

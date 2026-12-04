@@ -2,6 +2,7 @@
 
 webbkallor <- list(
   scb = list(
+    "1.1/1" = c("RUS_malbild_1.1.1.R", "TAB4199", "TAB4242", "folkmangd"),
     "1.2/1" = "RUS_malbild_1.2_bostader.R",
     "1.2/2" = "RUS_malbild_1.2_bostader.R",
     "2.1/1" = c("RUS_malbild_2.1.1.R", "TAB2527", "TAB6056", "TAB6533"),
@@ -12,7 +13,9 @@ webbkallor <- list(
     "2.2/2" = "RUS_malbild_2.2.2.R",
     "2.2/3" = "RUS_malbild_2.2.3.R",
     "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
-    "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R"
+    "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
+    "3.1/2" = "RUS_malbild_3.1.2.R",
+    "4.4/2" = "RUS_malbild_4.4.2.R"
   ),
   kolada = list("1.2/3" = "RUS_malbild_1.2_3.R"),
   ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),

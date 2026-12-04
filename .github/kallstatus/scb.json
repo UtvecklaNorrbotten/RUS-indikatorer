@@ -1,4 +1,64 @@
 {
+  "1.1/1": {
+    "version": {
+      "TAB4199": "2026-08-28T06:00:00Z",
+      "TAB4242": "2026-08-28T06:00:00Z",
+      "TAB638": "2025-02-21T07:00:00Z",
+      "TAB6776": "2026-02-24T07:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8e09b7b4dedfd3bd23d4eb284ae80593",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "cf636be276f86b906982148ce566359a"
+    ],
+    "urval": {
+      "dataset": "Kulturkostnad_per_invanare",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Huvudman",
+          "label": "Huvudman",
+          "default": "Kommuner och region",
+          "compare": "Jämför kostnader",
+          "order": [
+            "Kommuner",
+            "Region",
+            "Kommuner och region"
+          ],
+          "labels": {
+            "Kommuner": "Kommunal kostnad",
+            "Region": "Regional kostnad",
+            "Kommuner och region": "Kommunal och regional kostnad tillsammans"
+          }
+        }
+      ]
+    },
+    "data": [
+      "c5d9f5b0bf2e10689f54e6703723ae97"
+    ]
+  },
   "1.2/1": {
     "version": {
       "TAB4193": "2026-05-11T06:00:00Z"
@@ -780,6 +840,154 @@
     },
     "data": [
       "93f019bfbe3400eea9e7d2ceaa84d62a"
+    ]
+  },
+  "3.1/2": {
+    "version": {
+      "TAB3166": "2026-11-30T07:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8e09b7b4dedfd3bd23d4eb284ae80593",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "4a39230321649d61a8e2837d8b5c7a13"
+    ],
+    "urval": {
+      "dataset": "Andel_foretagare",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Foretagargrupp",
+          "label": "Företagargrupp",
+          "total": "Samtliga företagare",
+          "totalLabel": "Samtliga företagare",
+          "compare": "Jämför företagargrupper",
+          "order": [
+            "Egenföretagare",
+            "Företagare i aktiebolag"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "total": "15–74 år",
+          "totalLabel": "15–74 år",
+          "compare": "Jämför åldersgrupper",
+          "order": [
+            "15–24 år",
+            "25–54 år",
+            "55–74 år"
+          ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "totalLabel": "Samtliga födelseregioner",
+          "compare": "Jämför födelseregioner",
+          "order": [
+            "Inrikes födda",
+            "Utrikes födda"
+          ]
+        }
+      ],
+      "tableId": "TAB3166",
+      "measureCode": "000002BV"
+    },
+    "data": [
+      "99cbff54759615e3ad239c10112328b0"
+    ]
+  },
+  "4.4/2": {
+    "version": {
+      "TAB3451": "2026-03-06T07:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8e09b7b4dedfd3bd23d4eb284ae80593",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "32d582338be09d72d3cf12c1e12eeb88"
+    ],
+    "urval": {
+      "dataset": "Elproduktion",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Produktionssatt",
+          "label": "Produktionssätt",
+          "total": "Totalt",
+          "totalLabel": "Samtliga produktionssätt",
+          "compare": "Jämför produktionssätt",
+          "order": [
+            "Vattenkraft",
+            "Vindkraft",
+            "Solkraft",
+            "Kraftvärmeverk + industriellt mottryck"
+          ],
+          "labels": {
+            "Kraftvärmeverk + industriellt mottryck": "Kraftvärme och industriellt mottryck",
+            "Övrig värmekraft (kärnkraft, kondenskraft o.dyl.)": "Övrig värmekraft, inklusive kärnkraft"
+          }
+        }
+      ],
+      "tableId": "TAB3451",
+      "measureCode": "EN0203AD"
+    },
+    "data": [
+      "446bc477918e9dd807af4a8d1932bf7d"
     ]
   }
 }

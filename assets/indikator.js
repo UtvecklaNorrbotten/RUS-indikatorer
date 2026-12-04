@@ -272,6 +272,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isGrouped && [groupIndex, genderIndex].includes(i)) return null;
     return field(controlPanel, dim.label, dimensionOptions(dim), state.values[i], value => {
       if (value === compareDimension) {
+        state.view = "trend";
         state.values = state.values.map((current, position) =>
           current === compareDimension ? dimensions[position].total ?? dimensions[position].parts[0] : current);
       }
@@ -402,6 +403,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function changeView(view) {
+    if (view === "map") state.values = coordinatesForMap();
     state.view = view;
     state.pinnedYear = activeYear;
     render();
@@ -460,8 +462,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
       if (!f) return;
       const dim = dimensions[i];
       if (config.availableFilters) {
-        const key = JSON.stringify([state.region, ...state.values.slice(0, i)]);
-        const available = observations.available.get(key) ?? new Set();
+        const codes = isMap ? municipalityCodes : [state.region];
+        const available = new Set(codes.flatMap(code => {
+          const key = JSON.stringify([code, ...state.values.slice(0, i)]);
+          return Array.from(observations.available.get(key) ?? []);
+        }));
         const options = dimensionOptions(dim).filter(([value]) => value === compareDimension
           ? dim.parts.filter(part => available.has(part)).length > 1
           : available.has(value));
@@ -766,7 +771,7 @@ function renderCharts(root, config, data, geometry, id) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=7", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=8", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

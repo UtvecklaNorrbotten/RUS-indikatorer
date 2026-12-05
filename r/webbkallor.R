@@ -14,6 +14,9 @@ webbkallor <- list(
     "2.2/3" = "RUS_malbild_2.2.3.R",
     "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
     "2.2/6" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",
+    "2.3/1" = "RUS_malbild_2.3.1.R",
+    "2.3/3" = "RUS_malbild_2.3.3.R",
+    "2.3/4" = "RUS_malbild_2.3.4.R",
     "3.1/2" = "RUS_malbild_3.1.2.R"
   ),
   kolada = list("1.2/3" = "RUS_malbild_1.2_3.R"),

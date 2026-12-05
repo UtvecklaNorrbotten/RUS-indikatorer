@@ -160,7 +160,7 @@ export function lineChart(svg, onYear, onLeave) {
   function draw() {
     const { width, height } = svg.getBoundingClientRect();
     if (!model || width < 100 || height < 100) return;
-    const { years, series, unit, selected, valueLabels, quarter, seriesBreaks = [] } = model;
+    const { years, series, unit, selected, valueLabels, quarter, schoolYear, seriesBreaks = [] } = model;
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.setAttribute("font-family", profile.bodyFont);
@@ -189,7 +189,7 @@ export function lineChart(svg, onYear, onLeave) {
       textWidth.textContent = tickLabel(tick);
       return textWidth.getComputedTextLength();
     });
-    const periodLabel = period => quarter ? period.replace("K", " K") : String(period);
+    const periodLabel = period => quarter ? period.replace("K", " K") : schoolYear ? `${period - 1}/${period}` : String(period);
     textWidth.textContent = periodLabel(years.at(-1));
     const yearWidth = textWidth.getComputedTextLength();
     textWidth.remove();

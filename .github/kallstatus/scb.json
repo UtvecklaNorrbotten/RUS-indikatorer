@@ -842,6 +842,231 @@
       "93f019bfbe3400eea9e7d2ceaa84d62a"
     ]
   },
+  "2.3/1": {
+    "version": {
+      "TAB3981": "2026-04-27T06:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8bbac818a4c5b0145fc53e0102deb135",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "4107a031da27ff0bae840435aef8cbb4"
+    ],
+    "urval": {
+      "dataset": "Utbildningsniva",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Utbildningsniva",
+          "label": "Utbildningsnivå",
+          "default": "__compare",
+          "compare": "Jämför utbildningsnivåer",
+          "order": [
+            "Förgymnasial utbildning",
+            "Gymnasial utbildning",
+            "Eftergymnasial utbildning",
+            "Uppgift saknas"
+          ]
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "default": "25–64 år",
+          "order": [
+            "25–64 år",
+            "25–50 år",
+            "16–74 år"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ],
+      "tableId": "TAB3981"
+    },
+    "data": [
+      "53be3273213e00aad5e67104696791f5"
+    ]
+  },
+  "2.3/3": {
+    "version": {
+      "TAB6614": "2026-05-26T06:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8bbac818a4c5b0145fc53e0102deb135",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "85ae4af9dd45db98bfcb1944e220e347"
+    ],
+    "urval": {
+      "dataset": "Overgang_eftergymnasial",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "periodType": "schoolYear",
+      "dimensions": [
+        {
+          "field": "Uppfoljning",
+          "label": "Uppföljningstid",
+          "default": "Inom 3 år",
+          "compare": "Jämför uppföljningstider",
+          "order": [
+            "Inom 1 år",
+            "Inom 3 år",
+            "Inom 5 år",
+            "Inom 10 år"
+          ]
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        },
+        {
+          "field": "Program",
+          "label": "Gymnasieprogram",
+          "total": "Samtliga program",
+          "totalLabel": "Samtliga program"
+        },
+        {
+          "field": "Behorighet",
+          "label": "Behörighet",
+          "total": "Totalt",
+          "totalLabel": "Alla examinerade"
+        }
+      ],
+      "tableId": "TAB6614"
+    },
+    "data": [
+      "99f12d4486593564a121d7463f603519"
+    ]
+  },
+  "2.3/4": {
+    "version": {
+      "TAB4474": "2026-04-30T06:00:00Z"
+    },
+    "kod": [
+      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "c67b2843e00219ef746087db0f3c383e",
+      "8bbac818a4c5b0145fc53e0102deb135",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "c52f407378e02c46bd932e8bc9884b01",
+      "ca1eb2799d014f20aba897c72856630d"
+    ],
+    "urval": {
+      "dataset": "Deltagare_folkbildning",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Verksamhetsform",
+          "label": "Verksamhetsform",
+          "total": "Totalt",
+          "totalLabel": "Samtliga verksamhetsformer",
+          "compare": "Jämför verksamhetsformer"
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        },
+        {
+          "field": "Aldersgrupp",
+          "label": "Åldersgrupp",
+          "total": "Samtliga åldrar",
+          "totalLabel": "Samtliga åldrar"
+        },
+        {
+          "field": "Utbildningsniva",
+          "label": "Utbildningsnivå",
+          "total": "Alla utbildningsnivåer",
+          "totalLabel": "Alla utbildningsnivåer"
+        }
+      ],
+      "tableId": "TAB4474"
+    },
+    "data": [
+      "ee1fd8613f661d1e4a28adb757b78122"
+    ]
+  },
   "3.1/2": {
     "version": {
       "TAB3166": "2026-11-30T07:00:00Z"

@@ -738,5 +738,220 @@
         "order": ["Lindrigt skadad (ISS 1-3)", "Måttligt skadad (ISS 4-8)", "Allvarligt skadad (ISS 9-)"]
       }
     ]
+  },
+  "2.3/1": {
+    "dataset": "Utbildningsniva",
+    "title": "Befolkningens utbildningsnivå",
+    "tableId": "TAB3981",
+    "description": "Andel av befolkningen i vald åldersgrupp och könskategori.",
+    "unit": "Procent",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3981",
+    "note": "Nämnaren omfattar samtliga utbildningsnivåer, inklusive saknad utbildningsuppgift. Eftergymnasial utbildning inkluderar forskarutbildning. Åldersgrupperna hålls oförändrade över tiden. Kvalitetshöjningar i Utbildningsregistret ger tidsseriebrott 1990 och 2000.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "comparison": "level",
+    "keepMissingPeriods": true,
+    "availableFilters": true,
+    "dimensions": [
+      {
+        "field": "Utbildningsniva",
+        "label": "Utbildningsnivå",
+        "default": "__compare",
+        "compare": "Jämför utbildningsnivåer",
+        "order": [
+          "Förgymnasial utbildning",
+          "Gymnasial utbildning",
+          "Eftergymnasial utbildning",
+          "Uppgift saknas"
+        ]
+      },
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "default": "25–64 år",
+        "order": [
+          "25–64 år",
+          "25–50 år",
+          "16–74 år"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ],
+    "seriesBreaks": [
+      1990,
+      2000
+    ]
+  },
+  "2.3/3": {
+    "dataset": "Overgang_eftergymnasial",
+    "title": "Övergång till eftergymnasial utbildning",
+    "tableId": "TAB6614",
+    "description": "Andel examinerade från gymnasiet som påbörjat eftergymnasial utbildning inom vald uppföljningstid.",
+    "unit": "Procent",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB6614",
+    "note": "Avgångsläsåret avser examen från gymnasiet. Geografin avser bostaden den 31 december under avgångsläsåret, inte skolans läge. Eftergymnasial utbildning omfattar högskola, yrkeshögskola, särskild kurs på folkhögskola samt konst- och kulturutbildningar. Varje person räknas en gång. Uppföljningar som ännu inte kan genomföras och sekretessmarkerade värden visas som luckor.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "comparison": "level",
+    "keepMissingPeriods": true,
+    "availableFilters": true,
+    "dimensions": [
+      {
+        "field": "Uppfoljning",
+        "label": "Uppföljningstid",
+        "default": "Inom 3 år",
+        "compare": "Jämför uppföljningstider",
+        "order": [
+          "Inom 1 år",
+          "Inom 3 år",
+          "Inom 5 år",
+          "Inom 10 år"
+        ]
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      },
+      {
+        "field": "Program",
+        "label": "Gymnasieprogram",
+        "total": "Samtliga program",
+        "totalLabel": "Samtliga program"
+      },
+      {
+        "field": "Behorighet",
+        "label": "Behörighet",
+        "total": "Totalt",
+        "totalLabel": "Alla examinerade"
+      }
+    ],
+    "periodType": "schoolYear",
+    "methodInfo": {
+      "label": "Röjandeskydd i övergångsstatistiken",
+      "text": "SCB avrundar antalen 1 och 2 stokastiskt till 0 eller 3. Delgrupper kan därför avvika från totalen. Andelarna hämtas direkt från SCB; de räknas inte om från de avrundade antalen."
+    }
+  },
+  "2.3/4": {
+    "dataset": "Deltagare_folkbildning",
+    "title": "Deltagare i folkbildning",
+    "tableId": "TAB4474",
+    "description": "Antal deltagare efter folkbokföringskommun, kön, ålder och utbildningsnivå.",
+    "unit": "Antal personer",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB4474",
+    "note": "Avser studieförbundens studiecirklar och annan folkbildningsverksamhet. Både ledare och deltagare ingår, för personer folkbokförda i Sverige den 31 december. Deltagare som avlidit eller utvandrat under året ingår inte. SCB:s publicerade total för studieförbunden och verksamhetsformerna används; delarna ska inte summeras eftersom en person kan delta i flera verksamheter.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "comparison": "level",
+    "keepMissingPeriods": true,
+    "availableFilters": true,
+    "dimensions": [
+      {
+        "field": "Verksamhetsform",
+        "label": "Verksamhetsform",
+        "total": "Totalt",
+        "totalLabel": "Samtliga verksamhetsformer",
+        "compare": "Jämför verksamhetsformer"
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      },
+      {
+        "field": "Aldersgrupp",
+        "label": "Åldersgrupp",
+        "total": "Samtliga åldrar",
+        "totalLabel": "Samtliga åldrar"
+      },
+      {
+        "field": "Utbildningsniva",
+        "label": "Utbildningsnivå",
+        "total": "Alla utbildningsnivåer",
+        "totalLabel": "Alla utbildningsnivåer"
+      }
+    ],
+    "rounding": {
+      "step": 1
+    }
   }
 }

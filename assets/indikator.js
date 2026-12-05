@@ -1,4 +1,4 @@
-import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=6";
+import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=7";
 import { municipalityMap } from "./kommunkarta.js?v=4";
 
 const compareDimension = "__compare";
@@ -150,12 +150,14 @@ function makeSeries(data, config, controls, regions) {
   const unit = unitFor(config, values);
   const periods = config.valueLabels || (present.length && config.keepMissingPeriods) ? years : present;
   return {
-    years: usingIndex ? periods.filter(year => year >= baseYear) : periods,
+    years: usingIndex ? periods.filter(year => year >= baseYear) : config.periodType === "schoolYear"
+      ? periods.filter(year => year <= present.at(-1)) : periods,
     valueLabels: config.valueLabels,
     series,
     unit: usingIndex ? `Index, ${baseYear} = 100` : unit,
     integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding) || unit === "Antal personer",
     quarter: data.quarter,
+    schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
     baseYear, hasMissingBase
   };
@@ -235,7 +237,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
   const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
   const defaultComparison = config.comparison ?? "none";
-  const periodLabel = observations.quarter ? "Kvartal" : "År";
+  const schoolYear = config.periodType === "schoolYear";
+  const formatPeriod = year => schoolYear ? `${year - 1}/${year}` : String(year);
+  const periodLabel = observations.quarter ? "Kvartal" : schoolYear ? "Avgångsläsår" : "År";
   const state = {
     region: defaultRegion,
     comparison: defaultComparison,
@@ -423,7 +427,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function renderGroupedBars() {
     const years = observations.years;
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
-    setOptions(yearField.input, years.map(year => [year, String(year)]));
+    setOptions(yearField.input, years.map(year => [year, formatPeriod(year)]));
     yearField.input.value = activeYear;
     const categories = dimensions.flatMap((dim, index) => [groupIndex, genderIndex].includes(index)
       ? [] : [categoryTitle(dim, state.values[index])]);
@@ -464,8 +468,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
       if (config.availableFilters) {
         const codes = isMap ? municipalityCodes : [state.region];
         const available = new Set(codes.flatMap(code => {
-          const key = JSON.stringify([code, ...state.values.slice(0, i)]);
-          return Array.from(observations.available.get(key) ?? []);
+          let prefixes = [[code]];
+          for (const [index, value] of state.values.slice(0, i).entries()) {
+            const parts = value === compareDimension ? dimensions[index].parts : [value];
+            prefixes = prefixes.flatMap(prefix => parts.map(part => [...prefix, part]));
+          }
+          return prefixes.flatMap(prefix => Array.from(observations.available.get(JSON.stringify(prefix)) ?? []));
         }));
         const options = dimensionOptions(dim).filter(([value]) => value === compareDimension
           ? dim.parts.filter(part => available.has(part)).length > 1
@@ -505,7 +513,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const years = isMap ? availableMapYears : model.years;
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
     trend = model;
-    setOptions(yearField.input, years.map(year => [year, String(year)]));
+    setOptions(yearField.input, years.map(year => [year, formatPeriod(year)]));
     yearField.input.disabled = years.length === 0;
     svg.toggleAttribute("hidden", isMap || years.length === 0);
     mapScale.hidden = !isMap;
@@ -564,7 +572,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     table.hidden = false;
     const isMap = state.view === "map";
     const indexed = !isMap && trend.baseYear !== undefined;
-    caption.textContent = `${year} · ${isMap ? config.unit : trend.unit}`;
+    caption.textContent = `${formatPeriod(year)} · ${isMap ? config.unit : trend.unit}`;
     const focused = document.activeElement?.dataset?.series;
     const mapParts = coordinatesForMap();
     const mapValues = isMap ? Object.fromEntries(municipalityCodes.map(code => [code, get(year, code, mapParts)])) : {};
@@ -643,7 +651,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     function addRecord(year, code, parts, value, indexValue, margin) {
       const categories = parts.map((part, i) => categoryTitle(dimensions[i], part));
       const label = config.valueLabels ? config.valueLabels[value] : value;
-      const record = [year, code, regions[code], ...categories, label];
+      const record = [formatPeriod(year), code, regions[code], ...categories, label];
       if (config.uncertainty) record.push(margin);
       if (indexed) record.push(indexValue);
       if (roundedAmounts) record.push(roundObservation(value));
@@ -771,7 +779,7 @@ function renderCharts(root, config, data, geometry, id) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=8", import.meta.url));
+  const configs = await load(new URL("indikatorer.json?v=9", import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

@@ -18,6 +18,9 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [2.2/3 Median nettoinkomst](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/3/)
 - [2.2/4 Arbetslöshet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/4/)
 - [2.2/6 Sysselsättningsgrad](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/6/)
+- [2.3/1 Befolkningens utbildningsnivå](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/1/)
+- [2.3/3 Övergång till eftergymnasial utbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/3/)
+- [2.3/4 Deltagare i folkbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/4/)
 - [3.1/2 Andel företagare bland de sysselsatta](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.1/2/)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
@@ -40,7 +43,7 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 
 | Arbetsflöde | Indikatorer | Kontroll före hämtning |
 | --- | --- | --- |
-| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
 | [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
 | [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sökningen omfattar Norrbottens 14 kommuner och har en offentlig reservkälla. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
@@ -66,6 +69,9 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 2.2/3 Median nettoinkomst | SCB, inkomst- och taxeringsregistret, TAB354 | [JSON](2.2/3/data.json) |
 | 2.2/4 Arbetslöshet | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/4/data.json) |
 | 2.2/6 Sysselsättningsgrad | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/6/data.json) |
+| 2.3/1 Befolkningens utbildningsnivå | SCB, TAB3981 | [JSON](2.3/1/data.json) |
+| 2.3/3 Övergång till eftergymnasial utbildning | SCB, TAB6614 | [JSON](2.3/3/data.json) |
+| 2.3/4 Deltagare i folkbildning | SCB, TAB4474 | [JSON](2.3/4/data.json) |
 | 3.1/2 Andel företagare bland de sysselsatta | SCB, slutlig BAS efter arbetsställets belägenhet, TAB3166 | [JSON](3.1/2/data.json) |
 | 4.3/2 Växthusgasutsläpp från transporter | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
@@ -117,3 +123,5 @@ Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en bes
 **2.1/5 Ekonomisk försörjningskvot** öppnas med en karta över länets kommuner för det senaste året. Klicka på en kommun för att visa tidsserien. Färgskalan är gemensam för alla år.
 
 [Granskning av målbild 4.3 och struktur för fler indikatorer](docs/malbild-4.3.md)
+
+Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och kön, inklusive personer med okänd utbildning i nämnaren. Övergången till eftergymnasial utbildning visar avgångsläsåret och följer bostadens läge. Senaste valbara år följer vald uppföljningstid; ej möjliga uppföljningar visas inte som noll. Folkbildning använder SCB:s totaler utan summering över verksamhetsformer eller studieförbund.

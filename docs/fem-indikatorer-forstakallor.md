@@ -94,6 +94,6 @@ Sidorna har kontrollerats i Chromium med desktopbredd cirka 1348 px samt i separ
 
 ## Sammanfogning och drift
 
-Denna etapp ändrar inga generella diagram- eller kartkomponenter. Energins länsjämförelse ligger i en egen modul. Gemensamma indikator- och källregister utökas med separata poster; andra indikatorers innehåll och formatering behålls. Den andra etappens rader i registren ska behållas om den sammanfogas först. Ingen ändring av 2.3/1, 3.2/2 eller 3.4/3 behövs för att använda dessa fem indikatorer.
+Denna etapp ändrar inga generella diagram- eller kartkomponenter. Energins länsjämförelse ligger i en egen modul. Gemensamma indikator- och källregister utökas med separata poster; andra indikatorers innehåll och formatering behålls. Konfigurationsfilens cacheversion följer sidmodulens versionsparameter; detta förhindrar att nya datapaket med betygsdimensionen kombineras med en äldre cachad konfiguration. Den andra etappens rader i registren ska behållas om den sammanfogas först. Ingen ändring av 2.3/1, 3.2/2 eller 3.4/3 behövs för att använda dessa fem indikatorer.
 
 SCB och Kolada återanvänder befintliga källarbetsflöden. RF och energistatistiken har egna tunna anrop till samma gemensamma validerings-, kö- och publiceringsflöde. Inga nya secrets behövs. Ingen manuell uppladdning behövs för de verifierade underlagen. PR-kontrollen läser grenens data och publicerar inget till main eller GitHub Pages.

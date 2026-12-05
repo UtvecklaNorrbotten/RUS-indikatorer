@@ -125,3 +125,23 @@ Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en bes
 [Granskning av målbild 4.3 och struktur för fler indikatorer](docs/malbild-4.3.md)
 
 Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och kön, inklusive personer med okänd utbildning i nämnaren. Övergången till eftergymnasial utbildning visar avgångsläsåret och följer bostadens läge. Senaste valbara år följer vald uppföljningstid; ej möjliga uppföljningar visas inte som noll. Folkbildning använder SCB:s totaler utan summering över verksamhetsformer eller studieförbund.
+
+## Fem indikatorer – förstakällor och verifiering
+
+Denna etapp återanvänder och utökar 2.3/3–4 på aktuell `main` samt tillför tre sidor:
+
+| Indikator och sida | Förstakälla som används | Verifierad tidsperiod och geografi |
+| --- | --- | --- |
+| [1.1/5 LOK-deltagare](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/5/) | RF, årsarbetsböckernas **Tabell Kommun**, färdiga könsuppdelade nyckeltal | 2021–2024, Norrbottens 14 kommuner |
+| [2.3/3 Övergång till eftergymnasial utbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/3/) | SCB **TAB6614** via `pxweb2r` | Avgångsläsår 2013/14–2023/24; kommuner, Norrbottens län och riket. Slutår följer vald uppföljningstid. |
+| [2.3/4 Deltagare i folkbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/4/) | SCB **TAB4474**, folkbokföringsregion, via `pxweb2r` | 2020–2025; kommuner, Norrbottens län och riket |
+| [4.2/1 Laddpunkter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/1/) | Kolada **N07710–N07713** | 2023–2025, Norrbottens 14 kommuner, med källans luckor |
+| [4.4/3 Energi i flerbostadshus](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/3/) | Energimyndighetens **Energistatistik för flerbostadshus**, Excel **T3.9** | 2023 och 2024, samtliga 21 län och riket; separata länsjämförelser med metodnot |
+
+Länkar till nya sidor blir tillgängliga när etappen har sammanfogats och GitHub Pages har publicerats. Inget källbyte har gjorts. [Källor, urval, kontrollvärden och begränsningar](docs/fem-indikatorer-forstakallor.md).
+
+- [RF:s arbetsflöde](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-rf.yml) och [Energimyndighetens arbetsflöde](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-energi.yml) återanvänder den gemensamma körningen och körs måndagar 06.37 UTC. Filmetadata kontrolleras först: ETag, eller Last-Modified tillsammans med filstorlek. RF:s källsida läses även för att upptäcka nya årsarbetsböcker. Vid ofullständig metadata hämtas och valideras filerna direkt.
+- SCB:s befintliga arbetsflöde omfattar 2.3/3–4. Koladas befintliga arbetsflöde omfattar nu även 4.2/1 och läser KPI-metadata före data. Koladas nästa planerade publiceringsdag används inte som senaste uppdateringsdag.
+- Energiflödet bevakar de verifierade arbetsböckerna för 2023–2024. Ytterligare statistikår behöver verifieras och läggas till i indikatorns `files` i `assets/indikatorer.json`.
+- Ingen manuell filuppladdning behövs för de år som ingår. Hämtning och export har provkörts med verkliga data. Saknade och sekretessmarkerade värden bevaras som `null` i JSON och tomma värdeceller i CSV.
+- [Webbläsarkontrollen](.github/workflows/fem-indikatorer-kontroll.yml) testar samtliga fem sidor på desktop och mobil, kartklick, uppföljningstid, måttväxling och CSV. Kontrollvärdena motsvarar förstakällorna vid granskningen den 5 december 2026.

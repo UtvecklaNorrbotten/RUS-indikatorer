@@ -15,6 +15,7 @@ on:
       - 'r/regionnamn.json'
       - 'assets/indikatorer.json'
       - 'r/malbilder/RUS_malbild_1.2_3.R'
+      - 'r/malbilder/RUS_malbild_4.2.1.R'
 
 permissions:
   contents: write

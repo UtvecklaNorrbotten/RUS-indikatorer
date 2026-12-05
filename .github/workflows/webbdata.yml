@@ -47,7 +47,7 @@ jobs:
         run: |
           kalla <- Sys.getenv("KALLA")
           paket <- c("dplyr", "tidyr", "httr2", "jsonlite")
-          if (kalla %in% c("smhi", "strada")) paket <- c(paket, "readxl", "readr")
+          if (kalla %in% c("smhi", "strada", "rf", "energi")) paket <- c(paket, "readxl", "readr")
           if (kalla == "scb") paket <- c(paket, "httr", "rjstat")
           if (kalla == "ngp") paket <- c(paket, "xml2")
           install.packages(paket)

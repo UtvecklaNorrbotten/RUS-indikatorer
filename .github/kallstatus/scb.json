@@ -922,14 +922,15 @@
       "TAB6614": "2026-05-26T06:00:00Z"
     },
     "kod": [
-      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "19286bfc0e8018e2931b64a8eb5de8f2",
       "c67b2843e00219ef746087db0f3c383e",
-      "8bbac818a4c5b0145fc53e0102deb135",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "1b5ed1ace1b558521cff6522f5b69192",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
-      "c52f407378e02c46bd932e8bc9884b01",
-      "85ae4af9dd45db98bfcb1944e220e347"
+      "cc54fc5afb883c2febcf2bd0da64253b",
+      "768f69bd8d79acff7525f79c4a458948"
     ],
     "urval": {
       "dataset": "Overgang_eftergymnasial",
@@ -987,12 +988,18 @@
           "label": "Behörighet",
           "total": "Totalt",
           "totalLabel": "Alla examinerade"
+        },
+        {
+          "field": "Betygspoang",
+          "label": "Genomsnittlig betygspoäng",
+          "total": "Alla betygspoäng",
+          "totalLabel": "Alla betygspoäng"
         }
       ],
       "tableId": "TAB6614"
     },
     "data": [
-      "99f12d4486593564a121d7463f603519"
+      "03b65406a65842ec7f289e0f905e5508"
     ]
   },
   "2.3/4": {
@@ -1000,13 +1007,14 @@
       "TAB4474": "2026-04-30T06:00:00Z"
     },
     "kod": [
-      "e9ecb6eae6e1bcc7948f9b73cecfd6cb",
+      "19286bfc0e8018e2931b64a8eb5de8f2",
       "c67b2843e00219ef746087db0f3c383e",
-      "8bbac818a4c5b0145fc53e0102deb135",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "1b5ed1ace1b558521cff6522f5b69192",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
-      "c52f407378e02c46bd932e8bc9884b01",
+      "cc54fc5afb883c2febcf2bd0da64253b",
       "ca1eb2799d014f20aba897c72856630d"
     ],
     "urval": {

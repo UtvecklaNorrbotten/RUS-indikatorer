@@ -19,7 +19,10 @@ webbkallor <- list(
     "2.3/4" = "RUS_malbild_2.3.4.R",
     "3.1/2" = "RUS_malbild_3.1.2.R"
   ),
-  kolada = list("1.2/3" = "RUS_malbild_1.2_3.R"),
+  kolada = list("1.2/3" = "RUS_malbild_1.2_3.R",
+                "4.2/1" = "RUS_malbild_4.2.1.R"),
+  rf = list("1.1/5" = "RUS_malbild_1.1.5.R"),
+  energi = list("4.4/3" = "RUS_malbild_4.4.3.R"),
   ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),
   smhi = list("4.3/2" = "RUS_malbild_4.3_2.R"),
   strada = list("4.3/3" = "RUS_malbild_4.3_3.R")
@@ -70,6 +73,9 @@ las_kallversion <- function(kalla, skriptinfo, installningar) {
     if (anyNA(versioner)) return(NULL)
     return(as.list(versioner))
   }
+
+  if (kalla == "rf") return(arsfiler_version(rf_arsfiler()))
+  if (kalla == "energi") return(arsfiler_version(unlist(installningar$files)))
 
   NULL
 }

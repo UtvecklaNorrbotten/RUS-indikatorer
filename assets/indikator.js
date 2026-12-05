@@ -779,7 +779,7 @@ function renderCharts(root, config, data, geometry, id) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=9", import.meta.url));
+  const configs = await load(new URL("indikatorer.json" + new URL(import.meta.url).search, import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

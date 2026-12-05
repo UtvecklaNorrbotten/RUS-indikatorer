@@ -1,0 +1,43 @@
+name: RUS · kontroll av fem indikatorer
+
+on:
+  pull_request:
+    paths:
+      - '1.1/5/**'
+      - '2.3/3/**'
+      - '2.3/4/**'
+      - '4.2/1/**'
+      - '4.4/3/**'
+      - 'assets/**'
+      - 'tests/fem-indikatorer.cjs'
+      - '.github/workflows/fem-indikatorer-kontroll.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webblasare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installera webbläsartest
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rus-test" --no-save playwright@1.62.1
+          "$RUNNER_TEMP/rus-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Kontrollera kartor, filter, mobilbredd och CSV
+        env:
+          NODE_PATH: ${{ runner.temp }}/rus-test/node_modules
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > "$RUNNER_TEMP/rus-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8000/assets/indikatorer.json > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/fem-indikatorer.cjs

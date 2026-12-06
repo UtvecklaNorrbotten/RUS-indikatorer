@@ -22,8 +22,9 @@ with sync_playwright() as p:
                 assert page.get_by_role('combobox',name='Flygplats' if indicator=='4.2/2' else 'Hamn',exact=True).input_value()=='__compare'
                 assert page.locator('tbody tr').count()==(5 if indicator=='4.2/2' else 2)
             data=json.loads(Path(indicator,'data.json').read_text());dims=list(data['dimensions']);expected={}
+            config=json.loads(Path('assets/indikatorer.json').read_text())[indicator]
             for s in data['series']:
-                parts=tuple(data['dimensions'][d][s[i+1]] for i,d in enumerate(dims))
+                parts=tuple((config['dimensions'][i].get('totalLabel') if data['dimensions'][d][s[i+1]]==config['dimensions'][i].get('total') else data['dimensions'][d][s[i+1]]) for i,d in enumerate(dims))
                 for year,v in zip(data['years'],s[-1]):expected[(str(year),s[0],*parts)]=v
             page.get_by_text('Ladda ned',exact=True).click()
             with page.expect_download() as download:page.get_by_role('button',name='Valda data (CSV)',exact=True).click()

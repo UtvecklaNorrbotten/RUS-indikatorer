@@ -22,6 +22,8 @@ jobs:
       - shell: Rscript {0}
         run: install.packages(c('dplyr', 'tidyr', 'httr2', 'jsonlite'))
       - name: Provkör verkliga källor genom gemensam R-export
-        run: Rscript r/uppdatera_webbdata.R 4.1/3 4.2/2 4.2/3 4.2/3/fartyg
+        run: |
+          Rscript r/uppdatera_webbdata.R 4.1/3 4.2/2 4.2/3 4.2/3/fartyg 2>&1 | tee /tmp/transport-hamtning.log
+          ! rg "Fel för" /tmp/transport-hamtning.log
       - name: Kontrollera mobil, desktop och CSV
         run: python tests/transport-webb.py

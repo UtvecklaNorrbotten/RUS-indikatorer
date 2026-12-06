@@ -21,6 +21,8 @@ API T0802 har hamnar 14=Luleå och 21=Piteå samt godsvikt/godsrikt för 2021–
 
 ## Status
 
-Python-hämtningarna har provkörts med verkliga data. R-flödet och mobil/desktop/CSV behöver bekräftas av PR-kontrollen: lokal R saknas och lokal Chromium-installation är ofullständig; nedladdning av testwebbläsare gav HTTP 403. Dessa tester markeras därför inte som godkända i förväg. PR-kontrollen installerar R och Chromium och kör verklig hämtning via gemensam export, följt av webbtest.
+Samtliga fyra datavarianter har hämtats med verkliga data genom det gemensamma R-flödet och exporterats utan fel i GitHub Actions, körning 47650426708 (kod 008e086). Chromium-tester vid 1400 och 390 px godkända: kommunval från kartan, jämförelse av fem flygplatser/två hamnar, inga JavaScript-fel eller horisontell överströmning, och CSV-värden avstämda mot det nyexporterade datapaketet. Lokal R/Chromium saknades; verifieringen genomfördes därför i Actions.
+
+Flygets Luleåtotal för 2025 har också kontrollerats mot Transportstyrelsens publicerade arbetsbok 260115-passagerarfrekvens-per-flygplats.xlsx: 1 104 972.
 
 Brå SOL gav fortsatt HTTP 503. Brottsindikatorn är inte byggd; annan källa kräver separat beslut.

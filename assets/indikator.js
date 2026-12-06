@@ -1,5 +1,5 @@
-import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=7";
-import { municipalityMap } from "./kommunkarta.js?v=4";
+import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=8";
+import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
@@ -159,6 +159,7 @@ function makeSeries(data, config, controls, regions) {
     quarter: data.quarter,
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
+    ranking: config.ranking,
     baseYear, hasMissingBase
   };
 }
@@ -263,6 +264,15 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
   if (config.description) add(header, "p", config.description);
   if (config.methodInfo) addMethodInfo(header, config.methodInfo, id);
+  if (config.relatedViews) {
+    const navigation = add(header, "nav", "", "series-navigation");
+    navigation.setAttribute("aria-label", "Välj statistikserie");
+    for (const view of config.relatedViews) {
+      const anchor = add(navigation, "a", view.label);
+      anchor.href = view.href;
+      if (view.active) anchor.setAttribute("aria-current", "page");
+    }
+  }
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
@@ -324,6 +334,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     else displayYear(state.pinnedYear);
   });
   const mapScale = add(sidePanel, "div", "", "map-scale");
+  mapScale.toggleAttribute("data-reversed", Boolean(config.ranking));
   const minimum = add(mapScale, "span", "0");
   const maximum = add(mapScale, "span");
   const scroll = add(sidePanel, "div", "", "values-scroll");
@@ -510,6 +521,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       const high = Math.ceil(Math.max(...values) / step) * step;
       mapRange = [low, Math.max(high, low + step)];
     }
+    if (config.ranking) mapRange = [1, 290];
     const years = isMap ? availableMapYears : model.years;
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
     trend = model;
@@ -582,12 +594,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       minimum.textContent = formatObservation(mapRange?.[0] ?? 0);
       maximum.textContent = formatObservation(updateMap({
-        year, regions, values: mapValues, active: state.region, unit: config.unit, range: mapRange
+        year, regions, values: mapValues, active: state.region, unit: config.unit, range: mapRange, reverseColors: config.ranking
       }));
     } else {
       chart.focus(year);
     }
-    items.sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity) || ordered(a.name, b.name));
+    items.sort((a, b) => config.ranking
+      ? (a.value ?? Infinity) - (b.value ?? Infinity) || ordered(a.name, b.name)
+      : (b.value ?? -Infinity) - (a.value ?? -Infinity) || ordered(a.name, b.name));
     rows.replaceChildren();
     for (const item of items) {
       const row = add(rows, "tr");
@@ -629,6 +643,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (roundedAmounts) header.push(`${csvUnit} (avrundat)`);
     if (roundedIndex) header.push(`${trend.unit} (avrundat)`);
     if (data.snapshots) header.push("Mätdatum", "Hämtat via");
+    if (config.ranking) header.push("Källa", "Källänk");
     const records = [header];
 
     if (isGrouped) {
@@ -660,6 +675,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         const snapshot = data.snapshots[year];
         record.push(snapshot?.date, snapshot?.via);
       }
+      if (config.ranking) record.push(config.source, config.sourceUrl);
       records.push(record);
     }
 
@@ -779,16 +795,17 @@ function renderCharts(root, config, data, geometry, id) {
 
 const root = document.querySelector("[data-indikator]");
 try {
-  const configs = await load(new URL("indikatorer.json?v=9", import.meta.url));
+  const configs = await load(new URL("indikatorer.json" + new URL(import.meta.url).search, import.meta.url));
   const config = configs[root.dataset.indikator];
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {
-    root.querySelector("[role=status]").textContent = "Statistiken visas här efter den första godkända hämtningen.";
+    root.querySelector("[role=status]").textContent = config.awaitingMessage ?? "Statistiken visas här efter den första godkända hämtningen.";
+    link(root, "Hämta data från förstakällan", config.sourceUrl);
   } else {
     if (!response.ok) throw new Error(`HTTP ${response.status} för ${response.url}`);
     const data = await response.json();
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
-    const id = root.dataset.indikator.replace("/", "-");
+    const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.charts) renderCharts(root, config, data, geometry, id);
     else parsePage(root, config, data, geometry, id);
   }

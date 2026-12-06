@@ -484,6 +484,126 @@
       "fdf8681cd495de8e2b5ab6336b1e38ba"
     ]
   },
+  "3.2/2": {
+    "version": {
+      "TAB4436": "2026-01-16T07:00:00Z"
+    },
+    "kod": [
+      "41cb6402b201876e2d7e5334f440477f",
+      "10ba40e135d441e0f2390d3c81a808a1",
+      "2b5e6cd2c6cba1e9af521af3bb1f54b7",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "facbcde5ee91410e121b57f806dbae56",
+      "f495ada2c9b727f451096338544e7f9e"
+    ],
+    "urval": {
+      "dataset": "Chefer_kon_bransch",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Bransch",
+          "label": "Bransch",
+          "default": "tillverkning och utvinning",
+          "compare": "Jämför branscher"
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "default": "Kvinnor",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ],
+      "tableId": "TAB4436",
+      "measureCode": "000006XZ"
+    },
+    "data": [
+      "c97c840cf971f095ebbd3eb819e774e7"
+    ]
+  },
+  "3.4/3": {
+    "version": {
+      "TAB4436": "2026-01-16T07:00:00Z"
+    },
+    "kod": [
+      "41cb6402b201876e2d7e5334f440477f",
+      "10ba40e135d441e0f2390d3c81a808a1",
+      "2b5e6cd2c6cba1e9af521af3bb1f54b7",
+      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "facbcde5ee91410e121b57f806dbae56",
+      "673ea0db36d145bc8fb1e9e70bb652d0"
+    ],
+    "urval": {
+      "dataset": "Yrken_hogskolekompetens",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Yrkesomrade",
+          "label": "Yrkesområde",
+          "default": "Yrken med krav på fördjupad högskolekompetens",
+          "compare": "Jämför yrkesområden"
+        },
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "default": "Kvinnor",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ],
+      "tableId": "TAB4436",
+      "measureCode": "000006XZ"
+    },
+    "data": [
+      "31ed60c62e4dcbf53989e7d2b41107e0"
+    ]
+  },
   "2.2/2": {
     "version": {
       "TAB3176": "2026-11-30T07:00:00Z"

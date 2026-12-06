@@ -1,6 +1,11 @@
 # ---- Indikatorernas källor och skript ----
 
 webbkallor <- list(
+  tillvaxtanalys = list(
+    "3.1/3" = "RUS_malbild_3.1.3.R",
+    "3.1/3/konkurser" = "RUS_malbild_3.1.3_konkurser.R"
+  ),
+  foretagsklimat = list("3.1/1" = "RUS_malbild_3.1.1.R"),
   scb = list(
     "1.1/1" = c("RUS_malbild_1.1.1.R", "TAB4199", "TAB4242", "folkmangd"),
     "1.2/1" = "RUS_malbild_1.2_bostader.R",
@@ -10,6 +15,8 @@ webbkallor <- list(
     "2.1/4" = c("RUS_malbild_2.1.4.R", "TAB1804", "TAB1807", "TAB1813"),
     "2.1/5" = c("RUS_malbild_2.1.5.R", "TAB3157", "folkmangd"),
     "2.2/1" = "RUS_malbild_2.2.1.R",
+    "3.2/2" = "RUS_malbild_3.2.2.R",
+    "3.4/3" = "RUS_malbild_3.4.3.R",
     "2.2/2" = "RUS_malbild_2.2.2.R",
     "2.2/3" = "RUS_malbild_2.2.3.R",
     "2.2/4" = "RUS_malbild_2.2_arbetsmarknadsstatus.R",

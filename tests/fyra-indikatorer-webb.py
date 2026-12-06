@@ -17,7 +17,7 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), QuietHandler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base_url = os.environ.get('RUS_TEST_URL', f'http://127.0.0.1:{server.server_port}')
 configs = json.loads(Path('assets/indikatorer.json').read_text())
-pages = ['3.1/1', '3.1/3', '3.2/2', '3.4/3']
+pages = ['3.1/1', '3.1/3', '3.1/3/konkurser', '3.2/2', '3.4/3']
 
 
 def export_csv(page):
@@ -92,6 +92,15 @@ with sync_playwright() as p:
             if indicator == '3.1/3':
                 assert len(records) == 62
                 assert next(row for row in records if row[0] == '2026K2')[3] == '128'
+            if indicator == '3.1/3/konkurser':
+                assert len(records) == len(data['years'])
+                assert all(row[0].isdigit() for row in records)
+                expect(page.locator('h1')).to_have_text('Företagskonkurser per år')
+                page.get_by_role('combobox', name='Geografi', exact=True).select_option('2505')
+                page.get_by_role('combobox', name='År', exact=True).select_option('2002')
+                expect(page.locator('tbody td')).to_have_text('Saknas')
+                masked = verify_csv(export_csv(page), config, data)
+                assert next(row for row in masked if row[0] == '2002')[3] == ''
             if indicator == '3.1/1':
                 ticks = page.locator('svg.chart text').evaluate_all('(els) => els.map(e => [e.textContent, Number(e.getAttribute("y"))])')
                 y1 = next(y for text, y in ticks if text == '1')
@@ -110,6 +119,11 @@ with sync_playwright() as p:
                 path = Path(os.environ['RUS_SCREENSHOTS'], indicator.replace('/', '-') + f'-{width}.png')
                 path.parent.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(path), full_page=True)
+            if indicator in ['3.1/3', '3.1/3/konkurser']:
+                other = 'Företagskonkurser per år' if indicator == '3.1/3' else 'Nystartade företag per kvartal'
+                page.get_by_role('navigation', name='Välj statistikserie').get_by_role('link', name=other, exact=True).click()
+                expect(page.locator('h1')).to_have_text(other)
+                page.wait_for_selector('svg.map path')
             print(width, indicator, 'karta, tidsserie, jämförelse, CSV, layout OK')
             page.close()
         # Regression: ordinary line chart still starts at zero, not ranking scale.

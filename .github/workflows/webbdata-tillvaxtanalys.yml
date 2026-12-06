@@ -15,6 +15,8 @@ on:
       - 'r/regionnamn.json'
       - 'assets/indikatorer.json'
       - 'r/malbilder/RUS_malbild_3.1.3.R'
+      - 'r/malbilder/RUS_malbild_3.1.3_konkurser.R'
+      - 'r/hamta_tillvaxtanalys.R'
 
 permissions:
   contents: write

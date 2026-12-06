@@ -113,13 +113,13 @@ För reservkällan används sammanställningens senaste datadatum i riket. Året
 | Indikator | Förstakälla | Täckning och status |
 | --- | --- | --- |
 | [3.1/1 Lokalt företagsklimat](3.1/1/) | Svenskt Näringsliv, Rankingresultat.xlsx | 2009–2026, Norrbottens 14 kommuner. Publicerad ranking med karta, tidsserie och CSV. |
-| [3.1/3 Nystartade företag per kvartal](3.1/3/) | Tillväxtanalys, nystartade_foretag_kvartal_kom.px | 2011K1–2026K2, Norrbottens 14 kommuner. Konkursdelen inväntar godkännande av separat tabell. |
+| [3.1/3 Nystartade företag](3.1/3/) och [företagskonkurser](3.1/3/konkurser/) | Tillväxtanalys, nystartade_foretag_kvartal_kom.px och 05_konkurser_ar_kom.px | Nyföretagande 2011K1–2026K2; konkurser 1996–2025. Norrbottens 14 kommuner. Separata kvartals- och årsvyer med CSV. |
 | [3.2/2 Chefer efter kön och bransch](3.2/2/) | SCB BAS, TAB4436 via pxweb2r | 2020–2024, kommun/län/rike. Andel inom samma bransch, geografi och år. |
 | [3.4/3 Yrken med krav på högskolekompetens](3.4/3/) | Samma SCB-uttag | 2020–2024, kommun/län/rike. SSYK 2 och 3 redovisas var för sig, efter kön. |
 
-SCB-flödet omfattar även 3.2/2 och 3.4/3. Ett uttag per år återanvänds i samma körning. Oförändrad SCB-metadata gör att datahämtningen hoppas över. [Tillväxtanalys](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-tillvaxtanalys.yml) har ett tunt källflöde till samma gemensamma körning, med veckovis hämtning eftersom källans API saknar giltig uppdateringstid. [Svenskt Näringsliv](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-foretagsklimat.yml) hämtar publicerad totalranking veckovis och erbjuder CSV med källangivelse.
+SCB-flödet omfattar även 3.2/2 och 3.4/3. Ett uttag per år återanvänds i samma körning. Oförändrad SCB-metadata gör att datahämtningen hoppas över. [Tillväxtanalys](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-tillvaxtanalys.yml) har ett tunt källflöde till samma gemensamma körning, med veckovis hämtning eftersom källans API saknar giltig uppdateringstid. Det omfattar både nyföretagande och konkurser. [Svenskt Näringsliv](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-foretagsklimat.yml) hämtar publicerad totalranking veckovis och erbjuder CSV med källangivelse.
 
-[Källgranskning, metodbrott, kontrollvärden, provkörningar och kvarstående beslut](docs/fyra-foretags-yrkesindikatorer.md).
+[Källgranskning, metodbrott, kontrollvärden, provkörningar och definitioner](docs/fyra-foretags-yrkesindikatorer.md).
 
 ## Förhandsgranska och bädda in
 

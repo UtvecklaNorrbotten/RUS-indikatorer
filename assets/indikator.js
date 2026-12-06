@@ -264,6 +264,15 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
   if (config.description) add(header, "p", config.description);
   if (config.methodInfo) addMethodInfo(header, config.methodInfo, id);
+  if (config.relatedViews) {
+    const navigation = add(header, "nav", "", "series-navigation");
+    navigation.setAttribute("aria-label", "Välj statistikserie");
+    for (const view of config.relatedViews) {
+      const anchor = add(navigation, "a", view.label);
+      anchor.href = view.href;
+      if (view.active) anchor.setAttribute("aria-current", "page");
+    }
+  }
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
@@ -796,7 +805,7 @@ try {
     if (!response.ok) throw new Error(`HTTP ${response.status} för ${response.url}`);
     const data = await response.json();
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
-    const id = root.dataset.indikator.replace("/", "-");
+    const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.charts) renderCharts(root, config, data, geometry, id);
     else parsePage(root, config, data, geometry, id);
   }

@@ -30,6 +30,7 @@ lan_kod <- "25"
 
 regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
 regionnamn <- unlist(jsonlite::read_json("r/regionnamn.json"))
+if ("tillvaxtanalys" %in% kallor) source("r/hamta_tillvaxtanalys.R", encoding = "UTF-8")
 if ("scb" %in% kallor) {
   scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
   source("r/hamta_pxweb2.R", encoding = "UTF-8")

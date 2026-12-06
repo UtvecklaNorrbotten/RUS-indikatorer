@@ -76,6 +76,26 @@ assert len(source['data']) == 1
 value = int(source['data'][0]['values'][0])
 assert observation('3.1/3', quarter.replace('Q', 'K'), '2580') == value
 results['3.1/3'] = {'period': quarter.replace('Q', 'K'), 'municipality': 'Luleå', 'value': value}
+# Separat celluttag från den godkända årsvisa konkurstabellen.
+url = quote('https://statistik.tillvaxtanalys.se/PxWeb/api/v1/sv/Tillväxtanalys statistikdatabas/'
+            'Konkurser och offentliga ackord/05_konkurser_ar_kom.px', safe=':/')
+meta = read_url(url)
+year = next(v for v in meta['variables'] if v['code'] == 'Tid')['values'][-1]
+query = {'query': [{'code': key, 'selection': {'filter': 'item', 'values': values}}
+                   for key, values in [('Tid', [year]), ('Kommun', ['2580']), ('variabel', ['0'])]],
+         'response': {'format': 'json'}}
+source = read_url(url, query)
+assert len(source['data']) == 1
+value = int(source['data'][0]['values'][0])
+assert observation('3.1/3/konkurser', int(year), '2580') == value
+results['3.1/3 konkurser'] = {'year': year, 'municipality': 'Luleå', 'value': value}
+# En känt sekretessmarkerad cell ska aldrig bli noll vid export.
+query['query'][0]['selection']['values'] = ['2002']
+query['query'][1]['selection']['values'] = ['2505']
+masked = read_url(url, query)
+assert masked['data'][0]['values'][0] == '..'
+assert observation('3.1/3/konkurser', 2002, '2505') is None
+results['3.1/3 sekretesskontroll'] = {'year': 2002, 'municipality': 'Arvidsjaur', 'source': '..', 'export': None}
 # Kontrollera publicerad ranking mot en separat hämtning av officiell Excel.
 import openpyxl
 with urlopen('https://www.foretagsklimat.se/ladda-ner/', timeout=90) as response:

@@ -52,6 +52,9 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
+.series-navigation { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+.series-navigation [aria-current="page"] { font-weight: 500; text-decoration-thickness: 2px; }
+
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
@@ -146,6 +149,7 @@ tr + tr { border-top: 1px solid var(--light-gray); }
   background: linear-gradient(90deg, var(--pale-green), var(--light-green), var(--green));
   height: 7px;
 }
+.map-scale[data-reversed]::before { background: linear-gradient(90deg, var(--green), var(--light-green), var(--pale-green)); }
 .selection-note, .metadata { font-size: var(--small-size); }
 .selection-note { margin: 0 0 9px; }
 footer { margin-top: 14px; display: grid; gap: 8px; }

@@ -31,10 +31,12 @@ lan_kod <- "25"
 
 regioner <- sort(unique(unlist(lapply(indikatorer, function(x) x$regionCodes))))
 regionnamn <- unlist(jsonlite::read_json("r/regionnamn.json"))
+if ("tillvaxtanalys" %in% kallor) source("r/hamta_tillvaxtanalys.R", encoding = "UTF-8")
 if ("scb" %in% kallor) {
   scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
   source("r/hamta_pxweb2.R", encoding = "UTF-8")
   source("r/hamta_folkmangd.R", encoding = "UTF-8")
+  source("r/hamta_bas_yrken.R", encoding = "UTF-8")
   regionnamn <- tryCatch(
     unlist(pxweb2_meta("TAB5557")$dimension$Region$category$label),
     error = function(fel) {
@@ -129,7 +131,7 @@ gemensam_kod <- hash(c("r/uppdatera_webbdata.R", "r/exportera_webbdata.R", "r/we
 kod_per_kalla <- list()
 if ("scb" %in% kallor) {
   kod_per_kalla$scb <- hash(c("r/hamta_pxweb2.R", "r/hamta_folkmangd.R",
-                             ".github/workflows/webbdata.yml"))
+                             "r/hamta_bas_yrken.R", ".github/workflows/webbdata.yml"))
 }
 datafalt <- c("dataset", "regionCodes", "periodType", "dimensions", "uncertainty",
               "tableId", "measureCode", "files")

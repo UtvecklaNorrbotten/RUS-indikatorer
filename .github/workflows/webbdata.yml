@@ -50,6 +50,7 @@ jobs:
           if (kalla %in% c("smhi", "strada", "rf", "energi")) paket <- c(paket, "readxl", "readr")
           if (kalla == "scb") paket <- c(paket, "httr", "rjstat")
           if (kalla == "ngp") paket <- c(paket, "xml2")
+          if (kalla == "foretagsklimat") paket <- c(paket, "readxl", "xml2")
           install.packages(paket)
           stopifnot(all(vapply(paket, requireNamespace, logical(1), quietly = TRUE)))
 

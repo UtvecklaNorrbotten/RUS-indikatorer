@@ -1,0 +1,42 @@
+name: PRV, PTS och Horisont Europa · kontroller
+
+on:
+  pull_request:
+    paths:
+      - '3.4/[4-7]/**'
+      - '4.4/[5-6]/**'
+      - 'scripts/**'
+      - 'assets/dokument*'
+      - 'assets/diagram.js'
+      - 'assets/kommunkarta.js'
+      - 'assets/indikator.css'
+      - 'tests/dokument*'
+      - '.github/workflows/*dokument*'
+      - '.github/workflows/webbdata.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Installera dokumentläsare och webbläsartest
+        run: |
+          python -m pip install -r scripts/requirements-dokument.txt playwright==1.51.1
+          python -m playwright install --with-deps chromium
+      - name: Kontrollera data, CSV, källankare och skydd mot dataförlust
+        run: python tests/dokumentdata_test.py
+      - name: Testa samtliga sex sidor vid 390 och 1400 pixlar
+        run: python tests/dokument_webb_test.py --screenshots /tmp/dokumentbilder
+      - name: Spara skärmbilder från granskningen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dokumentindikatorer-mobil-desktop
+          path: /tmp/dokumentbilder

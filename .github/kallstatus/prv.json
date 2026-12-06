@@ -1,0 +1,32 @@
+{
+  "codeHash": "25883b47aff3603f3b328a14646f33dcf235b7ffdba15789b2c3945153dfdf10",
+  "files": {
+    "prv2024.pdf": {
+      "url": "https://www.prv.se/globalassets/dokument/statistik/statistikarsbok-2024.pdf",
+      "etag": "\"1DBBF3FA46CCC00\"",
+      "lastModified": "Wed, 07 May 2025 11:03:20 GMT",
+      "sha256": "9998566a5b077afab6ba2fdc50dfd9b6665aebf863f7694492c4e4e5f6becaea"
+    },
+    "prv2025.pdf": {
+      "url": "https://www.prv.se/globalassets/dokument/statistik/statistikarsbok-2025.pdf",
+      "etag": "\"1DCDE25655CA980\"",
+      "lastModified": "Thu, 07 May 2026 13:28:31 GMT",
+      "sha256": "73332c2b3364031f3a439b9731488986f8336fbd5304d81383e899ba4de46c0c"
+    },
+    "patent.html": {
+      "url": "https://www.prv.se/sv/om-oss/statistik/statistik-om-patent/lansbarometern/svenska-patentansokningar-lansvis/",
+      "etag": null,
+      "lastModified": null,
+      "sha256": "f9a342ace48d7890307dba218ea5da2af535da9815985cb11f8fc92d09bf3328",
+      "contentHash": "17451058c684ca21b955f75c0388ac1ad69893dca0102459288893ffa1409348"
+    }
+  },
+  "outputs": {
+    "3.4/5/data.json": "72d28ef989842a23c558e644443d477b27646e5debffe7c86a1e6e319cd6f623",
+    "3.4/5/data.csv": "3052a718a4bf7257ac526ee8fa715fd859719cfc388137ca22fc00735799362a",
+    "3.4/6/data.json": "b11164c9f7abf1556b1baa9d87ca1e6a6541ac76df0c5e2f13083c187a5726a7",
+    "3.4/6/data.csv": "98f05b0642fd912d5ebf53b8ac9f4d2d59aaaceefdfbe772bf8d338357ad24ea",
+    "3.4/7/data.json": "a7b70fb147cfb59c2c2638ada58875cfe9be9f0e52b0d3c724d9eecf6c9598bb",
+    "3.4/7/data.csv": "8ba63778c9b5dd34b0ab6327bc6403efd5310b6cae72e75e67760e19e62c957b"
+  }
+}

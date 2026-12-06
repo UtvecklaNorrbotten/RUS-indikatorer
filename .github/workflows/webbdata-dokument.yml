@@ -1,0 +1,93 @@
+name: RUS webbdata · dokumentkällor för granskning
+
+on:
+  workflow_call:
+    inputs:
+      kalla:
+        type: string
+        required: true
+      tvinga:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validera:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: rus-dokumentdata-${{ inputs.kalla }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      KALLA: ${{ inputs.kalla }}
+    steps:
+      - name: Hämta aktuell main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Installera Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements-dokument.txt
+      - name: Installera dokumentläsare
+        run: python -m pip install -r scripts/requirements-dokument.txt
+      - name: Förbered granskning från senaste validerade data
+        run: |
+          python - <<'PYTHON'
+          import json, os, shutil
+          from pathlib import Path
+          source = os.environ["KALLA"]
+          sources = json.loads(Path("scripts/dokumentkallor.json").read_text())
+          assert source in sources
+          output = Path(os.environ["RUNNER_TEMP"]) / "dokumentdata"
+          for page in sources[source]["pages"]:
+              for name in ["data.json", "data.csv"]:
+                  file = Path(page) / name
+                  if file.exists():
+                      target = output / file
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(file, target)
+          status = Path(".github/kallstatus") / (source + ".json")
+          if status.exists():
+              (output / status).parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(status, output / status)
+          PYTHON
+      - name: Kontrollera filversioner och validera källtabeller
+        id: hamtning
+        env:
+          TVINGA: ${{ inputs.tvinga }}
+        shell: bash
+        run: |
+          argument=("--source=$KALLA" "--output-root=$RUNNER_TEMP/dokumentdata")
+          if [[ "$TVINGA" == true ]]; then argument+=(--force); fi
+          python scripts/uppdatera_dokumentdata.py "${argument[@]}"
+      - name: Spara validerade JSON, CSV och versioner som granskningsunderlag
+        uses: actions/upload-artifact@v4
+        with:
+          name: rus-${{ inputs.kalla }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/dokumentdata
+          include-hidden-files: true
+          retention-days: 30
+      - name: Sammanfatta indikatorernas status
+        if: always() && steps.hamtning.outcome == 'success'
+        env:
+          HAMTADE: ${{ steps.hamtning.outputs.hamtade }}
+          OFORANDRADE: ${{ steps.hamtning.outputs.oforandrade }}
+          MISSLYCKADE: ${{ steps.hamtning.outputs.misslyckade }}
+        shell: bash
+        run: |
+          {
+            echo "## Webbdata för $KALLA"
+            echo "- Hämtade och validerade: ${HAMTADE:-inga}"
+            echo "- Oförändrade enligt källversion: ${OFORANDRADE:-inga}"
+            echo "- Misslyckade, tidigare data behålls: ${MISSLYCKADE:-inga}"
+            echo "Resultatet finns som körningsartefakt för granskning. Ingen skrivning till main eller Pages har gjorts."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$MISSLYCKADE" ]]; then exit 1; fi

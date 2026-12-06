@@ -1,7 +1,11 @@
-# 4.4/2 Elproduktion per energislag
+# 4.4/2 · Energiluppen
 
-Lägg originaluttaget från Energiluppen i `indata/energiluppen/4.4-2/`. Underlaget ska visa elproduktion per energislag, kommun och år. Behåll enhet, källans kategorier och markeringar för saknade värden. Ange gärna uttagsdatum i filnamnet.
+Källa: **Energiluppen**, Källa 1 i `Indikatorer RUS 2026-12-02.xlsx`, blad `Blad1`, rad 88.
 
-[Ladda upp exporten på GitHub](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/upload/main/indata/energiluppen/4.4-2) och välj **Commit changes**. Från en lokal klon kan du lägga filen i samma mapp och använda Git som vanligt.
+Underlag: Elproduktion per energislag, kommun och år.
 
-Uppladdningen sparar källfilen. Inläsning och visualisering anpassas till det första uttaget innan statistiken publiceras.
+Lägg källfilerna direkt i `indata/energiluppen/4.4-2/`. Behåll originalformat, filnamn, samtliga blad och kolumner, enheter, kategorier och markeringar för saknade värden. Ingen bearbetning krävs före uppladdning.
+
+[Ladda upp filer på main](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/upload/main/indata/energiluppen/4.4-2) · [Gemensam uppladdningsguide](../../README.md)
+
+Filer som laddas upp i detta offentliga repo blir offentliga. Uppladdningen lagrar underlaget; den innebär inte att statistiken läses in eller visualiseras.

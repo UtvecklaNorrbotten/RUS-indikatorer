@@ -24,6 +24,8 @@ on:
       - 'r/malbilder/RUS_malbild_1.2_bostader.R'
       - 'r/malbilder/RUS_malbild_2.[12]*.R'
       - 'r/malbilder/RUS_malbild_3.1.2.R'
+      - 'r/malbilder/RUS_malbild_3.2.2.R'
+      - 'r/malbilder/RUS_malbild_3.4.3.R'
 
 permissions:
   contents: write

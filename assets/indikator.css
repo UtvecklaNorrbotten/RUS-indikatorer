@@ -146,6 +146,7 @@ tr + tr { border-top: 1px solid var(--light-gray); }
   background: linear-gradient(90deg, var(--pale-green), var(--light-green), var(--green));
   height: 7px;
 }
+.map-scale[data-reversed]::before { background: linear-gradient(90deg, var(--green), var(--light-green), var(--pale-green)); }
 .selection-note, .metadata { font-size: var(--small-size); }
 .selection-note { margin: 0 0 9px; }
 footer { margin-top: 14px; display: grid; gap: 8px; }

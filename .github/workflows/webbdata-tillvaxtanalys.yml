@@ -1,0 +1,28 @@
+name: RUS webbdata · Tillväxtanalys
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-tillvaxtanalys.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'r/uppdatera_webbdata.R'
+      - 'r/exportera_webbdata.R'
+      - 'r/webbkallor.R'
+      - 'r/regionnamn.json'
+      - 'assets/indikatorer.json'
+      - 'r/malbilder/RUS_malbild_3.1.3.R'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: tillvaxtanalys

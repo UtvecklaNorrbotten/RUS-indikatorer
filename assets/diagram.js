@@ -180,7 +180,7 @@ export function lineChart(svg, onYear, onLeave) {
       return Number.isFinite(value) ? value : 0;
     })));
     const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
-    const axis = valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
+    const axis = model.ranking ? { min: 1, max: 290, ticks: [1, 50, 100, 150, 200, 250, 290] } : valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
       : valueAxis(maximum, model.integerTicks, minimum);
     const tickLabel = tick => valueLabels?.[tick] ?? formatValue(tick);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
@@ -203,7 +203,9 @@ export function lineChart(svg, onYear, onLeave) {
     const first = position(years[0]);
     const last = position(years.at(-1));
     const x = year => last === first ? (right + left) / 2 : left + (position(year) - first) / (last - first) * (right - left);
-    const y = value => bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
+    const y = value => model.ranking
+      ? top + (value - axis.min) / (axis.max - axis.min) * (bottom - top)
+      : bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
     scales = { x, y, top, bottom, left, right };
 
     svgNode(labels, "text", {

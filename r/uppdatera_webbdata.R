@@ -20,6 +20,13 @@ if (length(valda)) {
   stopifnot(all(valda %in% names(skript)))
   skript <- skript[unique(valda)]
 }
+# Rankingdata får inte hamna i publik export utan dokumenterat tillstånd.
+if (!identical(Sys.getenv("FORETAGSKLIMAT_PUBLICERING_GODKAND"), "true") && "3.1/1" %in% names(skript)) {
+  if ("3.1/1" %in% valda || identical(kallor, "foretagsklimat")) {
+    stop("Rankingpublicering inväntar klarläggande av användningsvillkoren.")
+  }
+  skript <- skript[setdiff(names(skript), "3.1/1")]
+}
 kallor <- unique(kalla_per_sida[names(skript)])
 indikatorer <- jsonlite::read_json("assets/indikatorer.json")[names(skript)]
 stopifnot(all(lengths(indikatorer) > 0L))
@@ -34,6 +41,7 @@ if ("scb" %in% kallor) {
   scb_api <- "https://api.scb.se/OV0104/v2beta/api/v2/tables/"
   source("r/hamta_pxweb2.R", encoding = "UTF-8")
   source("r/hamta_folkmangd.R", encoding = "UTF-8")
+  source("r/hamta_bas_yrken.R", encoding = "UTF-8")
   regionnamn <- tryCatch(
     unlist(pxweb2_meta("TAB5557")$dimension$Region$category$label),
     error = function(fel) {
@@ -128,7 +136,7 @@ gemensam_kod <- hash(c("r/uppdatera_webbdata.R", "r/exportera_webbdata.R", "r/we
 kod_per_kalla <- list()
 if ("scb" %in% kallor) {
   kod_per_kalla$scb <- hash(c("r/hamta_pxweb2.R", "r/hamta_folkmangd.R",
-                             ".github/workflows/webbdata.yml"))
+                             "r/hamta_bas_yrken.R", ".github/workflows/webbdata.yml"))
 }
 datafalt <- c("dataset", "regionCodes", "periodType", "dimensions", "uncertainty",
               "tableId", "measureCode")

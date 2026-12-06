@@ -1,7 +1,6 @@
 # ---- Hämta publicerade värden från förstakällan ----
 fil <- tempfile(fileext = ".csv")
-python <- Sys.getenv("pythonLocation")
-python <- if (nzchar(python)) file.path(python, "bin", "python") else Sys.which("python3")
+python <- Sys.getenv("RUS_PYTHON", Sys.which("python3"))
 status <- system2(python, c("scripts/hamta_transport.py", "fartyg"), stdout = fil)
 if (status != 0L) stop("Källhämtningen misslyckades; tidigare data behålls.")
 df <- read.csv(fil, colClasses = c(Regionkod = "character"), na.strings = "", check.names = FALSE)

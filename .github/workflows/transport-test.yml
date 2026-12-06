@@ -21,9 +21,14 @@ jobs:
           use-public-rspm: true
       - shell: Rscript {0}
         run: install.packages(c('dplyr', 'tidyr', 'httr2', 'jsonlite'))
+      - name: Ange Python och paketvägar för R-processen
+        run: |
+          echo "RUS_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$(python -c 'import sys; print(":".join(p for p in sys.path if p))')" >> "$GITHUB_ENV"
+
       - name: Provkör verkliga källor genom gemensam R-export
         run: |
           Rscript r/uppdatera_webbdata.R 4.1/3 4.2/2 4.2/3 4.2/3/fartyg 2>&1 | tee /tmp/transport-hamtning.log
-          ! rg "Fel för" /tmp/transport-hamtning.log
+          python -c "from pathlib import Path; assert 'Fel för' not in Path('/tmp/transport-hamtning.log').read_text()"
       - name: Kontrollera mobil, desktop och CSV
         run: python tests/transport-webb.py

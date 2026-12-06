@@ -73,6 +73,11 @@ jobs:
             unlink(paketfil)
           }
 
+      - name: Ange Python och paketvägar för R-processen
+        run: |
+          echo "RUS_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$(python -c 'import sys; print(":".join(p for p in sys.path if p))')" >> "$GITHUB_ENV"
+
       - name: Kontrollera metadata och hämta statistik
         id: hamtning
         env:

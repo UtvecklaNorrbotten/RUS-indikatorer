@@ -124,7 +124,7 @@ Validering kan reproduceras med:
 python tests/dokumentdata_test.py
 # Extra originalkontroller när de nedladdade originalen finns lokalt:
 python tests/dokumentdata_test.py --originals /sokvag/till/original
-python -m pip install playwright==1.51.1
+python -m pip install playwright==1.51.0
 python -m playwright install --with-deps chromium
 python tests/dokument_webb_test.py --screenshots /tmp/dokumentbilder
 ```

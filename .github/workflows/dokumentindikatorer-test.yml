@@ -28,7 +28,7 @@ jobs:
           python-version: '3.12'
       - name: Installera dokumentläsare och webbläsartest
         run: |
-          python -m pip install -r scripts/requirements-dokument.txt playwright==1.51.1
+          python -m pip install -r scripts/requirements-dokument.txt playwright==1.51.0
           python -m playwright install --with-deps chromium
       - name: Kontrollera data, CSV, källankare och skydd mot dataförlust
         run: python tests/dokumentdata_test.py

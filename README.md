@@ -138,3 +138,16 @@ Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en bes
 [Granskning av målbild 4.3 och struktur för fler indikatorer](docs/malbild-4.3.md)
 
 Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och kön, inklusive personer med okänd utbildning i nämnaren. Övergången till eftergymnasial utbildning visar avgångsläsåret och följer bostadens läge. Senaste valbara år följer vald uppföljningstid; ej möjliga uppföljningar visas inte som noll. Folkbildning använder SCB:s totaler utan summering över verksamhetsformer eller studieförbund.
+
+## Cykelväg, flyg och sjöfart
+
+- [4.1/3 Cykelväglängd per invånare](4.1/3/): Miljöbarometerns publicerade kommun- och riksvärden, 2021–2025.
+- [4.2/2 Passagerartrafik](4.2/2/): Transportstyrelsens EntryScape, fem flygplatser, 2005–2025; ankomst, avgång och summa för linjefart och charter.
+- [4.2/3 Godshantering](4.2/3/): Trafikanalys årsarbetsbok tabell 20, Luleå och Piteå, lastat/lossat, 1 000 ton, 2024–2025.
+- [Fartygsanlöp](4.2/3/fartyg/): samma årsarbetsbok, tabell 19, ankommande handelsfartyg, 2024–2025.
+
+Källflödena `miljobarometern`, `flyg` och `sjotrafik` körs veckovis via samma validering och publiceringskö som övriga källor. Sjöfartsflödet hittar automatiskt den senaste årsarbetsboken på Trafikanalys publiceringssida, läser om senaste och föregående år och behåller äldre sparad historik. Ingen årlig ändring av filadress behövs. Vid ändrad tabellstruktur avbryts hämtningen och senast validerade data behålls. Full hämtning görs varje gång eftersom något tillförlitligt versionsdatum inte har verifierats. Inga nya secrets krävs.
+
+1.4/5 Anmälda brott återstår: Brås angivna SOL-tjänst kunde inte nås (HTTP 503). Ingen ersättningskälla eller egen beräkning av befolkningsrelaterade brottstal används.
+
+[Källgranskning och kvarstående verifiering](docs/transportindikatorer.md).

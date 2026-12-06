@@ -1,0 +1,22 @@
+name: RUS webbdata · miljobarometern
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/hamta_transport.py'
+      - 'r/malbilder/RUS_malbild_4*.R'
+      - 'r/webbkallor.R'
+      - 'assets/indikatorer.json'
+      - '.github/workflows/webbdata-miljobarometern.yml'
+permissions:
+  contents: write
+  pages: write
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: miljobarometern

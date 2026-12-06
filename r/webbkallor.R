@@ -1,6 +1,9 @@
 # ---- Indikatorernas källor och skript ----
 
 webbkallor <- list(
+  flyg = list("4.2/2" = "RUS_malbild_4_2_2.R"),
+  miljobarometern = list("4.1/3" = "RUS_malbild_4_1_3.R"),
+  sjotrafik = list("4.2/3" = "RUS_malbild_4_2_3.R", "4.2/3/fartyg" = "RUS_malbild_4_2_3_fartyg.R"),
   tillvaxtanalys = list(
     "3.1/3" = "RUS_malbild_3.1.3.R",
     "3.1/3/konkurser" = "RUS_malbild_3.1.3_konkurser.R"

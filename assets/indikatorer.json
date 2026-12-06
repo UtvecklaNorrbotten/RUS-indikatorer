@@ -1198,5 +1198,148 @@
     "rounding": {
       "step": 1
     }
+  },
+  "4.1/3": {
+    "dataset": "Cykelvaglangd",
+    "title": "Cykelväglängd per invånare",
+    "description": "Publicerad längd cykelväg per invånare från 2021.",
+    "unit": "Meter per invånare",
+    "source": "2030-sekretariatet, Miljöbarometern",
+    "sourceUrl": "https://2030.miljobarometern.se/report//nationella-indikatorer/beteendet/tillgang-till-gang-och-cykelvagar-b3j/cykelvaglangd/data/",
+    "regionCodes": [
+      "00",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "region": "2580",
+    "comparison": "level",
+    "defaultView": "map",
+    "map": "norrbotten-kommuner.json",
+    "keepMissingPeriods": true,
+    "dimensions": [],
+    "note": "Källa: NVDB via Miljöbarometern. Gemensamt startår 2021 enligt arbetsbokens urval. Saknade rader i källexporten kompletteras med tomma värden, aldrig noll. Riket är källans publicerade värde för rapporterande kommuner, inte ett genomsnitt av Norrbottens kommuner. Förändrad rapportering kan påverka utvecklingen."
+  },
+  "4.2/2": {
+    "dataset": "Flygpassagerare",
+    "title": "Passagerartrafik vid Norrbottens flygplatser",
+    "description": "Ankommande och avresande passagerare i linjefart och chartertrafik.",
+    "unit": "Antal passagerare",
+    "source": "Transportstyrelsen, EntryScape",
+    "sourceUrl": "https://transportstyrelsen.entryscape.net/rowstore/dataset/4742f5c5-e877-4baa-b45c-4e3ab39a629e/html",
+    "regionCodes": [
+      "25"
+    ],
+    "region": "25",
+    "comparison": "none",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Flygplats",
+        "label": "Flygplats",
+        "compare": "Jämför flygplatser",
+        "default": "__compare"
+      },
+      {
+        "field": "Riktning",
+        "label": "Passagerarriktning",
+        "default": "Totalt",
+        "total": "Totalt",
+        "totalLabel": "Ankomst och avgång"
+      }
+    ],
+    "note": "Passagerare i linjefart och charter, inklusive inrikes och utrikes. Fältet passagerare summeras över källans destinationsrader, månader och trafikslag; passagerare inrikes/utrikes adderas inte igen. Totalt är ankomst + avgång, inte unika resenärer. Endast avslutade kalenderår med rapportering för alla tolv månader visas som årsvärden. Uteblivna eller undertryckta delvärden ger en lucka. Militära rörelser ingår inte i detta urval och därför markeras inget tidsseriebrott 2022. Aktuella året visas inte som ett helt år.",
+    "relatedViews": []
+  },
+  "4.2/3": {
+    "dataset": "Godshantering",
+    "title": "Godshantering i Luleå och Piteå",
+    "description": "Lastat och lossat gods över kaj, per hamn och år.",
+    "unit": "1 000 ton",
+    "source": "Trafikanalys, Sjötrafik, årsarbetsbok, tabell 20",
+    "sourceUrl": "https://www.trafa.se/sjofart/sjotrafik/",
+    "regionCodes": [
+      "25"
+    ],
+    "region": "25",
+    "comparison": "none",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Hamn",
+        "label": "Hamn",
+        "compare": "Jämför hamnar",
+        "default": "__compare"
+      },
+      {
+        "field": "Riktning",
+        "label": "Godsriktning",
+        "default": "Lossat gods"
+      }
+    ],
+    "note": "Senaste årsarbetsbok hittas automatiskt på källans publiceringssida. Senaste och föregående år läses om; äldre sparade år behålls. Saknade och undertryckta uppgifter visas som luckor. Källans uppdateringsdatum saknas och ersätts inte med hämtdatum. Godshantering över kaj, inklusive både havsgående trafik och trafik enbart på inre vattenvägar. Lastat och lossat visas separat. Källa 2 godkänd av användaren.",
+    "relatedViews": [
+      {
+        "label": "Godshantering",
+        "href": "./",
+        "active": true
+      },
+      {
+        "label": "Fartygsanlöp",
+        "href": "fartyg/",
+        "active": false
+      }
+    ]
+  },
+  "4.2/3/fartyg": {
+    "dataset": "Fartygsanlop",
+    "title": "Fartygsanlöp i Luleå och Piteå",
+    "description": "Anlöp av ankommande handelsfartyg, per hamn och år.",
+    "unit": "Antal anlöp",
+    "source": "Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19",
+    "sourceUrl": "https://www.trafa.se/sjofart/sjotrafik/",
+    "regionCodes": [
+      "25"
+    ],
+    "region": "25",
+    "comparison": "none",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Hamn",
+        "label": "Hamn",
+        "compare": "Jämför hamnar",
+        "default": "__compare"
+      },
+      {
+        "field": "Riktning",
+        "label": "Fartygsriktning",
+        "default": "Ankommande fartyg"
+      }
+    ],
+    "note": "Senaste årsarbetsbok hittas automatiskt på källans publiceringssida. Senaste och föregående år läses om; äldre sparade år behålls. Saknade och undertryckta uppgifter visas som luckor. Källans uppdateringsdatum saknas och ersätts inte med hämtdatum. Antal anlöp (ankommande fartyg), inte unika fartyg eller summan av ankommande och avgående. Handelsfartyg enligt källans avgränsning.",
+    "relatedViews": [
+      {
+        "label": "Godshantering",
+        "href": "../",
+        "active": false
+      },
+      {
+        "label": "Fartygsanlöp",
+        "href": "./",
+        "active": true
+      }
+    ]
   }
 }

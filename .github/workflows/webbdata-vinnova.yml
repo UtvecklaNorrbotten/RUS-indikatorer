@@ -23,7 +23,8 @@ on:
       - 'r/regionnamn.json'
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
 
 jobs:
   uppdatera:

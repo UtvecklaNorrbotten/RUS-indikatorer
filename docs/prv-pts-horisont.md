@@ -95,9 +95,9 @@ Källans `>99,99%` redovisas som gränsuppgift: `Varde=99,99`, `Kvalificering=>`
 
 ## Uppdatering och felhantering
 
-Tre tunna källarbetsflöden återanvänder dokumentkörningen med enbart `contents: read`. Den hämtar aktuell main, utgår från senaste validerade data och källversioner, uppdaterar en separat arbetskatalog och levererar resultatet som körningsartefakt för granskning. Källorna kontrolleras varje måndag 06.37 UTC och kan köras manuellt. Källornas ursprungliga uppdateringskörning och behörigheter ändras inte.
+Tre tunna källarbetsflöden återanvänder dokumentkörningen för automatisk publicering. Beställaren har uttryckligen godkänt bestående `contents: write` och `pages: write` för de tre källflödena. De körs på main, varje måndag 06.37 UTC, vid ändrad hämtningskod och vid manuell start. Samma `rus-webbdata-main`-kö används som av övriga källor. Jobbet hämtar aktuell main när det får börja.
 
-Automatisk direktpublicering till main och GitHub Pages är **inte aktiverad**. Automatisk godkännandegranskning avvisade den föreslagna kopplingen till befintligt arbetsflöde eftersom det medger bestående `contents: write`/`pages: write`, kör hämtade beroenden och skriver data direkt till main. Den bedömde att det generella uppdragsgodkännandet inte uttryckligen täckte den behörigheten. Den levererade, säkrare varianten kräver ingen skrivbehörighet till repot och publicerar körningsartefakter med 30 dagars lagring. Att aktivera automatisk skrivning av indikatorernas JSON/CSV och källstatus på main kräver ett separat beslut.
+Endast de valda indikatorernas `data.json`, `data.csv` och källans versionsfil läggs till i datacommitten. Filbytet föregås av tabell- och täckningsvalidering. Vid samtidiga ändringar av källkod eller urval avbryts publiceringen; dataändringar från andra källor kan sammanfogas med en ny aktuell main. Jobbet kontrollerar därefter de sparade JSON- och CSV-filerna mot GitHub Pages och begär vid behov en ny Pages-byggning. Befintliga källors arbetsflöden och urval behålls oförändrade.
 
 ```bash
 python -m pip install -r scripts/requirements-dokument.txt
@@ -108,11 +108,11 @@ python scripts/uppdatera_dokumentdata.py --source=vinnova
 python scripts/uppdatera_dokumentdata.py --source=prv 3.4/5
 ```
 
-HTTP HEAD kontrollerar stark ETag när den finns. Annars hämtas filen och dess SHA-256 jämförs före ombearbetning. För patentsidans HTML jämförs också normaliserat huvudinnehåll, så ändrad spårningskod eller navigationsattribut inte tvingar fram ny PDF-läsning. Ett misslyckat HEAD-anrop leder till direkt filhämtning, inte till att källan felaktigt bedöms oförändrad. Ändrad parser, geografilista, källinställning eller indikatorinställning tvingar också bearbetning. Referensversionerna finns i `.github/kallstatus/{prv,pts,vinnova}.json` och sparas först efter validerad körning av hela källans urval. I Actions ligger de i granskningsartefakten tills dataändringen tagits in efter granskning.
+HTTP HEAD kontrollerar stark ETag när den finns. Annars hämtas filen och dess SHA-256 jämförs före ombearbetning. För patentsidans HTML jämförs också normaliserat huvudinnehåll, så ändrad spårningskod eller navigationsattribut inte tvingar fram ny PDF-läsning. Ett misslyckat HEAD-anrop leder till direkt filhämtning, inte till att källan felaktigt bedöms oförändrad. Ändrad parser, geografilista, källinställning eller indikatorinställning tvingar också bearbetning. Referensversionerna finns i `.github/kallstatus/{prv,pts,vinnova}.json` och sparas först efter validerad körning av hela källans urval. I Actions sparas de tillsammans med validerade data på main.
 
 Filer delas mellan de indikatorer som läser samma källa. Excelrubriker, mått, bas, geografikoppling, enheter, år, dubbletter, procentintervall och tidigare publicerad täckning kontrolleras. Tidigare numeriska värden får inte försvinna till null utan granskning. Oväntade årgångar avvisas tills definitionerna granskats. Misslyckad indikator behåller sina tidigare data; övriga kan sparas. Körsammanfattningen markerar misslyckandet. Versionsreferensen uppdateras inte efter en delvis misslyckad källkörning.
 
-En ny årsfil behöver registreras efter metodgranskning; det här flödet gissar inte nya filadresser eller definitioner. Särskilt gäller detta Vinnovas ackumulerade årsböcker och PTS ändrade teknikrubriker. Efter granskning kan körningsartefaktens data- och versionsfiler tas in i en data-PR. Det finns ännu ingen automatisk import av artefakten eller Pages-publicering från de nya källkörningarna. Inga original-PDF:er eller arbetsböcker lagras i repot.
+En ny årsfil behöver registreras efter metodgranskning; det här flödet gissar inte nya filadresser eller definitioner. Särskilt gäller detta Vinnovas ackumulerade årsböcker och PTS ändrade teknikrubriker. Efter sparning verifieras både JSON och CSV mot GitHub Pages. Ett misslyckat test eller en ändrad källkod under publiceringen markeras som fel i körningen. Inga original-PDF:er eller arbetsböcker lagras i repot.
 
 ## Samordning och granskning
 
@@ -122,6 +122,7 @@ Validering kan reproduceras med:
 
 ```bash
 python tests/dokumentdata_test.py
+python tests/dokument_publicering_test.py
 # Extra originalkontroller när de nedladdade originalen finns lokalt:
 python tests/dokumentdata_test.py --originals /sokvag/till/original
 python -m pip install playwright==1.51.0
@@ -130,3 +131,5 @@ python tests/dokument_webb_test.py --screenshots /tmp/dokumentbilder
 ```
 
 Originalkontrollerna använder separata ankare för alla sex indikatorer och läser PDF-sidor och Excel-celler direkt. Skydd mot fel enhet, dubbletter, saknad geografi, ändrad Excel-måttrubrik och förlust av publicerade år testas. CSV kontrolleras för varje observation inklusive källversion och kvalificering. Webbläsartestet laddar faktiska sidor och filer från checkouten vid 1400 och 390 pixlar och provar länsjämförelse, karta till kommunserie, dimensioner, hovring, år, återställning och nedladdning. PR-kontrollen sparar skärmbilder som körningsartefakt.
+
+Publiceringssteget körs också mot temporära lokala Git-repon med uttryckligt syntetiska testfiler. Testerna kontrollerar att bara indikatorns JSON/CSV och källstatus sparas, att samtidiga data från en annan källa bevaras och att ändrad källkod avbryter publiceringen före någon uppdatering av fjärrgrenens data. Testet använder samma shellblock som arbetsflödet och anropar inte GitHub eller Pages.

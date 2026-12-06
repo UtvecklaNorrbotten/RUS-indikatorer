@@ -31,7 +31,9 @@ jobs:
           python -m pip install -r scripts/requirements-dokument.txt playwright==1.51.0
           python -m playwright install --with-deps chromium
       - name: Kontrollera data, CSV, källankare och skydd mot dataförlust
-        run: python tests/dokumentdata_test.py
+        run: |
+          python tests/dokumentdata_test.py
+          python tests/dokument_publicering_test.py
       - name: Testa samtliga sex sidor vid 390 och 1400 pixlar
         run: python tests/dokument_webb_test.py --screenshots /tmp/dokumentbilder
       - name: Spara skärmbilder från granskningen

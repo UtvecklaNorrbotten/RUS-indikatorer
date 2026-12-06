@@ -76,27 +76,26 @@ assert len(source['data']) == 1
 value = int(source['data'][0]['values'][0])
 assert observation('3.1/3', quarter.replace('Q', 'K'), '2580') == value
 results['3.1/3'] = {'period': quarter.replace('Q', 'K'), 'municipality': 'Luleå', 'value': value}
-# Rankingfilen är inte publik. Kontrollera den bara om lokal testexport finns.
-if Path('3.1/1/data.json').exists():
-    import openpyxl
-    with urlopen('https://www.foretagsklimat.se/ladda-ner/', timeout=90) as response:
-        from html.parser import HTMLParser
-        from urllib.parse import urljoin
-        class Links(HTMLParser):
-            links = []
-            def handle_starttag(self, tag, attrs):
-                href = dict(attrs).get('href', '')
-                if tag == 'a' and 'Rankingresultat.xlsx' in href:
-                    self.links.append(href)
-        parser = Links()
-        parser.feed(response.read().decode())
-    import io
-    with urlopen(urljoin('https://www.foretagsklimat.se/ladda-ner/', parser.links[0]), timeout=90) as response:
-        workbook = openpyxl.load_workbook(io.BytesIO(response.read()), read_only=True)
-    records = iter(workbook.active.values)
-    header = next(records)
-    row = next(r for r in records if r[0] == 'Luleå' and r[4] == 'Totalranking')
-    latest = max((int(label), value) for label, value in zip(header[5:], row[5:]) if value is not None)
-    assert observation('3.1/1', latest[0], '2580') == latest[1]
-    results['3.1/1 lokal kontroll'] = {'year': latest[0], 'municipality': 'Luleå', 'rank': latest[1]}
+# Kontrollera publicerad ranking mot en separat hämtning av officiell Excel.
+import openpyxl
+with urlopen('https://www.foretagsklimat.se/ladda-ner/', timeout=90) as response:
+    from html.parser import HTMLParser
+    from urllib.parse import urljoin
+    class Links(HTMLParser):
+        links = []
+        def handle_starttag(self, tag, attrs):
+            href = dict(attrs).get('href', '')
+            if tag == 'a' and 'Rankingresultat.xlsx' in href:
+                self.links.append(href)
+    parser = Links()
+    parser.feed(response.read().decode())
+import io
+with urlopen(urljoin('https://www.foretagsklimat.se/ladda-ner/', parser.links[0]), timeout=90) as response:
+    workbook = openpyxl.load_workbook(io.BytesIO(response.read()), read_only=True)
+records = iter(workbook.active.values)
+header = next(records)
+row = next(r for r in records if r[0] == 'Luleå' and r[4] == 'Totalranking')
+latest = max((int(label), value) for label, value in zip(header[5:], row[5:]) if value is not None)
+assert observation('3.1/1', latest[0], '2580') == latest[1]
+results['3.1/1'] = {'year': latest[0], 'municipality': 'Luleå', 'rank': latest[1]}
 print(json.dumps(results, ensure_ascii=False, indent=2))

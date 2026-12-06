@@ -1,10 +1,6 @@
 # ---- Bygg webbdata av ett godkänt analysdataset ----
 
 bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
-  if (isTRUE(installningar$ranking) &&
-      !identical(Sys.getenv("FORETAGSKLIMAT_PUBLICERING_GODKAND"), "true")) {
-    stop("Rankingexport inväntar klarläggande av användningsvillkoren.")
-  }
   dimensioner <- vapply(installningar$dimensions, function(x) x$field, "")
   kvartal <- identical(installningar$periodType, "quarter")
   tidkolumn <- if (kvartal) "Period" else "Ar"

@@ -1,7 +1,5 @@
 # ---- Publicerade rankingplaceringar från Svenskt Näringsliv ----
-# Villkoren tillåter kommunanalys men klargör inte återpublicering av data/CSV.
-# Ingen publik export förrän tillstånd dokumenterats, se docs/fyra-foretags-yrkesindikatorer.md.
-stopifnot(identical(Sys.getenv("FORETAGSKLIMAT_PUBLICERING_GODKAND"), "true"))
+# Publicering av kommunernas ranking och CSV är godkänd av användaren.
 url <- "https://www.foretagsklimat.se/ladda-ner/"
 html <- httr2::request(url) |> httr2::req_retry(max_tries = 3) |>
   httr2::req_timeout(90) |> httr2::req_perform() |> httr2::resp_body_string()

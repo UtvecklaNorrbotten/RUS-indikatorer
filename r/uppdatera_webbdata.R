@@ -20,13 +20,6 @@ if (length(valda)) {
   stopifnot(all(valda %in% names(skript)))
   skript <- skript[unique(valda)]
 }
-# Rankingdata får inte hamna i publik export utan dokumenterat tillstånd.
-if (!identical(Sys.getenv("FORETAGSKLIMAT_PUBLICERING_GODKAND"), "true") && "3.1/1" %in% names(skript)) {
-  if ("3.1/1" %in% valda || identical(kallor, "foretagsklimat")) {
-    stop("Rankingpublicering inväntar klarläggande av användningsvillkoren.")
-  }
-  skript <- skript[setdiff(names(skript), "3.1/1")]
-}
 kallor <- unique(kalla_per_sida[names(skript)])
 indikatorer <- jsonlite::read_json("assets/indikatorer.json")[names(skript)]
 stopifnot(all(lengths(indikatorer) > 0L))

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   uppdatera:
-    if: github.ref == 'refs/heads/main' && vars.FORETAGSKLIMAT_PUBLICERING_GODKAND == 'true'
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/webbdata.yml
     with:
       kalla: foretagsklimat

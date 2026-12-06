@@ -62,13 +62,7 @@ with sync_playwright() as p:
             page.goto(f'{base_url}/{indicator}/')
             config = configs[indicator]
             datafile = Path(indicator, 'data.json')
-            if not datafile.exists() and indicator == '3.1/1':
-                expect(page.get_by_role('status')).to_contain_text('inväntar')
-                expect(page.get_by_role('link', name='Hämta data från förstakällan')).to_be_visible()
-                assert page.locator('svg.map').count() == 0
-                print(width, indicator, 'publiceringsspärr OK')
-                page.close()
-                continue
+            assert datafile.exists(), datafile
             data = json.loads(datafile.read_text())
             page.wait_for_selector('svg.map path')
             expect(page.locator('svg.map path')).to_have_count(14)

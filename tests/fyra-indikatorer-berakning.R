@@ -24,9 +24,3 @@ exempel$value[] <- 0
 chefer <- source("r/malbilder/RUS_malbild_3.2.2.R", local = new.env())$value[[1]]
 stopifnot(all(is.na(chefer$Varde)))
 message("Andelar, separata huvudgrupper, saknade delar och nollnämnare: OK")
-# Även den generiska Parquet-till-webb-vägen måste stoppa rankingexport.
-source("r/exportera_webbdata.R", encoding = "UTF-8")
-Sys.unsetenv("FORETAGSKLIMAT_PUBLICERING_GODKAND")
-spärr <- tryCatch({ bygg_webbdata(NULL, "ranking", list(ranking = TRUE)); FALSE },
-                  error = function(e) grepl("Rankingexport", conditionMessage(e)))
-stopifnot(spärr)

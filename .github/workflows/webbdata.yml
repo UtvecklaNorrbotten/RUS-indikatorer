@@ -31,7 +31,6 @@ jobs:
       pages: write
     env:
       KALLA: ${{ inputs.kalla }}
-      FORETAGSKLIMAT_PUBLICERING_GODKAND: ${{ vars.FORETAGSKLIMAT_PUBLICERING_GODKAND }}
     steps:
       - name: Hämta aktuell main
         uses: actions/checkout@v6

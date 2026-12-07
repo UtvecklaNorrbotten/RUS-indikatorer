@@ -9,8 +9,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -67,8 +67,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -122,8 +122,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -170,6 +170,135 @@
       "bac7f43d3f821436a237e6f0ef493bd5"
     ]
   },
+  "1.4/1": {
+    "version": {
+      "TAB4394": "2026-03-24T07:00:00Z"
+    },
+    "kod": [
+      "c7f3ce9a645a86ee21171396bc0bd59d",
+      "c67b2843e00219ef746087db0f3c383e",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "531f49fcbef93e6814bc7f8dba55d2a2",
+      "b5cec78e370ad25b69e16f41de69d9ab"
+    ],
+    "urval": {
+      "dataset": "Medellivslangd",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "compare": "Kvinnor och män",
+          "default": "__compare",
+          "order": [
+            "Män",
+            "Kvinnor"
+          ]
+        }
+      ],
+      "tableId": "TAB4394",
+      "measureCode": "000000NH"
+    },
+    "data": [
+      "f38a00c1d29a7d7c2d232f549f31a851"
+    ]
+  },
+  "1.4/3": {
+    "version": {
+      "TAB1767": "2025-05-14T06:00:00Z",
+      "TAB1768": "2025-05-14T06:00:00Z"
+    },
+    "kod": [
+      "c7f3ce9a645a86ee21171396bc0bd59d",
+      "c67b2843e00219ef746087db0f3c383e",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
+      "9940428ccb840cba55d6df1e514fd1bc",
+      "0f0597b70e3512ec4cdce3e97a13b5a4",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "531f49fcbef93e6814bc7f8dba55d2a2",
+      "580e26f48fa03fa2872d2e2b2079fecd"
+    ],
+    "urval": {
+      "dataset": "Ohalsotalet",
+      "regionCodes": [
+        "01",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "12",
+        "13",
+        "14",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "compare": "Kvinnor, män och totalt",
+          "compareIncludesTotal": true,
+          "default": "__compare",
+          "order": [
+            "Män",
+            "Kvinnor"
+          ],
+          "total": "Totalt",
+          "totalLabel": "Totalt"
+        }
+      ]
+    },
+    "data": [
+      "9788610a88a2fb1463d42fe25c79634d"
+    ]
+  },
   "2.1/1": {
     "version": {
       "TAB2527": "2026-11-27T07:00:00Z",
@@ -179,8 +308,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -219,8 +348,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -298,8 +427,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -353,8 +482,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -394,8 +523,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -499,8 +628,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -559,8 +688,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -619,8 +748,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -706,8 +835,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -797,8 +926,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -889,8 +1018,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -981,8 +1110,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -1057,8 +1186,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -1136,8 +1265,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
@@ -1209,8 +1338,8 @@
     "kod": [
       "c7f3ce9a645a86ee21171396bc0bd59d",
       "c67b2843e00219ef746087db0f3c383e",
-      "4d7767564cf6629f1ae4bdb111e73770",
-      "7e1bfe88b9902bb238fe17e3a9f83962",
+      "2e64b3cdd2dccc8227930fcca3dff217",
+      "ba803c487558058c6438adf010c8d852",
       "9940428ccb840cba55d6df1e514fd1bc",
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",

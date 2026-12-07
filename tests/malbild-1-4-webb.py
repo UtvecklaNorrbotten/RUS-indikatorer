@@ -72,7 +72,8 @@ try:
             expect(frame.locator("caption")).to_contain_text("1998–2002")
             frame.get_by_label("Femårsperiod").select_option("2023")
             assert frame.locator("tbody th").all_text_contents() == names
-            expect(frame.locator("caption")).to_contain_text("2019–2023")
+            expect(frame.locator("caption")).to_have_text("2019–2023")
+            expect(chart.get_by_text("Ålder i år", exact=True)).to_have_count(0)
             csv_rows = download_rows(page, frame)
             assert csv_rows[0][0] == "Femårsperiod"
             assert ["2019–2023", "25", "Norrbottens län", "Kvinnor", "83,52"] in csv_rows
@@ -82,8 +83,11 @@ try:
 
             open_indicator("1.4/2")
             assert download_rows(page, frame)[1][0] == "2010"
+            switch = frame.locator(".series-navigation--switch")
+            expect(switch.get_by_role("link", name="Föräldrapenning")).to_have_attribute("aria-current", "page")
             frame.get_by_role("link", name="VAB", exact=True).click()
             expect(frame.get_by_role("heading", name="Kvinnors andel av VAB")).to_be_visible()
+            expect(switch.get_by_role("link", name="VAB", exact=True)).to_have_attribute("aria-current", "page")
             check_page(frame, "1.4/2/vab", width)
             assert download_rows(page, frame)[1][0] == "2017"
             frame.get_by_role("link", name="Föräldrapenning", exact=True).click()
@@ -97,14 +101,28 @@ try:
                 "Totalt": "25,6", "Män": "20,4", "Kvinnor": "31,4",
             }
             expect(frame.get_by_label("Jämförelse med riket")).to_be_hidden()
+            comparison = frame.get_by_label("Jämför med")
+            comparison.select_option("24")
+            expect(frame.locator("tbody tr")).to_have_count(6)
+            expect(frame.get_by_role("button", name="Västerbottens län · Totalt")).to_be_visible()
+            assert {row[1] for row in download_rows(page, frame)[1:]} == {"24", "25"}
+            frame.get_by_label("Geografi").select_option("24")
+            expect(comparison).to_have_value("")
+            expect(frame.locator("tbody tr")).to_have_count(3)
+
             frame.get_by_label("Geografi").select_option("2506")
             frame.get_by_label("Kön").select_option("Kvinnor")
             frame.get_by_label("År").select_option("2023")
             expect(frame.locator("tbody td")).to_have_text("30,2")
+            comparison.select_option("2580")
+            expect(frame.locator("tbody tr")).to_have_count(2)
+            expect(frame.get_by_role("button", name="Luleå", exact=True)).to_be_visible()
             rows = download_rows(page, frame)
             assert ["2023", "2506", "Arjeplog", "Kvinnor", "30,2"] in rows
+            assert {row[1] for row in rows[1:]} == {"2506", "2580"}
             frame.get_by_role("button", name="Återställ urval").click()
             expect(frame.get_by_label("Geografi")).to_have_value("25")
+            expect(comparison).to_have_value("")
             expect(frame.locator("tbody tr")).to_have_count(3)
 
             open_indicator("1.4/4")

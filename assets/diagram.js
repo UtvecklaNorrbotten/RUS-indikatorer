@@ -160,16 +160,16 @@ export function lineChart(svg, onYear, onLeave) {
   function draw() {
     const { width, height } = svg.getBoundingClientRect();
     if (!model || width < 100 || height < 100) return;
-    const { years, series, unit, selected, valueLabels, quarter, schoolYear, seriesBreaks = [] } = model;
+    const { years, series, unit, hideUnit, selected, valueLabels, quarter, schoolYear, seriesBreaks = [] } = model;
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.setAttribute("font-family", profile.bodyFont);
     svg.setAttribute("font-weight", 300);
     svgNode(svg, "rect", { width, height, fill: profile.white });
-    svgNode(svg, "title", {}, `Tidsserie. ${unit}`);
+    svgNode(svg, "title", {}, hideUnit ? "Tidsserie" : `Tidsserie. ${unit}`);
 
     const fontSize = parseFloat(getComputedStyle(svg).fontSize);
-    const top = fontSize + 19;
+    const top = fontSize + (hideUnit ? 0 : 19);
     const bottom = height - fontSize - 20;
     const maximum = Math.max(0, ...series.flatMap(line => years.map(year => {
       const value = line.values.get(year);
@@ -208,9 +208,11 @@ export function lineChart(svg, onYear, onLeave) {
       : bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
     scales = { x, y, top, bottom, left, right };
 
-    svgNode(labels, "text", {
-      x: 8, y: fontSize + 2, "font-family": profile.headingFont, "font-weight": 700
-    }, unit);
+    if (!hideUnit) {
+      svgNode(labels, "text", {
+        x: 8, y: fontSize + 2, "font-family": profile.headingFont, "font-weight": 700
+      }, unit);
+    }
     for (const tick of axis.ticks) {
       const row = y(tick);
       svgNode(labels, "line", {

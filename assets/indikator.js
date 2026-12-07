@@ -1,4 +1,4 @@
-import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=9";
+import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=10";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -111,14 +111,16 @@ function unitFor(config, values) {
 }
 
 function makeSeries(data, config, controls, regions) {
-  const { values, region, comparison } = controls;
+  const { values, region, comparison, comparisonRegion } = controls;
   const { dimensions, get } = data;
   const years = config.firstYear ? data.years.filter(year => year >= config.firstYear) : data.years;
   const compared = values.indexOf(compareDimension);
   const regionStyle = config.seriesStyle === "region";
-  const compareRegions = comparison !== "none" && region !== "00" && regions["00"] &&
+  const compareGeographies = Boolean(comparisonRegion);
+  const compareWithCountry = comparison !== "none" && region !== "00" && regions["00"] &&
     (compared < 0 || regionStyle);
-  const codes = compareRegions ? [region, "00"] : [region];
+  const referenceRegion = compareGeographies ? comparisonRegion : compareWithCountry ? "00" : null;
+  const codes = referenceRegion ? [region, referenceRegion] : [region];
   const dimension = dimensions[compared];
   const categories = dimension?.compareIncludesTotal
     ? [dimension.total, ...dimension.parts] : dimension?.parts;
@@ -129,17 +131,21 @@ function makeSeries(data, config, controls, regions) {
     const id = JSON.stringify([code, ...part]);
     const raw = new Map(years.map(year => [year, get(year, code, part)]));
     const category = compared < 0 ? null : categoryTitle(dimensions[compared], part[compared]);
+    const genderColor = colors[["Totalt", "Män", "Kvinnor"].indexOf(part[gender])];
     return {
       id,
-      name: category && regionStyle ? `${regions[code]} · ${category}` : category ?? regions[code],
+      name: category && (regionStyle || compareGeographies)
+        ? `${regions[code]} · ${category}` : category ?? regions[code],
       region: code,
       part,
       raw,
       values: raw,
       margins: config.uncertainty ? new Map(years.map(year => [year, get(year, code, part, true)])) : undefined,
-      color: regionStyle ? (code === "00" ? profile.orange : profile.green)
+      color: compareGeographies && genderColor ? genderColor
+        : regionStyle ? (code === "00" ? profile.orange : profile.green)
         : compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
-      dash: regionStyle ? (part[gender] === "Kvinnor" ? "8 4" : "none")
+      dash: compareGeographies ? (code === referenceRegion ? "8 4" : "none")
+        : regionStyle ? (part[gender] === "Kvinnor" ? "8 4" : "none")
         : compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length],
       triangle: regionStyle && part[gender] === "Kvinnor"
     };
@@ -167,12 +173,13 @@ function makeSeries(data, config, controls, regions) {
     valueLabels: config.valueLabels,
     series,
     unit: usingIndex ? `Index, ${baseYear} = 100` : unit,
+    hideUnit: config.hideUnit && !usingIndex,
     integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding) || unit === "Antal personer",
     quarter: data.quarter,
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
     ranking: config.ranking,
-    baseYear, hasMissingBase, compareRegions
+    baseYear, hasMissingBase, referenceRegion
   };
 }
 
@@ -258,6 +265,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const state = {
     region: defaultRegion,
     comparison: defaultComparison,
+    comparisonRegion: "",
     values: [...defaultValues],
     pinnedYear: null,
     highlight: null,
@@ -279,7 +287,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
   if (config.description) add(header, "p", config.description);
   if (config.methodInfo) addMethodInfo(header, config.methodInfo, id);
   if (config.relatedViews) {
-    const navigation = add(header, "nav", "", "series-navigation");
+    const navigation = add(header, "nav", "", config.seriesSwitch
+      ? "series-navigation series-navigation--switch" : "series-navigation");
+    if (config.seriesSwitch) header.classList.add("series-header");
     navigation.setAttribute("aria-label", "Välj statistikserie");
     for (const view of config.relatedViews) {
       const anchor = add(navigation, "a", view.label);
@@ -290,6 +300,22 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
+  const geographyComparison = config.geographyComparison && field(
+    controlPanel, "Jämför med", [["", "Ingen jämförelse"]], "", code => {
+      state.comparisonRegion = code;
+      filterChanged();
+    }
+  );
+  if (geographyComparison) {
+    const sortedGeographies = Object.entries(regions).sort((a, b) => ordered(a[1], b[1]));
+    for (const [label, codeLength] of [["Kommuner i Norrbotten", 4], ["Län", 2]]) {
+      const group = add(geographyComparison.input, "optgroup");
+      group.label = label;
+      for (const [code, name] of sortedGeographies) {
+        if (code !== "00" && code.length === codeLength) group.append(new Option(name, code));
+      }
+    }
+  }
   const dimensionOptions = dim => {
     const options = dim.parts.map(part => [part, categoryTitle(dim, part)]);
     if (dim.compare) options.unshift([compareDimension, dim.compare]);
@@ -324,6 +350,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   button(toolbar, "Återställ urval", () => {
     state.region = defaultRegion;
     state.comparison = defaultComparison;
+    state.comparisonRegion = "";
     state.values = [...defaultValues];
     state.view = defaultView;
     filterChanged();
@@ -422,6 +449,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   function changeRegion(code) {
     state.region = code;
+    if (state.comparisonRegion === code) state.comparisonRegion = "";
     filterChanged(isGrouped || state.view === "map");
   }
 
@@ -489,6 +517,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function render() {
     const isMap = state.view === "map";
     geography.input.value = state.region;
+    if (geographyComparison) {
+      for (const option of geographyComparison.input.options) {
+        option.disabled = option.value === state.region;
+      }
+      geographyComparison.input.value = state.comparisonRegion;
+    }
     dimensionFields.forEach((f, i) => {
       if (!f) return;
       const dim = dimensions[i];
@@ -556,8 +590,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
         ? "Välj en kommun för att visa dess tidsserie. Färgskalan är densamma för alla år."
         : "Välj en kommun för att visa dess tidsserie.";
     } else {
-      const geoLabel = model.compareRegions
-        ? `${regions[state.region]} och riket` : regions[state.region];
+      const reference = model.referenceRegion === "00" ? "riket" : regions[model.referenceRegion];
+      const geoLabel = reference ? `${regions[state.region]} och ${reference}` : regions[state.region];
       const categories = dimensions.map((dim, i) => state.values[i] === compareDimension
         ? dim.compare : categoryTitle(dim, state.values[i]));
       plotTitle.textContent = [geoLabel, ...categories].join(" · ");
@@ -601,7 +635,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     table.hidden = false;
     const isMap = state.view === "map";
     const indexed = !isMap && trend.baseYear !== undefined;
-    caption.textContent = `${formatPeriod(year)} · ${isMap ? config.unit : trend.unit}`;
+    caption.textContent = isMap || !trend.hideUnit
+      ? `${formatPeriod(year)} · ${isMap ? config.unit : trend.unit}` : formatPeriod(year);
     const focused = document.activeElement?.dataset?.series;
     const mapParts = coordinatesForMap();
     const mapValues = isMap ? Object.fromEntries(municipalityCodes.map(code => [code, get(year, code, mapParts)])) : {};
@@ -815,7 +850,12 @@ function renderCharts(root, config, data, geometry, id) {
 const root = document.querySelector("[data-indikator]");
 try {
   const configs = await load(new URL("indikatorer.json" + new URL(import.meta.url).search, import.meta.url));
-  const config = configs[root.dataset.indikator];
+  const config = {
+    ...configs[root.dataset.indikator],
+    hideUnit: root.hasAttribute("data-hide-unit"),
+    seriesSwitch: root.hasAttribute("data-series-switch"),
+    geographyComparison: root.hasAttribute("data-geography-comparison")
+  };
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {
     root.querySelector("[role=status]").textContent = config.awaitingMessage ?? "Statistiken visas här efter den första godkända hämtningen.";

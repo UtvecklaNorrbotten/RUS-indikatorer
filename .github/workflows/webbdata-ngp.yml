@@ -1,4 +1,4 @@
-name: RUS webbdata · Lantmäteriet NGP
+name: RUS webbdata · Digitala detaljplaner
 
 on:
   schedule:
@@ -26,6 +26,3 @@ jobs:
     uses: ./.github/workflows/webbdata.yml
     with:
       kalla: ngp
-    secrets:
-      NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
-      NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}

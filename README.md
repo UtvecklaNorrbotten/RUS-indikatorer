@@ -45,7 +45,7 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 | --- | --- | --- |
 | [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
 | [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
-| [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sökningen omfattar Norrbottens 14 kommuner och har en offentlig reservkälla. |
+| [Digitala detaljplaner](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sammanställningen omfattar Norrbottens 14 kommuner och kräver inga API-nycklar. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
 | [Transportstyrelsen Strada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-strada.yml) | 4.3/3 | HTTP HEAD läser ETag för båda arbetsböckerna. Filerna hämtas om en version ändrats eller filversionen saknas. |
 
@@ -59,7 +59,7 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 1.2/1 Färdigställda bostäder i nybyggda hus | SCB, TAB4193 | [JSON](1.2/1/data.json) |
 | 1.2/2 Bostadsbestånd | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 Bostadsmarknadsläget | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
-| 1.2/5 Digitalt tillgängliggjorda detaljplaner | Lantmäteriets Nationella geodataplattform, Geodatakatalog Sökning v1 – Detaljplan v2 | [JSON](1.2/5/data.json) |
+| 1.2/5 Digitalt tillgängliggjorda detaljplaner | Digitala detaljplaner (underlag från NGP) | [JSON](1.2/5/data.json) |
 | 2.1/1 Rekryteringsläget | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |
 | 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
 | 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
@@ -98,15 +98,11 @@ Målbild **2.2** omfattar Norrbottens kommuner, länet och riket. Indikator 1 oc
 
 ### Hämta digitalt tillgängliggjorda detaljplaner
 
-1. Använd Region Norrbottens NGP-konsumentkonto och skapa eller använd en OAuth 2.0-applikation i [Lantmäteriets API-portal för produktion](https://apimanager.lantmateriet.se/). Applikationen ska ha åtkomst till **Geodatakatalog Sökning** och stödja **Client Credentials**. Se [Lantmäteriets guide för organisationskonsumenter](https://www.lantmateriet.se/sv/nationella-geodataplattformen/konsument/bli-konsument-som-organisation/).
-2. Öppna [Actions secrets and variables](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/settings/secrets/actions) i repot. Klicka på **New repository secret** och lägg till Client ID som `NGP_CLIENT_ID` och Client Secret som `NGP_CLIENT_SECRET`.
-3. Kör [Lantmäteriet NGP](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) med **Run workflow** på `main`.
+Kör [Digitala detaljplaner](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) med **Run workflow** på `main`, eller invänta veckokörningen. Inga API-nycklar behövs.
 
-Sökningen räknar unika detaljplaner i NGP per kommun, oavsett planstatus. Vid en godkänd direkthämtning används mätdagen. Noll betyder att sökningen gav noll planer i kommunen.
+Den offentliga kommunstatistiken som Daniel Regemar tar fram från NGP används som enda källa. Alla 14 kommuner måste ha ett uttryckligt antal, och summan för Sveriges redovisade kommuner måste stämma med sammanställningens rikssiffra. Saknade kommuner och ofullständiga svar avbryter uppdateringen. [Kommunstatistik](https://digitaladetaljplaner.se/data/) · [Beskrivning av sammanställningen](https://digitaladetaljplaner.se/om/)
 
-Vid åtkomst- eller anslutningsfel, eller om nycklar saknas, används den offentliga kommunstatistiken som Daniel Regemar tar fram från NGP. Alla 14 kommuner måste ha ett uttryckligt antal, och summan för Sveriges redovisade kommuner måste stämma med sammanställningens rikssiffra. Saknade kommuner och ofullständiga svar avbryter uppdateringen. [Kommunstatistik](https://digitaladetaljplaner.se/data/) · [Beskrivning av sammanställningen](https://digitaladetaljplaner.se/om/)
-
-För reservkällan används sammanställningens senaste datadatum i riket. Årets senaste mätning sparas. Äldre mätår behålls och en äldre sammanställning får aldrig skriva över en nyare mätning. Källa och datum för respektive år visas på sidan och följer med vid nedladdning.
+För källan används sammanställningens senaste datadatum i riket. Årets senaste mätning sparas. Äldre mätår behålls och en äldre sammanställning får aldrig skriva över en nyare mätning. Källa och datum för respektive år visas på sidan och följer med vid nedladdning.
 
 ## Företags- och yrkesindikatorer
 

@@ -9,11 +9,6 @@ on:
       tvinga:
         type: boolean
         default: false
-    secrets:
-      NGP_CLIENT_ID:
-        required: false
-      NGP_CLIENT_SECRET:
-        required: false
 
 permissions:
   contents: read
@@ -49,7 +44,7 @@ jobs:
           paket <- c("dplyr", "tidyr", "httr2", "jsonlite")
           if (kalla %in% c("smhi", "strada")) paket <- c(paket, "readxl", "readr")
           if (kalla == "scb") paket <- c(paket, "httr", "rjstat")
-          if (kalla == "ngp") paket <- c(paket, "xml2")
+          if (kalla == "ngp") paket <- c(paket, "xml2", "stringr")
           if (kalla == "foretagsklimat") paket <- c(paket, "readxl", "xml2")
           install.packages(paket)
           stopifnot(all(vapply(paket, requireNamespace, logical(1), quietly = TRUE)))
@@ -70,8 +65,6 @@ jobs:
         id: hamtning
         env:
           TVINGA: ${{ inputs.tvinga }}
-          NGP_CLIENT_ID: ${{ secrets.NGP_CLIENT_ID }}
-          NGP_CLIENT_SECRET: ${{ secrets.NGP_CLIENT_SECRET }}
         shell: bash
         run: |
           argument=("--source=$KALLA")

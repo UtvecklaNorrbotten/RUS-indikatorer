@@ -351,9 +351,9 @@
     "awaitingFirstData": true,
     "title": "Digitalt tillgängliggjorda detaljplaner",
     "unit": "Antal planer",
-    "source": "Lantmäteriet – Nationella geodataplattformen",
-    "sourceUrl": "https://www.lantmateriet.se/sv/nationella-geodataplattformen/datamangder/detaljplan/",
-    "note": "Årets senaste ögonblicksbild av unika planobjekt i NGP. En nolla betyder att inga planobjekt hittades i NGP för kommunen.",
+    "source": "Digitala detaljplaner (underlag från NGP)",
+    "sourceUrl": "https://digitaladetaljplaner.se/data/",
+    "note": "Årets senaste ögonblicksbild av unika planobjekt i NGP. En nolla betyder att sammanställningen uttryckligen redovisar noll planer för kommunen.",
     "regionCodes": ["2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
     "dimensions": []
   },

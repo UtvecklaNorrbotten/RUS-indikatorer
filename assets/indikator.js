@@ -1,4 +1,4 @@
-import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=10";
+import { download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=11";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -137,6 +137,8 @@ function makeSeries(data, config, controls, regions) {
       name: category && (regionStyle || compareGeographies)
         ? `${regions[code]} · ${category}` : category ?? regions[code],
       region: code,
+      regionName: regions[code],
+      category,
       part,
       raw,
       values: raw,
@@ -150,6 +152,12 @@ function makeSeries(data, config, controls, regions) {
       triangle: regionStyle && part[gender] === "Kvinnor"
     };
   }));
+  if (config.chartType === "groupedColumns") {
+    // Power BI ordnar grupperna efter summan av deras synliga årsvärden.
+    const totals = new Map(series.map(line => [line.id,
+      [...line.raw.values()].reduce((sum, value) => sum + (value ?? 0), 0)]));
+    series.sort((a, b) => totals.get(b.id) - totals.get(a.id));
+  }
   const present = years.filter(year => series.some(line => Number.isFinite(line.raw.get(year))));
   const baseYear = comparison === "index" && series.length === 2 && compared < 0
     ? present.find(year => series.every(line => line.raw.get(year) > 0))
@@ -178,6 +186,7 @@ function makeSeries(data, config, controls, regions) {
     quarter: data.quarter,
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
+    lineAxisIntervals: config.lineAxisIntervals,
     ranking: config.ranking,
     baseYear, hasMissingBase, referenceRegion
   };
@@ -245,6 +254,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const { dimensions, get } = observations;
   const groupIndex = dimensions.findIndex(dim => dim.field === config.groupedBars);
   const isGrouped = groupIndex >= 0;
+  const isColumnChart = config.chartType === "groupedColumns";
   const genderIndex = isGrouped ? dimensions.findIndex(dim => dim.field === "Kon") : -1;
   const groupDimension = dimensions[groupIndex];
   const legend = isGrouped ? dimensions[genderIndex].parts : [];
@@ -343,18 +353,20 @@ function parsePage(root, config, data, geometry, id, section = false) {
     filterChanged();
   });
 
-  const toolbar = add(root, "div", "", "toolbar");
-  const views = add(toolbar, "div", "", "view-switch");
+  const toolbar = (geometry || !config.hideReset) && add(root, "div", "", "toolbar");
+  const views = geometry && add(toolbar, "div", "", "view-switch");
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
   const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
-  button(toolbar, "Återställ urval", () => {
-    state.region = defaultRegion;
-    state.comparison = defaultComparison;
-    state.comparisonRegion = "";
-    state.values = [...defaultValues];
-    state.view = defaultView;
-    filterChanged();
-  });
+  if (!config.hideReset) {
+    button(toolbar, "Återställ urval", () => {
+      state.region = defaultRegion;
+      state.comparison = defaultComparison;
+      state.comparisonRegion = "";
+      state.values = [...defaultValues];
+      state.view = defaultView;
+      filterChanged();
+    });
+  }
 
   const selectionNote = add(root, "p", "", "selection-note");
   const visual = add(root, "div", "", "visual");
@@ -363,7 +375,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const plotTitle = add(plotHeader, section ? "h3" : "h2");
   plotTitle.tabIndex = -1;
   const svg = svgNode(plotCard, "svg", {
-    class: "chart", role: "img", "aria-label": isGrouped ? "Jämförelse mellan kvinnor och män" : "Statistik som tidsserie"
+    class: "chart", role: "img", "aria-label": isGrouped ? "Jämförelse mellan kvinnor och män"
+      : isColumnChart ? "Grupperat stapeldiagram per år" : "Statistik som tidsserie"
   });
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
   const mapSvg = geometry && svgNode(plotCard, "svg", {
@@ -388,7 +401,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     for (const label of [groupDimension.label, ...legend]) add(headings, "th", label).scope = "col";
   }
   const rows = add(table, "tbody");
-  const chart = isGrouped ? groupedBarChart(svg) : lineChart(svg, (year, pin) => {
+  const trendChart = isColumnChart ? groupedColumnChart : lineChart;
+  const chart = isGrouped ? groupedBarChart(svg) : trendChart(svg, (year, pin) => {
     if (pin) state.pinnedYear = year;
     displayYear(year);
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
@@ -649,7 +663,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         year, regions, values: mapValues, active: state.region, unit: config.unit, range: mapRange, reverseColors: config.ranking
       }));
     } else {
-      chart.focus(year);
+      chart.focus?.(year);
     }
     if (isMap || !config.fixedLegend) {
       items.sort((a, b) => config.ranking
@@ -671,7 +685,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       }, "series-button");
       choice.dataset.series = item.id;
       choice.setAttribute("aria-pressed", String(item.id === (isMap ? state.region : state.highlight)));
-      if (item.color) {
+      if (item.color && !isColumnChart) {
         const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 34 9", "aria-hidden": "true" });
         svgNode(swatch, "line", {
           x1: 0, x2: 34, y1: 4.5, y2: 4.5, stroke: item.color,
@@ -747,7 +761,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
     const headerHeight = 65;
-    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : isGrouped ? 0 : trend.series.length * 24);
+    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : isGrouped || isColumnChart ? 0 : trend.series.length * 24);
     exported.setAttribute("font-family", profile.bodyFont);
     exported.setAttribute("font-weight", 300);
     exported.setAttribute("fill", profile.ink);
@@ -769,7 +783,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${config.unit} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
-    } else if (!isGrouped) {
+    } else if (!isGrouped && !isColumnChart) {
       trend.series.forEach((line, i) => {
         const y = h + headerHeight + 16 + i * 24;
         svgNode(exported, "line", {

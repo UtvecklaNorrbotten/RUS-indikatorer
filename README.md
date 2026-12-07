@@ -15,14 +15,17 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.4/4 Unga som varken arbetar eller studerar](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/4/)
 - [2.1/1 Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/)
 - [2.1/2 Befolkningsutveckling efter ålder och kön](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/2/)
+- [2.1/3 Gymnasiebehörighet efter årskurs 9](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/3/)
 - [2.1/4 Grundläggande högskolebehörighet efter gymnasiet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/4/)
 - [2.1/5 Ekonomisk försörjningskvot](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/5/)
 - [2.2/1 Sysselsatta efter bransch och utbildningsnivå](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/1/)
 - [2.2/2 Sysselsatta i näringslivet och offentlig förvaltning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/2/)
 - [2.2/3 Median nettoinkomst](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/3/)
 - [2.2/4 Arbetslöshet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/4/)
+- [2.2/5 Långtidsarbetslösa](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/5/)
 - [2.2/6 Sysselsättningsgrad](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/6/)
 - [2.3/1 Befolkningens utbildningsnivå](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/1/)
+- [2.3/2 Elever som fullföljt gymnasieutbildning inom fyra år](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/2/)
 - [2.3/3 Övergång till eftergymnasial utbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/3/)
 - [2.3/4 Deltagare i folkbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/4/)
 - [3.1/2 Andel företagare bland de sysselsatta](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.1/2/)
@@ -47,8 +50,8 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 
 | Arbetsflöde | Indikatorer | Kontroll före hämtning |
 | --- | --- | --- |
-| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 1.4/1 och 1.4/3, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
-| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3, 1.4/2 och 1.4/4 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 1.4/1 och 1.4/3, 2.1/1–5, 2.2/1–4, 2.2/6, 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3, 1.4/2, 1.4/4, 2.2/5 och 2.3/2 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
 | [Digitala detaljplaner](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sammanställningen omfattar Norrbottens 14 kommuner och kräver inga API-nycklar. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
 | [Transportstyrelsen Strada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-strada.yml) | 4.3/3 | HTTP HEAD läser ETag för båda arbetsböckerna. Filerna hämtas om en version ändrats eller filversionen saknas. |
@@ -70,14 +73,17 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 1.4/4 Unga som varken arbetar eller studerar | Kolada, N02797 | [JSON](1.4/4/data.json) |
 | 2.1/1 Rekryteringsläget | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |
 | 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
+| 2.1/3 Gymnasiebehörighet efter årskurs 9 | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/3/data.json) |
 | 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
 | 2.1/5 Ekonomisk försörjningskvot | SCB, slutlig BAS i TAB3157 och samma folkmängd som 2.1/2 | [JSON](2.1/5/data.json) |
 | 2.2/1 Sysselsatta efter bransch och utbildningsnivå | SCB, Befolkningens arbetsmarknadsstatus, TAB1786 | [JSON](2.2/1/data.json) |
 | 2.2/2 Sysselsatta i näringslivet och offentlig förvaltning | SCB, Befolkningens arbetsmarknadsstatus, TAB3176 | [JSON](2.2/2/data.json) |
 | 2.2/3 Median nettoinkomst | SCB, inkomst- och taxeringsregistret, TAB354 | [JSON](2.2/3/data.json) |
 | 2.2/4 Arbetslöshet | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/4/data.json) |
+| 2.2/5 Långtidsarbetslösa | Kolada, N03946 | [JSON](2.2/5/data.json) |
 | 2.2/6 Sysselsättningsgrad | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/6/data.json) |
 | 2.3/1 Befolkningens utbildningsnivå | SCB, TAB3981 | [JSON](2.3/1/data.json) |
+| 2.3/2 Elever som fullföljt gymnasieutbildning inom fyra år | Kolada, N17461 | [JSON](2.3/2/data.json) |
 | 2.3/3 Övergång till eftergymnasial utbildning | SCB, TAB6614 | [JSON](2.3/3/data.json) |
 | 2.3/4 Deltagare i folkbildning | SCB, TAB4474 | [JSON](2.3/4/data.json) |
 | 3.1/2 Andel företagare bland de sysselsatta | SCB, slutlig BAS efter arbetsställets belägenhet, TAB3166 | [JSON](3.1/2/data.json) |
@@ -128,6 +134,10 @@ SCB-flödet omfattar även 3.2/2 och 3.4/3. Ett uttag per år återanvänds i sa
 ## Hälsa och välmående
 
 [Power BI-original, källurval och kontroller för målbild 1.4](docs/malbild-1.4.md).
+
+## Gymnasiet och långtidsarbetslöshet
+
+[Power BI-original, källurval och kontroller för 2.1/3, 2.2/5 och 2.3/2](docs/powerbi-kompetens.md).
 
 ## Förhandsgranska och bädda in
 

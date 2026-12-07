@@ -719,6 +719,47 @@
       }
     ]
   },
+  "2.1/3": {
+    "dataset": "Gymnasiebehorighet",
+    "title": "Gymnasiebehörighet efter årskurs 9",
+    "description": "Andel med behörighet till gymnasiet efter grundskolan.",
+    "source": "SCB, TAB1804",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB1804",
+    "sources": [
+      {
+        "label": "Län, TAB1807",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB1807"
+      },
+      {
+        "label": "Riket, TAB1813",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB1813"
+      }
+    ],
+    "note": "Geografin följer elevens folkbokföring, från 2010 vid slutet av året före avgångsåret. Från 2011 avser måttet behörighet till minst ett nationellt program. Gymnasiereformen 2011 medför ett tidsseriebrott.",
+    "keepMissingPeriods": true,
+    "lineAxisIntervals": 7,
+    "unit": "Andel (%)",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "comparison": "level",
+    "region": "25",
+    "hideReset": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "default": "__compare",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ]
+  },
   "2.1/4": {
     "dataset": "Hogskolebehorighet",
     "title": "Grundläggande högskolebehörighet efter gymnasiet",
@@ -1078,6 +1119,37 @@
       2024
     ]
   },
+  "2.2/5": {
+    "dataset": "Langtidsarbetslosa",
+    "title": "Långtidsarbetslösa",
+    "description": "Andel av arbetskraften i åldern 18–65 år.",
+    "source": "Kolada, N03946",
+    "sourceUrl": "https://www.kolada.se/verktyg/fri-sokning?auspice=alla&kpis=N03946",
+    "tableId": "N03946",
+    "note": "Måttet avser öppet arbetslösa och deltagare i program med aktivitetsstöd i minst sex månader. Nämnaren är arbetskraften enligt BAS, beräknad som ett årsmedel av rullande månadsmedelvärden med tre månaders förskjutning. Koladas sekretesskyddade värden visas som saknade.",
+    "chartType": "groupedColumns",
+    "unit": "Andel (%)",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "comparison": "level",
+    "region": "25",
+    "hideReset": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "default": "__compare",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ]
+  },
   "2.2/6": {
     "dataset": "Sysselsattningsgrad",
     "tableId": "TAB2921",
@@ -1305,6 +1377,38 @@
     "seriesBreaks": [
       1990,
       2000
+    ]
+  },
+  "2.3/2": {
+    "dataset": "Gymnasieexamen_inom_4ar",
+    "title": "Elever som fullföljt gymnasieutbildning inom fyra år",
+    "description": "Andel som tog gymnasieexamen inom fyra år, efter hemkommun.",
+    "source": "Kolada, N17461",
+    "sourceUrl": "https://www.kolada.se/verktyg/fri-sokning?auspice=alla&kpis=N17461",
+    "tableId": "N17461",
+    "note": "Måttet följer folkbokförda elever som började gymnasiet fyra år tidigare, inklusive introduktionsprogram. Elever som saknade svenskt personnummer vid starten ingår ej. Från 2021 exkluderas IB-elever. Saknade länsvärden lämnas tomma.",
+    "keepMissingPeriods": true,
+    "lineAxisIntervals": 5,
+    "unit": "Andel (%)",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "comparison": "level",
+    "region": "25",
+    "hideReset": true,
+    "regionCodes": ["00", "25", "2505", "2506", "2510", "2513", "2514", "2518", "2521", "2523", "2560", "2580", "2581", "2582", "2583", "2584"],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "default": "__compare",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
     ]
   },
   "2.3/3": {

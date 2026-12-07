@@ -14,7 +14,8 @@ webbkallor <- list(
     "1.4/3" = c("RUS_malbild_1.4.3.R", "TAB1767", "TAB1768"),
     "2.1/1" = c("RUS_malbild_2.1.1.R", "TAB2527", "TAB6056", "TAB6533"),
     "2.1/2" = c("RUS_malbild_2.1.2.R", "folkmangd"),
-    "2.1/4" = c("RUS_malbild_2.1.4.R", "TAB1804", "TAB1807", "TAB1813"),
+    "2.1/3" = c("RUS_malbild_2.1_behorighet.R", "TAB1804", "TAB1807", "TAB1813"),
+    "2.1/4" = c("RUS_malbild_2.1_behorighet.R", "TAB1804", "TAB1807", "TAB1813"),
     "2.1/5" = c("RUS_malbild_2.1.5.R", "TAB3157", "folkmangd"),
     "2.2/1" = "RUS_malbild_2.2.1.R",
     "3.2/2" = "RUS_malbild_3.2.2.R",
@@ -32,7 +33,9 @@ webbkallor <- list(
     "1.2/3" = "RUS_malbild_1.2_3.R",
     "1.4/2" = "RUS_malbild_1.4_kolada.R",
     "1.4/2/vab" = "RUS_malbild_1.4_kolada.R",
-    "1.4/4" = "RUS_malbild_1.4_kolada.R"
+    "1.4/4" = "RUS_malbild_1.4_kolada.R",
+    "2.2/5" = "RUS_malbild_2_kolada.R",
+    "2.3/2" = "RUS_malbild_2_kolada.R"
   ),
   ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),
   smhi = list("4.3/2" = "RUS_malbild_4.3_2.R"),

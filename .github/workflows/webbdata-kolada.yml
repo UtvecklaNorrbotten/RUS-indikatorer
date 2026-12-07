@@ -13,9 +13,11 @@ on:
       - 'r/exportera_webbdata.R'
       - 'r/webbkallor.R'
       - 'r/regionnamn.json'
+      - 'r/hamta_kolada.R'
       - 'assets/indikatorer.json'
       - 'r/malbilder/RUS_malbild_1.2_3.R'
       - 'r/malbilder/RUS_malbild_1.4_kolada.R'
+      - 'r/malbilder/RUS_malbild_2_kolada.R'
 
 permissions:
   contents: write

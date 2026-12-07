@@ -1,0 +1,61 @@
+{
+  "4.4/3": {
+    "version": {
+      "2023": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh_2023_tabellverk_slut.xlsx?download=1 ETag \"1DABD7D7B6AA800\"",
+      "2024": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh2024_tabellverk_slut.xlsx?download=1 ETag \"1DC47E3B428E700\""
+    },
+    "kod": [
+      "19286bfc0e8018e2931b64a8eb5de8f2",
+      "c67b2843e00219ef746087db0f3c383e",
+      "1b5ed1ace1b558521cff6522f5b69192",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
+      "0ba905b89b94cbfc7df2a7547907b1dc"
+    ],
+    "urval": {
+      "dataset": "Energi_flerbostadshus",
+      "regionCodes": [
+        "00",
+        "01",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "12",
+        "13",
+        "14",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25"
+      ],
+      "dimensions": [
+        {
+          "field": "Matt",
+          "label": "Mått",
+          "default": "kWh per kvadratmeter",
+          "units": {
+            "kWh per kvadratmeter": "kWh/m²",
+            "kWh per lägenhet": "kWh/lägenhet"
+          }
+        }
+      ],
+      "files": {
+        "2023": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh_2023_tabellverk_slut.xlsx?download=1",
+        "2024": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh2024_tabellverk_slut.xlsx?download=1"
+      }
+    },
+    "data": [
+      "d297e51539e57e27d473d458f2b6c465"
+    ]
+  }
+}

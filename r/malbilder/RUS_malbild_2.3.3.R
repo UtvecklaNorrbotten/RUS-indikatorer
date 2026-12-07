@@ -8,16 +8,19 @@ program[c("tot", "Htot", "Ytot")] <- c("Samtliga program", "Högskoleförberedan
 behorighet <- c("Tot" = "Totalt", "Beh" = "Behörig till högskolan", "Ejbeh" = "Ej behörig till högskolan")
 matt <- c("0000002A" = "Inom 1 år", "00000811" = "Inom 3 år",
           "00000812" = "Inom 5 år", "0000081T" = "Inom 10 år")
+betyg <- unlist(meta$dimension$GenomsnittBetygGym$category$label)
+betyg["tot"] <- "Alla betygspoäng"
 regionkoder <- unlist(installningar$regionCodes)
 # B = bostadens läge. Skolkommun (G) ska inte ingå i samma serie.
 query <- list(Region = ifelse(regionkoder == "00", "00", paste0(regionkoder, "B")),
               Program = "*", Kon = names(kon), Behorighet = names(behorighet),
-              GenomsnittBetygGym = "tot", ContentsCode = names(matt), Tid = "*")
+              GenomsnittBetygGym = "*", ContentsCode = names(matt), Tid = "*")
 overgang <- pxweb2_hamta_data(tabell, query) |>
   transmute(Ar = as.integer(sub("^[0-9]{4}/", "", Tid)),
             Regionkod = sub("B$", "", Region), Kon = unname(kon[Kon]),
             Program = unname(program[Program]), Behorighet = unname(behorighet[Behorighet]),
-            Uppfoljning = unname(matt[ContentsCode]), Varde = value) |>
+            Uppfoljning = unname(matt[ContentsCode]),
+            Betygspoang = unname(betyg[GenomsnittBetygGym]), Varde = value) |>
   left_join(select(region_tabell, Regionkod, Region), by = "Regionkod")
 stopifnot(all(is.na(overgang$Varde) | between(overgang$Varde, 0, 100)))
 overgang <- overgang |>

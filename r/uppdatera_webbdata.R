@@ -6,6 +6,7 @@ library(tidyr)
 source("r/exportera_webbdata.R", encoding = "UTF-8")
 
 source("r/webbkallor.R", encoding = "UTF-8")
+source("r/hamta_arsfiler.R", encoding = "UTF-8")
 
 argument <- commandArgs(trailingOnly = TRUE)
 tvinga <- "--force" %in% argument
@@ -119,21 +120,21 @@ las_dataset <- function(sida, installningar, kallversion = NULL) {
 # ---- Jämför metadata med senast validerade export ----
 
 statusfil <- function(kalla) file.path(".github", "kallstatus", paste0(kalla, ".json"))
-metadatakallor <- intersect(c("scb", "strada"), kallor)
+metadatakallor <- intersect(c("scb", "strada", "rf", "energi"), kallor)
 status <- setNames(lapply(metadatakallor, function(kalla) {
   fil <- statusfil(kalla)
   if (file.exists(fil)) jsonlite::read_json(fil) else list()
 }), metadatakallor)
 hash <- function(filer) as.list(unname(tools::md5sum(filer)))
 gemensam_kod <- hash(c("r/uppdatera_webbdata.R", "r/exportera_webbdata.R", "r/webbkallor.R",
-                       "r/regionnamn.json"))
+                       "r/regionnamn.json", "r/hamta_arsfiler.R"))
 kod_per_kalla <- list()
 if ("scb" %in% kallor) {
   kod_per_kalla$scb <- hash(c("r/hamta_pxweb2.R", "r/hamta_folkmangd.R",
                              "r/hamta_bas_yrken.R", ".github/workflows/webbdata.yml"))
 }
 datafalt <- c("dataset", "regionCodes", "periodType", "dimensions", "uncertainty",
-              "tableId", "measureCode")
+              "tableId", "measureCode", "files")
 
 misslyckade <- oforandrade <- hamtade <- character()
 for (sida in names(indikatorer)) {

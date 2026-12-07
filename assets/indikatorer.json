@@ -1123,13 +1123,20 @@
         "label": "Behörighet",
         "total": "Totalt",
         "totalLabel": "Alla examinerade"
+      },
+      {
+        "field": "Betygspoang",
+        "label": "Genomsnittlig betygspoäng",
+        "total": "Alla betygspoäng",
+        "totalLabel": "Alla betygspoäng"
       }
     ],
     "periodType": "schoolYear",
     "methodInfo": {
       "label": "Röjandeskydd i övergångsstatistiken",
       "text": "SCB avrundar antalen 1 och 2 stokastiskt till 0 eller 3. Delgrupper kan därför avvika från totalen. Andelarna hämtas direkt från SCB; de räknas inte om från de avrundade antalen."
-    }
+    },
+    "defaultView": "map"
   },
   "2.3/4": {
     "dataset": "Deltagare_folkbildning",
@@ -1197,6 +1204,149 @@
     ],
     "rounding": {
       "step": 1
+    },
+    "defaultView": "map"
+  },
+  "1.1/5": {
+    "dataset": "LOK_deltagare",
+    "title": "Unga som deltar i LOK-stödd idrott",
+    "description": "Unika deltagare 7–25 år per 100 invånare i samma ålder och kön.",
+    "unit": "Deltagare per 100 invånare 7–25 år",
+    "source": "Riksidrottsförbundet, LOK-stöd per område",
+    "sourceUrl": "https://www.rf.se/forskning-och-statistik/statistik/lok-stod-per-omrade",
+    "note": "RF:s färdiga kommunnyckeltal från fliken Tabell Kommun används. Varje person som deltagit i minst en aktivitet som beviljats LOK-stöd räknas en gång. Kommunen följer folkbokföringsadressen, inte föreningens adress. Nämnaren är invånare 7–25 år den 31 december i samma könskategori. Måttet avser deltagande, inte medlemskap i en förening. Kommunandelar summeras eller medelvärdesberäknas inte till län eller rike.",
+    "region": "2580",
+    "regionCodes": [
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "comparison": "none",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Alla",
+        "compare": "Jämför kvinnor och män",
+        "order": [
+          "Kvinnor",
+          "Män"
+        ]
+      }
+    ],
+    "rounding": {
+      "step": 1
+    }
+  },
+  "4.2/1": {
+    "dataset": "Laddpunkter",
+    "title": "Offentligt tillgängliga laddpunkter",
+    "description": "Antal laddpunkter i kommunen, efter laddningskategori.",
+    "unit": "Antal laddpunkter",
+    "source": "Kolada, N07710–N07713",
+    "sourceUrl": "https://www.kolada.se/",
+    "note": "Kolada räknar kontakter där ett fordon kan anslutas för laddning, inte stolpar. Både offentliga och privata ägare ingår. Normalladdare: upp till 50 kW; snabbladdare: 50–150 kW; supersnabbladdare: över 150 kW, enligt Koladas metadata. Totalt är Koladas publicerade total N07713. Saknade värden är inte noll. Källa bakom Kolada: Energimyndigheten/Nobil.",
+    "region": "2580",
+    "regionCodes": [
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "comparison": "none",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Laddkategori",
+        "label": "Laddningskategori",
+        "total": "Totalt",
+        "totalLabel": "Alla laddpunkter",
+        "compare": "Jämför laddningskategorier",
+        "order": [
+          "Normalladdare",
+          "Snabbladdare",
+          "Supersnabbladdare"
+        ]
+      }
+    ],
+    "rounding": {
+      "step": 1
+    }
+  },
+  "4.4/3": {
+    "dataset": "Energi_flerbostadshus",
+    "title": "Energi för uppvärmning och varmvatten i flerbostadshus",
+    "description": "Faktisk energianvändning per kvadratmeter respektive lägenhet, fördelad efter län.",
+    "unit": "kWh",
+    "source": "Energimyndigheten, Energistatistik för flerbostadshus, T3.9",
+    "sourceUrl": "https://www.energimyndigheten.se/statistik/officiell-energistatistik/tillforsel-och-anvandning/energistatistik-for-flerbostadshus/",
+    "note": "Arean är uppvärmd area inklusive lägenheter, lokalytor och varmgarage, enligt tabell T3.4. Måttet är inte kWh per Atemp. Faktisk användning används, utan temperaturkorrigering. Källans MWh per lägenhet räknas om till kWh med faktorn 1 000. 2023 är en modellskattning baserad på 2022 års undersökning. 2024 är en ny enkätundersökning med urval ur lägenhetsregistret i stället för fastighetsregistret. Ändringen påverkar uppskattad area och antal lägenheter. Åren visas som separata länsjämförelser och ska tolkas med hänsyn till metodändringen.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "01",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "12",
+      "13",
+      "14",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25"
+    ],
+    "dimensions": [
+      {
+        "field": "Matt",
+        "label": "Mått",
+        "default": "kWh per kvadratmeter",
+        "units": {
+          "kWh per kvadratmeter": "kWh/m²",
+          "kWh per lägenhet": "kWh/lägenhet"
+        }
+      }
+    ],
+    "files": {
+      "2023": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh_2023_tabellverk_slut.xlsx?download=1",
+      "2024": "https://www.energimyndigheten.se/globalassets/statistik/officiell-statistik/statistikprodukter/energistatistik-i-flerbostadshus/tabeller/fbh2024_tabellverk_slut.xlsx?download=1"
     }
   }
 }

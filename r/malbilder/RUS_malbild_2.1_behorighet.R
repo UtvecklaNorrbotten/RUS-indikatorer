@@ -1,16 +1,22 @@
-# ---- Hämta behörighet bland avgångna från gymnasiet ----
+# ---- Hämta behörighet efter grundskolan eller gymnasiet ----
 
 regionkoder <- unlist(installningar$regionCodes)
+gymnasiebehorighet <- identical(installningar$dataset, "Gymnasiebehorighet")
+matt <- if (gymnasiebehorighet) {
+  c(TAB1804 = "AA00037B", TAB1807 = "AA0003DZ", TAB1813 = "AA0003D2")
+} else {
+  c(TAB1804 = "AA00038B", TAB1807 = "AA0003D1", TAB1813 = "AA0003D3")
+}
 kallor <- list(
-  TAB1804 = list(regioner = regionkoder[!regionkoder %in% c("00", "25")], matt = "AA00038B"),
-  TAB1807 = list(regioner = "25", matt = "AA0003D1"),
-  TAB1813 = list(regioner = "00", matt = "AA0003D3")
+  TAB1804 = list(regioner = regionkoder[!regionkoder %in% c("00", "25")]),
+  TAB1807 = list(regioner = "25"),
+  TAB1813 = list(regioner = "00")
 )
 kon <- c("1" = "Män", "2" = "Kvinnor", "1+2" = "Totalt")
 
 behorighet <- bind_rows(lapply(names(kallor), function(tabell) {
   kalla <- kallor[[tabell]]
-  query <- list(Region = kalla$regioner, ContentsCode = kalla$matt, Tid = "*")
+  query <- list(Region = kalla$regioner, ContentsCode = matt[[tabell]], Tid = "*")
   if (tabell == "TAB1804") {
     query$Bakgrund <- names(kon)
   } else {
@@ -37,6 +43,4 @@ behorighet <- behorighet |>
   lagg_till_pxweb2_metadata(names(kallor)) |>
   lagg_till_styrande_metadata(styrande)
 
-list(
-  Hogskolebehorighet = behorighet
-)
+setNames(list(behorighet), installningar$dataset)

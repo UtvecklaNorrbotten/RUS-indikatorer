@@ -129,6 +129,116 @@ export function groupedBarChart(svg) {
   return { render(next) { model = next; draw(); } };
 }
 
+export function groupedColumnChart(svg, onYear, onLeave) {
+  const palette = ["#118DFF", "#12239E", "#E66C37", "#6B007B", "#E044A7", "#744EC2", "#D9B300", "#D64550"];
+  let model;
+  new ResizeObserver(draw).observe(svg);
+  document.fonts.ready.then(draw);
+
+  function inspect(event, pin = false) {
+    const year = Number(event.target.closest("[data-year]")?.dataset.year);
+    if (model?.years.includes(year)) onYear(year, pin);
+  }
+  svg.addEventListener("pointermove", event => inspect(event));
+  svg.addEventListener("pointerleave", onLeave);
+  svg.addEventListener("click", event => inspect(event, true));
+
+  function draw() {
+    const { width, height } = svg.getBoundingClientRect();
+    if (!model || width < 100 || height < 100) return;
+    const { years, series, unit, selected } = model;
+    const fontSize = Math.min(15, parseFloat(getComputedStyle(svg).fontSize));
+    const max = Math.max(0, ...series.flatMap(line => [...line.values.values()].filter(Number.isFinite)));
+    const axis = valueAxis(max, false, 0, 5);
+    const left = 39;
+    const right = width - 8;
+    const step = (right - left) / series.length;
+    const slot = Math.min(42, step * 0.88 / years.length);
+    const maxLegendColumns = Math.max(1, Math.floor((right - left) / 58));
+    const legendColumns = Math.min(years.length, maxLegendColumns);
+    const legendRows = Math.ceil(years.length / legendColumns);
+    const top = 29 + legendRows * 20;
+    const bottom = height - fontSize * 2 - 20;
+    const y = value => bottom - value * (bottom - top) / axis.max;
+
+    svg.replaceChildren();
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("font-family", profile.bodyFont);
+    svg.setAttribute("font-weight", 300);
+    svgNode(svg, "rect", { width, height, fill: profile.white });
+    svgNode(svg, "title", {}, `Grupperat stapeldiagram. ${unit}`);
+    const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
+    svgNode(labels, "text", {
+      x: 8, y: fontSize + 2, "font-family": profile.headingFont, "font-weight": 700
+    }, unit);
+    for (const [i, year] of years.entries()) {
+      const row = Math.floor(i / legendColumns);
+      const columns = Math.min(legendColumns, years.length - row * legendColumns);
+      const x = (width - 54 * columns) / 2 + i % legendColumns * 54;
+      const labelY = 26 + row * 20;
+      svgNode(labels, "rect", { x, y: labelY, width: 10, height: 10, fill: palette[i % palette.length] });
+      svgNode(labels, "text", { x: x + 14, y: labelY + 10 }, String(year));
+    }
+
+    for (const tick of axis.ticks) {
+      const position = y(tick);
+      svgNode(labels, "line", {
+        x1: left, y1: position, x2: right, y2: position,
+        stroke: tick === 0 ? profile.ink : profile.lightGray,
+        "stroke-opacity": tick === 0 ? 0.32 : 1
+      });
+      svgNode(labels, "text", {
+        x: left - 8, y: position + fontSize / 3, "text-anchor": "end"
+      }, formatValue(tick));
+    }
+
+    const geographies = [];
+    const compactValue = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    for (const [group, line] of series.entries()) {
+      const center = left + (group + 0.5) * step;
+      const previous = geographies.at(-1);
+      if (previous?.id === line.region) {
+        previous.end = center;
+      } else {
+        geographies.push({ id: line.region, name: line.regionName.replace(/^Norrbottens län$/, "Norrbotten"),
+          start: center, end: center });
+      }
+      if (line.category) svgNode(labels, "text", {
+        x: center, y: bottom + fontSize + 3, "text-anchor": "middle"
+      }, line.category);
+      const marks = svgNode(svg, "g", { opacity: selected && selected !== line.id ? 0.23 : 1 });
+      for (const [i, year] of years.entries()) {
+        const value = line.values.get(year);
+        if (!Number.isFinite(value)) continue;
+        const gap = Math.min(2, slot / 3);
+        const x = center + (i - years.length / 2) * slot + gap / 2;
+        const barTop = Math.min(bottom - 1, y(value));
+        const bar = svgNode(marks, "rect", {
+          x, y: barTop, width: slot - gap, height: bottom - barTop,
+          fill: palette[i % palette.length], "data-year": year
+        });
+        svgNode(bar, "title", {}, `${line.name}, ${year}: ${formatValue(value)} %`);
+        if (slot >= 16) svgNode(marks, "text", {
+          x: x + (slot - gap) / 2, y: barTop - 5, "text-anchor": "middle",
+          fill: profile.ink, "font-size": Math.min(fontSize, Math.max(9, slot / 1.9)), "pointer-events": "none"
+        }, compactValue.format(value));
+      }
+    }
+    for (const { name, start, end } of geographies) {
+      const label = svgNode(labels, "text", {
+        x: (start + end) / 2, y: height - 7, "text-anchor": "middle", "font-weight": 500
+      }, name);
+      const maximumWidth = end - start + step - 4;
+      if (label.getComputedTextLength() > maximumWidth) {
+        label.setAttribute("textLength", maximumWidth);
+        label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    }
+  }
+
+  return { render(next) { model = next; draw(); } };
+}
+
 export function lineChart(svg, onYear, onLeave) {
   let model;
   let focusLayer;
@@ -175,13 +285,12 @@ export function lineChart(svg, onYear, onLeave) {
       const value = line.values.get(year);
       return Number.isFinite(value) ? value + (line.margins?.get(year) ?? 0) : 0;
     })));
-    const minimum = Math.min(0, ...series.flatMap(line => years.map(year => {
-      const value = line.values.get(year);
-      return Number.isFinite(value) ? value : 0;
-    })));
+    const minimum = Math.min(model.lineAxisIntervals ? Infinity : 0, ...series.flatMap(line =>
+      years.map(year => line.values.get(year)).filter(Number.isFinite)
+    ));
     const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
     const axis = model.ranking ? { min: 1, max: 290, ticks: [1, 50, 100, 150, 200, 250, 290] } : valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
-      : valueAxis(maximum, model.integerTicks, minimum);
+      : valueAxis(maximum, model.integerTicks, minimum, model.lineAxisIntervals);
     const tickLabel = tick => valueLabels?.[tick] ?? formatValue(tick);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
     const textWidth = svgNode(labels, "text");

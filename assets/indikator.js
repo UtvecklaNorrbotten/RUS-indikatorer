@@ -1,4 +1,4 @@
-import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=8";
+import { download, formatValue, groupedBarChart, lineChart, profile, svgNode } from "./diagram.js?v=9";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -112,24 +112,36 @@ function unitFor(config, values) {
 
 function makeSeries(data, config, controls, regions) {
   const { values, region, comparison } = controls;
-  const { years, dimensions, get } = data;
+  const { dimensions, get } = data;
+  const years = config.firstYear ? data.years.filter(year => year >= config.firstYear) : data.years;
   const compared = values.indexOf(compareDimension);
-  const codes = comparison !== "none" && region !== "00" && compared < 0 ? [region, "00"] : [region];
-  const parts = compared < 0 ? [values] : dimensions[compared].parts.map(part =>
-    values.map((value, i) => i === compared ? part : value));
+  const regionStyle = config.seriesStyle === "region";
+  const compareRegions = comparison !== "none" && region !== "00" && regions["00"] &&
+    (compared < 0 || regionStyle);
+  const codes = compareRegions ? [region, "00"] : [region];
+  const dimension = dimensions[compared];
+  const categories = dimension?.compareIncludesTotal
+    ? [dimension.total, ...dimension.parts] : dimension?.parts;
+  const parts = categories ? categories.map(part =>
+    values.map((value, i) => i === compared ? part : value)) : [values];
+  const gender = dimensions.findIndex(dim => dim.field === "Kon");
   const series = codes.flatMap(code => parts.map((part, i) => {
     const id = JSON.stringify([code, ...part]);
     const raw = new Map(years.map(year => [year, get(year, code, part)]));
+    const category = compared < 0 ? null : categoryTitle(dimensions[compared], part[compared]);
     return {
       id,
-      name: compared < 0 ? regions[code] : categoryTitle(dimensions[compared], part[compared]),
+      name: category && regionStyle ? `${regions[code]} · ${category}` : category ?? regions[code],
       region: code,
       part,
       raw,
       values: raw,
       margins: config.uncertainty ? new Map(years.map(year => [year, get(year, code, part, true)])) : undefined,
-      color: compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
-      dash: compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length]
+      color: regionStyle ? (code === "00" ? profile.orange : profile.green)
+        : compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
+      dash: regionStyle ? (part[gender] === "Kvinnor" ? "8 4" : "none")
+        : compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length],
+      triangle: regionStyle && part[gender] === "Kvinnor"
     };
   }));
   const present = years.filter(year => series.some(line => Number.isFinite(line.raw.get(year))));
@@ -160,7 +172,7 @@ function makeSeries(data, config, controls, regions) {
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
     ranking: config.ranking,
-    baseYear, hasMissingBase
+    baseYear, hasMissingBase, compareRegions
   };
 }
 
@@ -239,8 +251,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
   const defaultComparison = config.comparison ?? "none";
   const schoolYear = config.periodType === "schoolYear";
-  const formatPeriod = year => schoolYear ? `${year - 1}/${year}` : String(year);
-  const periodLabel = observations.quarter ? "Kvartal" : schoolYear ? "Avgångsläsår" : "År";
+  const formatPeriod = year => config.fiveYearPeriods ? `${year - 4}–${year}`
+    : schoolYear ? `${year - 1}/${year}` : String(year);
+  const periodLabel = config.fiveYearPeriods ? "Femårsperiod"
+    : observations.quarter ? "Kvartal" : schoolYear ? "Avgångsläsår" : "År";
   const state = {
     region: defaultRegion,
     comparison: defaultComparison,
@@ -295,7 +309,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
     });
   });
   const comparisonOptions = [["none", "Ingen jämförelse"], ["level", "Nivå"]];
-  if (!config.uncertainty) comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
+  if (!config.uncertainty && config.seriesStyle !== "region") {
+    comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
+  }
   const comparisonField = !isGrouped && field(controlPanel, "Jämförelse med riket", comparisonOptions, state.comparison, value => {
     state.comparison = value;
     filterChanged();
@@ -501,7 +517,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
       return;
     }
     const isComparingDimension = state.values.includes(compareDimension);
-    comparisonField.wrapper.hidden = state.region === "00" || isComparingDimension || isMap || !regions["00"];
+    comparisonField.wrapper.hidden = state.region === "00" || isMap || !regions["00"] ||
+      (isComparingDimension && config.seriesStyle !== "region");
     comparisonField.input.value = state.comparison;
     if (geometry) {
       trendButton.setAttribute("aria-pressed", String(!isMap));
@@ -539,7 +556,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         ? "Välj en kommun för att visa dess tidsserie. Färgskalan är densamma för alla år."
         : "Välj en kommun för att visa dess tidsserie.";
     } else {
-      const geoLabel = model.series.length === 2 && !isComparingDimension
+      const geoLabel = model.compareRegions
         ? `${regions[state.region]} och riket` : regions[state.region];
       const categories = dimensions.map((dim, i) => state.values[i] === compareDimension
         ? dim.compare : categoryTitle(dim, state.values[i]));
@@ -599,9 +616,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
     } else {
       chart.focus(year);
     }
-    items.sort((a, b) => config.ranking
-      ? (a.value ?? Infinity) - (b.value ?? Infinity) || ordered(a.name, b.name)
-      : (b.value ?? -Infinity) - (a.value ?? -Infinity) || ordered(a.name, b.name));
+    if (isMap || !config.fixedLegend) {
+      items.sort((a, b) => config.ranking
+        ? (a.value ?? Infinity) - (b.value ?? Infinity) || ordered(a.name, b.name)
+        : (b.value ?? -Infinity) - (a.value ?? -Infinity) || ordered(a.name, b.name));
+    }
     rows.replaceChildren();
     for (const item of items) {
       const row = add(rows, "tr");

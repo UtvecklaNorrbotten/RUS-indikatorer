@@ -9,6 +9,10 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.2/2 Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/)
 - [1.2/3 Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/)
 - [1.2/5 Digitalt tillgängliggjorda detaljplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/)
+- [1.4/1 Medellivslängd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/1/)
+- [1.4/2 Föräldrapenning och VAB](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/) · [VAB direkt](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/vab/)
+- [1.4/3 Ohälsotalet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/3/)
+- [1.4/4 Unga som varken arbetar eller studerar](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/4/)
 - [2.1/1 Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/)
 - [2.1/2 Befolkningsutveckling efter ålder och kön](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/2/)
 - [2.1/4 Grundläggande högskolebehörighet efter gymnasiet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/4/)
@@ -43,8 +47,8 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 
 | Arbetsflöde | Indikatorer | Kontroll före hämtning |
 | --- | --- | --- |
-| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
-| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 1.4/1 och 1.4/3, 2.1/1–2, 2.1/4–5, 2.2/1–4, 2.2/6 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3, 1.4/2 och 1.4/4 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
 | [Digitala detaljplaner](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sammanställningen omfattar Norrbottens 14 kommuner och kräver inga API-nycklar. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
 | [Transportstyrelsen Strada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-strada.yml) | 4.3/3 | HTTP HEAD läser ETag för båda arbetsböckerna. Filerna hämtas om en version ändrats eller filversionen saknas. |
@@ -60,6 +64,10 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 1.2/2 Bostadsbestånd | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 Bostadsmarknadsläget | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
 | 1.2/5 Digitalt tillgängliggjorda detaljplaner | Digitala detaljplaner (underlag från NGP) | [JSON](1.2/5/data.json) |
+| 1.4/1 Medellivslängd | SCB, TAB4394 | [JSON](1.4/1/data.json) |
+| 1.4/2 Föräldrapenning och VAB | Kolada, N00942 och N00944 | [Föräldrapenning](1.4/2/data.json) · [VAB](1.4/2/vab/data.json) |
+| 1.4/3 Ohälsotalet | SCB, TAB1767 för kommun och TAB1768 för län | [JSON](1.4/3/data.json) |
+| 1.4/4 Unga som varken arbetar eller studerar | Kolada, N02797 | [JSON](1.4/4/data.json) |
 | 2.1/1 Rekryteringsläget | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |
 | 2.1/2 Befolkningsutveckling efter ålder och kön | SCB, TAB638 t.o.m. 2024 och TAB6776 från 2025 | [JSON](2.1/2/data.json) |
 | 2.1/4 Grundläggande högskolebehörighet efter gymnasiet | SCB, TAB1804 för kommun, TAB1807 för län och TAB1813 för riket | [JSON](2.1/4/data.json) |
@@ -116,6 +124,10 @@ För källan används sammanställningens senaste datadatum i riket. Årets sena
 SCB-flödet omfattar även 3.2/2 och 3.4/3. Ett uttag per år återanvänds i samma körning. Oförändrad SCB-metadata gör att datahämtningen hoppas över. [Tillväxtanalys](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-tillvaxtanalys.yml) har ett tunt källflöde till samma gemensamma körning, med veckovis hämtning eftersom källans API saknar giltig uppdateringstid. Det omfattar både nyföretagande och konkurser. [Svenskt Näringsliv](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-foretagsklimat.yml) hämtar publicerad totalranking veckovis och erbjuder CSV med källangivelse.
 
 [Källgranskning, metodbrott, kontrollvärden, provkörningar och definitioner](docs/fyra-foretags-yrkesindikatorer.md).
+
+## Hälsa och välmående
+
+[Power BI-original, källurval och kontroller för målbild 1.4](docs/malbild-1.4.md).
 
 ## Förhandsgranska och bädda in
 

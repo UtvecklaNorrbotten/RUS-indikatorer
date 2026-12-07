@@ -1,4 +1,255 @@
 {
+  "1.4/1": {
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "comparison": "level",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "dataset": "Medellivslangd",
+    "title": "Återstående medellivslängd vid födseln",
+    "description": "Beräknat på femårsperioder.",
+    "source": "SCB, Statistikdatabasen",
+    "sourceUrl": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__BE__BE0101__BE0101I/Medellivsl/",
+    "tableId": "TAB4394",
+    "measureCode": "000000NH",
+    "unit": "Ålder i år",
+    "fiveYearPeriods": true,
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "compare": "Kvinnor och män",
+        "default": "__compare",
+        "order": [
+          "Män",
+          "Kvinnor"
+        ]
+      }
+    ],
+    "note": "Årtalet på x-axeln är femårsperiodens sista år. Tabellen och CSV-filen visar hela femårsperioden."
+  },
+  "1.4/2": {
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "comparison": "level",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "dataset": "Foraldrapenning",
+    "title": "Kvinnors andel av föräldrapenning",
+    "source": "Kolada (N00942), Försäkringskassan",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N00942",
+    "tableId": "N00942",
+    "unit": "Andel dagar (%)",
+    "firstYear": 2010,
+    "dimensions": [],
+    "note": "Andel av samtliga uttagna nettodagar med föräldrapenning som tas ut av kvinnor.",
+    "relatedViews": [
+      {
+        "label": "Föräldrapenning",
+        "href": "./",
+        "active": true
+      },
+      {
+        "label": "VAB",
+        "href": "vab/"
+      }
+    ]
+  },
+  "1.4/2/vab": {
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "comparison": "level",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "dataset": "VAB",
+    "title": "Kvinnors andel av VAB",
+    "source": "Kolada (N00944), Försäkringskassan",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N00944",
+    "tableId": "N00944",
+    "unit": "Andel dagar (%)",
+    "firstYear": 2017,
+    "dimensions": [],
+    "note": "Andel av samtliga uttagna nettodagar med tillfällig föräldrapenning för vård av barn som tas ut av kvinnor.",
+    "relatedViews": [
+      {
+        "label": "Föräldrapenning",
+        "href": "../"
+      },
+      {
+        "label": "VAB",
+        "href": "./",
+        "active": true
+      }
+    ]
+  },
+  "1.4/3": {
+    "region": "25",
+    "regionCodes": [
+      "01",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "12",
+      "13",
+      "14",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "fixedLegend": true,
+    "dataset": "Ohalsotalet",
+    "comparison": "none",
+    "title": "Ohälsotalet",
+    "description": "Antal nettodagar per person och år, 20–64 år.",
+    "source": "SCB, kommuner (TAB1767)",
+    "sourceUrl": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__AA__AA0003__AA0003I/IntGr10Kom/",
+    "sources": [
+      {
+        "label": "SCB, län (TAB1768)",
+        "url": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__AA__AA0003__AA0003I/IntGr10LanKon/"
+      }
+    ],
+    "unit": "Nettodagar per person",
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "compare": "Kvinnor, män och totalt",
+        "compareIncludesTotal": true,
+        "default": "__compare",
+        "order": [
+          "Män",
+          "Kvinnor"
+        ],
+        "total": "Totalt",
+        "totalLabel": "Totalt"
+      }
+    ],
+    "note": "Ersättningsdagar från Försäkringskassan i förhållande till den folkbokförda befolkningen 20–64 år den 31 december. De första 14 dagarna som betalas av arbetsgivaren ingår inte."
+  },
+  "1.4/4": {
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "comparison": "level",
+    "seriesStyle": "region",
+    "fixedLegend": true,
+    "dataset": "Uvas",
+    "title": "Invånare 16–24 år som varken arbetar eller studerar",
+    "source": "Kolada (N02797), MUCF",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N02797",
+    "tableId": "N02797",
+    "unit": "Andel (%)",
+    "keepMissingPeriods": true,
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "compare": "Kvinnor och män",
+        "default": "__compare",
+        "order": [
+          "Män",
+          "Kvinnor"
+        ],
+        "total": "Totalt",
+        "totalLabel": "Totalt"
+      }
+    ],
+    "note": "Andel av alla invånare 16–24 år i respektive grupp som uppfyller UVAS-definitionen. Sekretessmarkerade uppgifter visas som luckor.",
+    "methodUrl": "https://www.mucf.se/rapporter-och-statistik/statistik-om-unga-som-varken-arbetar-eller-studerar"
+  },
   "3.1/1": {
     "map": "norrbotten-kommuner.json",
     "defaultView": "map",

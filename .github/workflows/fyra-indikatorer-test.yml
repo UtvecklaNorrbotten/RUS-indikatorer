@@ -3,6 +3,8 @@ name: Kontroll · företags- och yrkesindikatorer
 on:
   pull_request:
     paths:
+      - '1.4/**'
+      - 'tests/malbild-1-4-webb.py'
       - '3.1/1/**'
       - '3.1/3/**'
       - '3.2/2/**'
@@ -41,3 +43,5 @@ jobs:
         run: python tests/fyra-indikatorer-kallkontroll.py
       - name: Kontrollera desktop, mobil och CSV
         run: python tests/fyra-indikatorer-webb.py
+      - name: Kontrollera målbild 1.4 i en iframe
+        run: python tests/malbild-1-4-webb.py

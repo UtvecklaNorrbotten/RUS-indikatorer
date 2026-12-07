@@ -26,6 +26,8 @@ on:
       - 'r/malbilder/RUS_malbild_3.1.2.R'
       - 'r/malbilder/RUS_malbild_3.2.2.R'
       - 'r/malbilder/RUS_malbild_3.4.3.R'
+      - 'r/malbilder/RUS_malbild_1.4.1.R'
+      - 'r/malbilder/RUS_malbild_1.4.3.R'
 
 permissions:
   contents: write

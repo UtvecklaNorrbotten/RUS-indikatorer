@@ -247,7 +247,13 @@ export function lineChart(svg, onYear, onLeave) {
             stroke: line.color, "stroke-width": 1.4, "stroke-opacity": 0.75, fill: "none"
           });
         }
-        svgNode(group, "circle", { cx: x(year), cy: y(value), r: 2.7, fill: line.color });
+        const px = x(year);
+        const py = y(value);
+        if (line.triangle) {
+          svgNode(group, "path", { d: `M${px},${py - 4}l3.5,6h-7z`, fill: line.color });
+        } else {
+          svgNode(group, "circle", { cx: px, cy: py, r: 2.7, fill: line.color });
+        }
       }
       if (!valueLabels) svgNode(group, "path", {
         d: segments.join(" "), fill: "none", stroke: line.color,

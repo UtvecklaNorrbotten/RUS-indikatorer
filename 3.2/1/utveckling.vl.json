@@ -1,0 +1,115 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": "container",
+  "data": {"name": "dataset"},
+  "title": {
+    "text": "Utvecklingen av branschbredd",
+    "anchor": "start",
+    "font": "Segoe UI",
+    "fontSize": 24,
+    "fontWeight": "bold",
+    "color": "#252423",
+    "offset": 50
+  },
+  "config": {
+    "background": "#F8F9F6",
+    "view": {
+      "fill": "#F8F9F6",
+      "stroke": "transparent"
+    },
+    "font": "Segoe UI",
+    "axis": {
+      "labelFont": "Segoe UI",
+      "labelFontWeight": "bold",
+      "labelFontSize": 19,
+      "titleFont": "Segoe UI",
+      "titleFontWeight": "bold",
+      "titleFontSize": 19,
+      "gridColor": "#D9D9D9",
+      "gridOpacity": 0.35,
+      "gridWidth": 0.7,
+      "domain": false,
+      "ticks": false
+    },
+    "legend": {
+      "labelFont": "Segoe UI",
+      "labelFontWeight": "bold",
+      "labelFontSize": 20,
+      "titleFont": "Segoe UI",
+      "titleFontWeight": "bold",
+      "titleFontSize": 20
+    },
+    "title": {
+      "font": "Segoe UI",
+      "fontWeight": "bold",
+      "fontSize": 24
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontWeight": "bold",
+      "fontSize": 19
+    }
+  },
+  "transform": [
+    {
+      "filter": "datum.Region_kort !== 'Riket'"
+    }
+  ],
+  "mark": {
+    "type": "line",
+    "point": {
+      "filled": true,
+      "size": 80
+    },
+    "strokeWidth": 3
+  },
+  "encoding": {
+    "x": {
+      "field": "Ar",
+      "type": "ordinal",
+      "axis": {
+        "title": "År",
+        "labelAngle": 0
+      }
+    },
+    "y": {
+      "field": "Varde",
+      "type": "quantitative",
+      "scale": {
+        "domain": [0, 100],
+        "nice": false
+      },
+      "axis": {
+        "title": "Branschbredd, andel (%)",
+        "tickCount": 6,
+        "grid": true
+      }
+    },
+    "color": {
+      "field": "Region_kort",
+      "type": "nominal",
+      "legend": {
+        "title": "Geografi"
+      }
+    },
+    "tooltip": [
+      {
+        "field": "Region_kort",
+        "type": "nominal",
+        "title": "Region"
+      },
+      {
+        "field": "Ar",
+        "type": "ordinal",
+        "title": "År"
+      },
+      {
+        "field": "Varde",
+        "type": "quantitative",
+        "title": "Branschbredd (%)",
+        "format": ".1f"
+      }
+    ]
+  }
+}

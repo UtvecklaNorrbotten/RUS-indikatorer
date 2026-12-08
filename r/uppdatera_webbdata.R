@@ -134,7 +134,7 @@ if ("scb" %in% kallor) {
                              "r/hamta_bas_yrken.R", ".github/workflows/webbdata.yml"))
 }
 datafalt <- c("dataset", "regionCodes", "periodType", "dimensions", "uncertainty",
-              "tableId", "measureCode")
+              "tableId", "measureCode", "extraValue")
 
 misslyckade <- oforandrade <- hamtade <- character()
 for (sida in names(indikatorer)) {

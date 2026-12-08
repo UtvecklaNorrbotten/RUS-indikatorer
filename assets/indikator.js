@@ -78,8 +78,8 @@ function readData(config, data) {
       const parts = config.dimensions.map((dim, i) => data.dimensions[dim.field][series[i]]);
       return [JSON.stringify([code, ...parts]), series.slice(dimensions.length)];
     }));
-    const get = (year, code, parts, margin = false) =>
-      values.get(JSON.stringify([code, ...parts]))?.[Number(margin)]?.[positions.get(year)];
+    const get = (year, code, parts, extra = false) =>
+      values.get(JSON.stringify([code, ...parts]))?.[Number(extra)]?.[positions.get(year)];
     const available = new Map();
     if (config.availableFilters) {
       for (const [key, [observations]] of values) {
@@ -247,6 +247,48 @@ function setupEmbed(root, footer) {
   }).observe(root);
 }
 
+function downloadControls(parent, exportChart, exportData) {
+  const downloadMenu = add(parent, "details", "", "download-menu");
+  const downloadToggle = add(downloadMenu, "summary", "Ladda ned");
+  const downloadOptions = add(downloadMenu, "div", "", "download-options");
+  const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
+    closeDownloads();
+    exportChart();
+  }, "download-option");
+  button(downloadOptions, "Valda data (CSV)", () => {
+    closeDownloads();
+    exportData();
+  }, "download-option");
+
+  function closeDownloads() {
+    downloadMenu.open = false;
+    downloadToggle.focus({ preventScroll: true });
+  }
+
+  downloadMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && downloadMenu.open) {
+      event.preventDefault();
+      closeDownloads();
+    }
+  });
+  downloadMenu.addEventListener("focusout", event => {
+    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) downloadMenu.open = false;
+  });
+  document.addEventListener("pointerdown", event => {
+    if (downloadMenu.open && !downloadMenu.contains(event.target)) downloadMenu.open = false;
+  });
+
+  return svgButton;
+}
+
+function downloadCsv(records, id) {
+  const csv = records.map(record => record.map(value => {
+    const str = typeof value === "number" ? String(value).replace(".", ",") : String(value ?? "");
+    return `"${str.replaceAll('"', '""')}"`;
+  }).join(";")).join("\r\n");
+  download("\uFEFF" + csv, "text/csv;charset=utf-8", `RUS-${id}.csv`);
+}
+
 function parsePage(root, config, data, geometry, id, section = false) {
   const { regions } = data;
   const { rounding } = config;
@@ -408,35 +450,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
   const footer = add(root, "footer");
-  const downloadMenu = add(plotHeader, "details", "", "download-menu");
-  const downloadToggle = add(downloadMenu, "summary", "Ladda ned");
-  const downloadOptions = add(downloadMenu, "div", "", "download-options");
-  const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
-    closeDownloads();
-    exportChart();
-  }, "download-option");
-  button(downloadOptions, "Valda data (CSV)", () => {
-    closeDownloads();
-    exportData();
-  }, "download-option");
-
-  function closeDownloads() {
-    downloadMenu.open = false;
-    downloadToggle.focus({ preventScroll: true });
-  }
-
-  downloadMenu.addEventListener("keydown", event => {
-    if (event.key === "Escape" && downloadMenu.open) {
-      event.preventDefault();
-      closeDownloads();
-    }
-  });
-  downloadMenu.addEventListener("focusout", event => {
-    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) downloadMenu.open = false;
-  });
-  document.addEventListener("pointerdown", event => {
-    if (downloadMenu.open && !downloadMenu.contains(event.target)) downloadMenu.open = false;
-  });
+  const svgButton = downloadControls(plotHeader, exportChart, exportData);
 
   const updated = /^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "") ? data.updated : null;
   const meta = add(footer, "p", "", "metadata");
@@ -747,11 +761,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       records.push(record);
     }
 
-    const csv = records.map(record => record.map(value => {
-      const str = typeof value === "number" ? String(value).replace(".", ",") : String(value ?? "");
-      return `"${str.replaceAll('"', '""')}"`;
-    }).join(";")).join("\r\n");
-    download("\uFEFF" + csv, "text/csv;charset=utf-8", `RUS-${id}.csv`);
+    downloadCsv(records, id);
   }
 
   async function exportChart() {
@@ -879,7 +889,12 @@ try {
     const data = await response.json();
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
-    if (config.charts) renderCharts(root, config, data, geometry, id);
+    if (config.powerBiView) {
+      const { renderPowerBiPage } = await import("./powerbi.js?v=1");
+      await renderPowerBiPage(root, config, data, id, {
+        add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
+      });
+    } else if (config.charts) renderCharts(root, config, data, geometry, id);
     else parsePage(root, config, data, geometry, id);
   }
 } catch (error) {

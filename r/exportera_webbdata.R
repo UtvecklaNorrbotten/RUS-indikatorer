@@ -6,7 +6,9 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
   tidkolumn <- if (kvartal) "Period" else "Ar"
   marginal <- isTRUE(installningar$uncertainty)
   nycklar <- c(tidkolumn, "Regionkod", dimensioner)
-  krav <- c(nycklar, "Region", "Varde", if (marginal) "Marginal")
+  extra_varde <- installningar$extraValue
+  stopifnot(is.null(extra_varde) || !marginal)
+  krav <- c(nycklar, "Region", "Varde", if (marginal) "Marginal", extra_varde)
   if (!all(krav %in% names(data))) {
     stop("Saknade kolumner i ", dataset, ": ", paste(setdiff(krav, names(data)), collapse = ", "))
   }
@@ -26,6 +28,7 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
       any(!nzchar(as.character(regioner$Region))) ||
       anyDuplicated(df[nycklar]) || !giltiga_tider ||
       !is.numeric(df$Varde) || any(is.infinite(df$Varde)) ||
+      (!is.null(extra_varde) && (!is.numeric(df[[extra_varde]]) || any(is.infinite(df[[extra_varde]])))) ||
       (marginal && (!is.numeric(df$Marginal) ||
         any(!is.na(df$Marginal) & (!is.finite(df$Marginal) | df$Marginal < 0))))) {
     stop("Oväntade geografier, perioder, dubbletter eller ogiltiga värden i ", dataset, ".")
@@ -50,16 +53,17 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
     position <- match(tider[rader], perioder)
     varden <- rep(NA_real_, length(perioder))
     varden[position] <- df$Varde[rader]
-    osakerhet <- NULL
-    if (marginal) {
-      osakerhet <- rep(NA_real_, length(perioder))
-      osakerhet[position] <- df$Marginal[rader]
+    extrakolumn <- if (marginal) "Marginal" else extra_varde
+    extra <- NULL
+    if (!is.null(extrakolumn)) {
+      extra <- rep(NA_real_, length(perioder))
+      extra[position] <- df[[extrakolumn]][rader]
     }
     c(
       list(df$Regionkod[[forsta_rad]]),
       unname(lapply(kategorikoder, function(x) x[[forsta_rad]])),
       list(I(varden)),
-      if (marginal) list(I(osakerhet))
+      if (!is.null(extra)) list(I(extra))
     )
   })
   c(list(

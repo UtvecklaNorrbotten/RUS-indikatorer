@@ -291,3 +291,41 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
 .grouped-bars :is(th, td) { padding: 7px 4px; }
 .grouped-bars thead th { font-weight: 500; text-align: right; white-space: nowrap; }
 .grouped-bars thead th:first-child { text-align: left; }
+
+.powerbi-page {
+  padding-block-start: 14px;
+  --body-font: "Segoe UI", Arial, sans-serif;
+  --heading-font: "Segoe UI", Arial, sans-serif;
+}
+.powerbi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.powerbi-subtitle { color: #605e5c; font-weight: 600; }
+.powerbi-geography { min-width: 0; }
+.powerbi-legend { display: flex; flex-wrap: wrap; gap: 0 12px; margin-block: 6px; }
+.powerbi-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  padding: 3px 4px;
+  font-size: var(--small-size);
+  text-align: left;
+}
+.powerbi-legend-item[aria-pressed="false"] { text-decoration: line-through; opacity: .65; }
+.powerbi-swatch { flex: 0 0 11px; height: 11px; border-radius: 50%; }
+.powerbi-plots { display: grid; gap: 5px; margin-block-start: 7px; }
+.powerbi-scroll { min-width: 0; overflow-x: auto; }
+.powerbi-chart.vega-embed { display: block; width: 100%; }
+.powerbi-chart > svg { display: block; }
+.powerbi-top:has(.powerbi-geography) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px) auto;
+}
+@media (max-width: 700px) {
+  .powerbi-top:has(.powerbi-geography) { grid-template-columns: minmax(0, 1fr) auto; }
+  .powerbi-top > .powerbi-geography { grid-row: 2; grid-column: 1 / -1; max-width: 290px; }
+}
+@media (max-width: 560px) {
+  .powerbi-legend { display: grid; justify-items: start; gap: 0; }
+}

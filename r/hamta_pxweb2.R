@@ -60,3 +60,32 @@ lagg_till_pxweb2_metadata <- function(df, tabeller) {
   )
   df
 }
+
+
+# ---- Hitta efterföljande årstabeller inom samma statistiktabell ----
+
+pxweb2_arstabeller <- local({
+  sparade <- new.env(parent = emptyenv())
+
+  function(sokord, prefix, forsta_tabell) {
+    if (exists(forsta_tabell, envir = sparade, inherits = FALSE)) {
+      return(sparade[[forsta_tabell]])
+    }
+
+    katalog <- httr2::request(scb_api) |>
+      httr2::req_url_query(lang = "sv", query = sokord, pageSize = 100L) |>
+      httr2::req_retry(max_tries = 3) |>
+      httr2::req_timeout(30) |>
+      httr2::req_perform() |>
+      httr2::resp_body_json(simplifyVector = TRUE)
+    tabeller <- katalog$tables
+    stopifnot(is.data.frame(tabeller), katalog$page$totalPages == 1L)
+
+    matchar <- startsWith(tabeller$label, prefix) &
+      grepl("^[0-9]{4}$", tabeller$lastPeriod) & tabeller$lastPeriod >= "2025"
+    arstabeller <- tabeller[matchar, ]
+    stopifnot(forsta_tabell %in% arstabeller$id)
+    sparade[[forsta_tabell]] <- arstabeller[order(arstabeller$updated, decreasing = TRUE), ]
+    sparade[[forsta_tabell]]
+  }
+})

@@ -1,0 +1,348 @@
+import { download, svgNode } from "./diagram.js?v=11";
+
+const background = "#F8F9F6";
+const font = "Segoe UI, Arial, sans-serif";
+const powerBiColors = ["#118DFF", "#12239E", "#E66C37", "#6B007B", "#E044A7", "#744EC2"];
+const locale = { decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", " kr"] };
+const byName = (a, b) => a.localeCompare(b, "sv");
+
+function selection(fields, name) {
+  return { name, select: { type: "point", fields, toggle: "true", clear: "dblclick, keydown[event.key === 'Escape']" } };
+}
+
+function selectedOpacity(name) {
+  return { condition: { param: name, value: 1 }, value: 0.25 };
+}
+
+function wasteSpec(rows, years, unit) {
+  const sums = new Map();
+  for (const { Region_kort, Varde } of rows) {
+    sums.set(Region_kort, (sums.get(Region_kort) ?? 0) + (Varde ?? 0));
+  }
+  const names = [...sums.keys()].sort((a, b) => sums.get(b) - sums.get(a) || byName(a, b));
+  const originalColors = { 2022: "#253F8E", 2023: "#DB6962", 2024: "#F5C55C" };
+  return {
+    height: 427,
+    params: [selection(["Region_kort", "Ar"], "stapel")],
+    mark: { type: "bar", cursor: "pointer" },
+    encoding: {
+      x: { field: "Region_kort", type: "nominal", sort: names, scale: { domain: names },
+        axis: { title: "Kommun", labelAngle: -35, labelPadding: 8, labelLimit: 135 } },
+      xOffset: { field: "Ar", sort: years, scale: { domain: years } },
+      y: { field: "Varde", type: "quantitative", axis: { title: unit, tickCount: 6 }, scale: { zero: true } },
+      color: { field: "Ar", type: "nominal",
+        scale: { domain: years, range: years.map((year, i) => originalColors[year] ?? powerBiColors[i]) },
+        legend: { title: "År", orient: "top", symbolType: "square" } },
+      opacity: selectedOpacity("stapel"),
+      tooltip: [
+        { field: "Region", title: "Kommun" },
+        { field: "Ar", title: "År", type: "ordinal" },
+        { field: "Varde", title: unit, type: "quantitative", format: ",.2~f" }
+      ]
+    }
+  };
+}
+
+function migrationSpec(sex, types, unit, years) {
+  return {
+    height: 265,
+    title: { text: `Inflyttningar ${sex.toLowerCase()}`, anchor: "start" },
+    encoding: {
+      x: { field: "Ar", type: "quantitative",
+        scale: { zero: false, nice: false },
+        axis: { title: "År", format: "d", labelOverlap: "greedy",
+          values: years.filter(year => year % 5 === 0 || year === years.at(-1)) } },
+      y: { field: "Varde", type: "quantitative", stack: "zero", scale: { zero: true },
+        axis: { title: unit, tickCount: 5 } },
+      color: { field: "Variabel", type: "nominal",
+        scale: { domain: types, range: powerBiColors.slice(0, types.length) }, legend: null },
+      order: { field: "Ordning", type: "quantitative", sort: "ascending" }
+    },
+    layer: [
+      { mark: { type: "area", fillOpacity: 0.42, line: { strokeWidth: 2.4 } } },
+      {
+        params: [{ name: "punkt", select: { type: "point", on: "pointerover, click", clear: "pointerout",
+          fields: ["Ar", "Variabel"], toggle: false } }],
+        mark: { type: "point", filled: true, size: 125 },
+        encoding: {
+          opacity: { condition: { param: "punkt", empty: false, value: 1 }, value: 0 },
+          tooltip: [
+            { field: "Ar", type: "ordinal", title: "År" },
+            { field: "Variabel", title: "Typ av inflyttning" },
+            { field: "Varde", type: "quantitative", title: unit, format: ",.2~f" },
+            { field: "Antal", type: "quantitative", title: "Antal", format: ",d" }
+          ]
+        }
+      }
+    ]
+  };
+}
+
+async function makeChart(scroller, spec, rows, { minimumWidth = 0 } = {}) {
+  const { vegaEmbed, vega } = window;
+  if (!vegaEmbed) throw new Error("Diagrammotorn kunde inte laddas.");
+  const anchor = document.createElement("div");
+  anchor.className = "powerbi-chart";
+  anchor.style.minWidth = `${minimumWidth}px`;
+  scroller.append(anchor);
+  if (minimumWidth) {
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-label", "Diagram med horisontell rullning vid behov");
+  }
+
+  const width = Math.floor(anchor.getBoundingClientRect().width);
+  const labelSize = width < 600 ? 12 : width < 900 ? 14 : 16;
+  const config = spec.config ?? {};
+  const viewSpec = {
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    ...spec,
+    width,
+    autosize: { type: "fit", contains: "padding", resize: true },
+    data: { name: "dataset", values: rows },
+    config: {
+      ...config, background, font, view: { ...config.view, stroke: null },
+      axis: {
+        gridColor: "#D9D9D9", gridOpacity: 0.35, domain: false, ticks: false, ...config.axis,
+        labelFont: font, labelFontSize: labelSize, titleFont: font, titleFontSize: labelSize
+      },
+      legend: { ...config.legend, labelFont: font, labelFontSize: labelSize, titleFontSize: labelSize },
+      title: { ...config.title, font, fontSize: Math.min(20, labelSize + 4) },
+      text: { ...config.text, font }
+    }
+  };
+  const { view } = await vegaEmbed(anchor, viewSpec, { renderer: "svg", actions: false, formatLocale: locale, defaultStyle: true });
+  let currentWidth = width;
+  new ResizeObserver(() => {
+    const nextWidth = Math.floor(anchor.getBoundingClientRect().width);
+    if (nextWidth > 0 && nextWidth !== currentWidth) {
+      currentWidth = nextWidth;
+      view.width(nextWidth).runAsync();
+    }
+  }).observe(anchor);
+
+  return {
+    show(values) {
+      return view.change("dataset", vega.changeset().remove(() => true).insert(values)).runAsync();
+    },
+    svg() { return view.toSVG(); }
+  };
+}
+
+export async function renderPowerBiPage(root, config, data, id, ui) {
+  const { add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button } = ui;
+  const { years, dimensions, get } = readData(config, data);
+  const { regions } = data;
+  const codes = Object.keys(regions);
+  const view = config.powerBiView;
+  const migration = view === "inflyttning";
+  const breadth = view === "branschbredd";
+  const url = new URL(location.href);
+  const history = breadth && url.searchParams.get("diagram") === "utveckling";
+  const shortName = code => code === "25" ? "Norrbotten" : regions[code];
+  const types = migration ? dimensions[1].parts : [];
+  const sexes = migration ? dimensions[0].parts : [];
+  const geographyName = code => migration ? regions[code] : shortName(code);
+  const options = codes.sort((a, b) => byName(geographyName(a), geographyName(b)))
+    .map(code => [code, geographyName(code)]);
+  let shownTypes = new Set(types);
+  let region = config.region;
+  let charts = [];
+  let downloadRows = [];
+
+  root.replaceChildren();
+  root.classList.add("powerbi-page");
+  const header = add(root, "header");
+  const top = add(header, "div", "", "powerbi-top");
+  const title = history ? "Utvecklingen av branschbredd"
+    : view === "avfall" ? "Mängd kommunalt avfall till deponi" : config.title;
+  document.title = `${title} – RUS-indikatorer`;
+  const heading = add(top, "div");
+  add(heading, "h1", title);
+  const subtitle = breadth && !history && add(heading, "p", "", "powerbi-subtitle");
+  if (history || migration) {
+    const control = add(top, "div", "", "powerbi-geography");
+    field(control, "Välj geografi", history ? [["", "Alla geografier"], ...options] : options,
+      region, code => {
+        region = code;
+        update().catch(showError);
+      });
+  }
+  const svgButton = downloadControls(top, exportCharts, exportData);
+  svgButton.disabled = true;
+
+  if (breadth) {
+    const nav = add(header, "nav", "", "series-navigation");
+    nav.setAttribute("aria-label", "Välj diagram");
+    for (const [label, selected] of [["Branschbredd", !history], ["Utveckling över tid", history]]) {
+      const navUrl = new URL(url);
+      if (label === "Branschbredd") navUrl.searchParams.delete("diagram");
+      else navUrl.searchParams.set("diagram", "utveckling");
+      const anchor = add(nav, "a", label);
+      anchor.href = navUrl;
+      if (selected) anchor.setAttribute("aria-current", "page");
+    }
+  }
+  const legend = migration && add(root, "div", "", "powerbi-legend");
+  if (legend) {
+    legend.setAttribute("aria-label", "Typ av inflyttning");
+    legend.setAttribute("role", "group");
+    for (const [i, type] of types.entries()) {
+      const item = button(legend, "", () => {
+        if (shownTypes.size === 1 && shownTypes.has(type)) {
+          shownTypes = new Set(types);
+        } else {
+          if (shownTypes.has(type)) shownTypes.delete(type);
+          else shownTypes.add(type);
+        }
+        for (const item of legend.children) {
+          item.setAttribute("aria-pressed", String(shownTypes.has(item.dataset.type)));
+        }
+        update().catch(showError);
+      }, "powerbi-legend-item");
+      item.dataset.type = type;
+      item.setAttribute("aria-pressed", "true");
+      const swatch = add(item, "span", "", "powerbi-swatch");
+      swatch.style.backgroundColor = powerBiColors[i];
+      add(item, "span", type);
+    }
+  }
+
+  const plots = add(root, "div", "", "powerbi-plots");
+  const status = add(plots, "p", "Laddar diagram …");
+  status.setAttribute("role", "status");
+  const footer = add(root, "footer");
+  const source = add(footer, "p", "Källa: ", "metadata");
+  link(source, config.source, config.sourceUrl);
+  for (const item of config.sources ?? []) {
+    source.append(" · ");
+    link(source, item.label, item.url);
+  }
+  const updated = /^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "") ? data.updated : null;
+  if (updated) source.append(`. Statistiken uppdaterades senast ${updated}.`);
+  add(footer, "p", config.note, "metadata");
+  if (config.methodInfo) addMethodInfo(footer, config.methodInfo, id);
+  setupEmbed(root, footer);
+
+  function row(year, code, parts) {
+    return {
+      Ar: year,
+      Regionkod: code,
+      Region: regions[code],
+      Region_kort: shortName(code),
+      Typ: code.length === 2 ? "Län" : "Kommun",
+      Varde: get(year, code, parts, migration) ?? null,
+      ...(migration && {
+        Kon: parts[0], Variabel: parts[1], Ordning: types.indexOf(parts[1]),
+        Antal: get(year, code, parts) ?? null
+      })
+    };
+  }
+
+  const generalRows = migration ? [] : years.flatMap(year => codes.map(code => row(year, code, [])));
+  const availableYears = years.filter(year => generalRows.some(item => item.Ar === year && Number.isFinite(item.Varde)));
+  const shownYears = availableYears.slice(breadth ? -1 : -3);
+  const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
+  const migrationRows = () => sexes.map(sex => years.flatMap(year =>
+    types.map(type => row(year, region, [sex, type])).filter(item => shownTypes.has(item.Variabel))));
+
+  async function update() {
+    if (!charts.length) return;
+    if (history) {
+      downloadRows = generalRows.filter(item => !region || item.Regionkod === region);
+      await charts[0].show(downloadRows);
+    } else if (migration) {
+      const rows = migrationRows();
+      downloadRows = rows.flat();
+      await Promise.all(charts.map((chart, i) => chart.show(rows[i])));
+    }
+  }
+
+  function showError(error) {
+    status.hidden = false;
+    status.textContent = "Diagrammet kunde inte visas. Ladda om sidan för att försöka igen.";
+    console.error(error);
+  }
+
+  function exportData() {
+    if (!downloadRows.length) return;
+    const labels = ["År", "Regionkod", "Region"];
+    if (migration) labels.push("Kön", "Typ av inflyttning", "Antal inflyttningar");
+    labels.push(config.unit);
+    downloadCsv([labels, ...downloadRows.map(item => [
+      item.Ar, item.Regionkod, item.Region, ...(migration ? [item.Kon, item.Variabel, item.Antal] : []), item.Varde
+    ])], history ? `${id}-utveckling` : id);
+  }
+
+  async function exportCharts() {
+    try {
+      const documents = await Promise.all(charts.map(async chart =>
+        new DOMParser().parseFromString(await chart.svg(), "image/svg+xml").documentElement));
+      const sizes = documents.map(svg => svg.getAttribute("viewBox").split(" ").slice(2).map(Number));
+      const width = Math.max(360, ...sizes.map(([w]) => w));
+      const height = 80 + sizes.reduce((sum, [, h]) => sum + h, 0) + (migration ? 26 * types.length : 0);
+      const exported = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      exported.setAttribute("width", width);
+      exported.setAttribute("height", height);
+      exported.setAttribute("font-family", font);
+      svgNode(exported, "rect", { width, height, fill: background });
+      svgNode(exported, "text", { x: 8, y: 27, "font-size": 21, "font-weight": 700 }, title);
+      svgNode(exported, "text", { x: 8, y: 51, "font-size": 14 },
+        migration || history ? (regions[region] ?? "Alla geografier") : subtitle?.textContent ?? "");
+      let y = 60;
+      for (const [i, type] of types.entries()) {
+        if (!shownTypes.has(type)) continue;
+        svgNode(exported, "rect", { x: 8, y: y + 5, width: 10, height: 10, fill: powerBiColors[i] });
+        svgNode(exported, "text", { x: 25, y: y + 16, "font-size": 13 }, type);
+        y += 26;
+      }
+      for (const [index, svg] of documents.entries()) {
+        svg.setAttribute("y", y);
+        exported.append(svg);
+        y += sizes[index][1];
+      }
+      svgNode(exported, "text", { x: 8, y: height - 5, "font-size": 13 }, `Källa: ${config.source}`);
+      download(new XMLSerializer().serializeToString(exported), "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  const plot = () => add(plots, "div", "", "powerbi-scroll");
+  if (migration) {
+    const rows = migrationRows();
+    charts = await Promise.all(sexes.map((sex, i) =>
+      makeChart(plot(), migrationSpec(sex, types, config.unit, years), rows[i])));
+  } else if (breadth) {
+    const spec = await load(new URL(history ? "utveckling.vl.json" : "branschbredd.vl.json", document.baseURI));
+    // Sidrubriken och datauppdateringen sköts av samma HTML-komponent som för övriga indikatorer.
+    delete spec.title;
+    spec.height = history ? 405 : 445;
+    if (!history) {
+      subtitle.textContent = `År ${shownYears[0]}`;
+      const bars = spec.layer[0];
+      bars.params = [selection(["Region_kort"], "stapel")];
+      bars.encoding.opacity = selectedOpacity("stapel");
+      bars.mark.cursor = "pointer";
+      bars.encoding.x.axis.labelOffset = 0;
+      bars.encoding.x.axis.labelLimit = 120;
+      const names = [...latestRows].sort((a, b) => (b.Varde ?? -Infinity) - (a.Varde ?? -Infinity) ||
+        byName(a.Region_kort, b.Region_kort)).map(item => item.Region_kort);
+      for (const layer of spec.layer) layer.encoding.x.sort = names;
+      spec.layer[1].mark.fontSize = 14;
+      spec.layer[1].encoding.opacity = selectedOpacity("stapel");
+    } else {
+      spec.encoding.x.axis.labelOverlap = "greedy";
+      spec.encoding.color.legend = { ...spec.encoding.color.legend, orient: "top", columns: 3, labelLimit: 118 };
+    }
+    downloadRows = history ? generalRows.filter(item => !region || item.Regionkod === region) : latestRows;
+    charts = [await makeChart(plot(), spec, downloadRows, { minimumWidth: history ? 0 : 680 })];
+  } else {
+    downloadRows = latestRows;
+    charts = [await makeChart(plot(), wasteSpec(latestRows, shownYears, config.unit), latestRows, { minimumWidth: 680 })];
+  }
+
+  await update();
+  svgButton.disabled = false;
+  status.hidden = true;
+}

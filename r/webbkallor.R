@@ -27,15 +27,18 @@ webbkallor <- list(
     "2.3/1" = "RUS_malbild_2.3.1.R",
     "2.3/3" = "RUS_malbild_2.3.3.R",
     "2.3/4" = "RUS_malbild_2.3.4.R",
+    "2.4/1" = c("RUS_malbild_2.4.1.R", "TAB4693", "TAB638", "inflyttning"),
     "3.1/2" = "RUS_malbild_3.1.2.R"
   ),
   kolada = list(
     "1.2/3" = "RUS_malbild_1.2_3.R",
+    "1.2/6" = "RUS_malbild_1.2.6_3.2.1.R",
     "1.4/2" = "RUS_malbild_1.4_kolada.R",
     "1.4/2/vab" = "RUS_malbild_1.4_kolada.R",
     "1.4/4" = "RUS_malbild_1.4_kolada.R",
     "2.2/5" = "RUS_malbild_2_kolada.R",
-    "2.3/2" = "RUS_malbild_2_kolada.R"
+    "2.3/2" = "RUS_malbild_2_kolada.R",
+    "3.2/1" = "RUS_malbild_1.2.6_3.2.1.R"
   ),
   ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),
   smhi = list("4.3/2" = "RUS_malbild_4.3_2.R"),
@@ -58,6 +61,11 @@ las_kallversion <- function(kalla, skriptinfo, installningar) {
     tabeller <- c(installningar$tableId, skriptinfo[-1L])
     if ("folkmangd" %in% tabeller) {
       tabeller <- c(setdiff(tabeller, "folkmangd"), "TAB638", folkmangdens_arstabeller()$id)
+    }
+    if ("inflyttning" %in% tabeller) {
+      tabeller <- c(setdiff(tabeller, "inflyttning"),
+                    pxweb2_arstabeller("Flyttningar", "Flyttningar efter födelseregion, region, ålder och kön.", "TAB6657")$id,
+                    pxweb2_arstabeller("civilstånd", "Folkmängden efter region, civilstånd, ålder och kön.", "TAB5557")$id)
     }
     tabeller <- sort(unique(tabeller))
     stopifnot(length(tabeller) > 0L)

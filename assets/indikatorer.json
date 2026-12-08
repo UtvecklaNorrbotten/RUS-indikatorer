@@ -1,4 +1,32 @@
 {
+  "1.2/6": {
+    "dataset": "Avfall",
+    "title": "Kommunalt avfall till deponi",
+    "powerBiView": "avfall",
+    "tableId": "U07519",
+    "firstYear": 2018,
+    "unit": "Kg per invånare (justerat)",
+    "source": "Kolada (U07519), Avfall Sverige",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=U07519",
+    "note": "Måttet omfattar grovavfall till deponi och bland annat visst farligt avfall inom kommunernas avfallsansvar. Invånarantalet justeras för fritidshus, gästnätter och pendling.",
+    "regionCodes": [
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "dimensions": []
+  },
   "1.4/1": {
     "region": "25",
     "regionCodes": [
@@ -379,6 +407,36 @@
         "active": true
       }
     ]
+  },
+  "3.2/1": {
+    "dataset": "Branschbredd",
+    "title": "Branschbredd",
+    "powerBiView": "branschbredd",
+    "tableId": "N45702",
+    "region": "25",
+    "firstYear": 2015,
+    "unit": "Branschbredd, andel (%)",
+    "source": "Kolada (N45702), SCB",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N45702",
+    "note": "Andel branscher i SNI 2007 på femsiffernivå med minst ett arbetsställe och minst en sysselsatt med branschens SNI-kod i geografin. SCB:s underlag bytte från RAMS till BAS 2022, vilket kan påverka jämförelser över tid.",
+    "regionCodes": [
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "dimensions": []
   },
   "3.2/2": {
     "map": "norrbotten-kommuner.json",
@@ -1222,6 +1280,66 @@
     "keepMissingPeriods": true,
     "seriesBreaks": [
       2024
+    ]
+  },
+  "2.4/1": {
+    "dataset": "Inflyttning_kommun_län_riket",
+    "title": "Inflyttning per 1 000 invånare",
+    "powerBiView": "inflyttning",
+    "region": "25",
+    "unit": "Antal per 1 000 invånare",
+    "extraValue": "Varde_per_1000",
+    "source": "SCB, TAB4693 (2002–2024)",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB4693",
+    "sources": [
+      {
+        "label": "TAB6657 (från 2025)",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB6657"
+      }
+    ],
+    "note": "Antal inflyttningar under året per 1 000 invånare i samma geografi och kön den 31 december. Flytt inom en kommun ingår inte. För länet visas inflyttning från övriga län och utlandet. För riket visas inflyttning från utlandet.",
+    "methodInfo": {
+      "label": "Slumpmässig osäkerhet från 2025",
+      "text": "SCB använder Cell Key Method (CKM) för att skydda enskilda personer. Publicerade totaler kan skilja sig från summan av sina delar."
+    },
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "dimensions": [
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Totalt",
+        "order": [
+          "Män",
+          "Kvinnor"
+        ]
+      },
+      {
+        "field": "Variabel",
+        "label": "Typ av inflyttning",
+        "order": [
+          "Inflyttningar från kommuner inom länet",
+          "Inflyttningar från övriga län",
+          "Utrikes inflyttningar"
+        ]
+      }
     ]
   },
   "3.1/2": {

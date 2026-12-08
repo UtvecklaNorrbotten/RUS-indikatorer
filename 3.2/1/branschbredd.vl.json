@@ -1,0 +1,129 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": "container",
+  "data": {"name": "dataset"},
+  "title": {
+    "text": "Branschbredd",
+    "subtitle": {
+      "expr": "'År ' + extent(pluck(data('dataset'), 'Ar'))[1]"
+    },
+    "anchor": "start",
+    "font": "Segoe UI",
+    "fontSize": 24,
+    "fontWeight": "bold",
+    "color": "#252423",
+    "subtitleFont": "Segoe UI",
+    "subtitleFontSize": 19,
+    "subtitleFontWeight": "bold",
+    "subtitleColor": "#666",
+    "subtitlePadding": 8,
+    "offset": 20
+  },
+  "config": {
+    "background": "#F8F9F6",
+    "view": {
+      "fill": "#F8F9F6",
+      "stroke": "transparent"
+    },
+    "font": "Segoe UI",
+    "axis": {
+      "labelFont": "Segoe UI",
+      "labelFontWeight": "bold",
+      "labelFontSize": 19,
+      "titleFont": "Segoe UI",
+      "titleFontWeight": "bold",
+      "titleFontSize": 19,
+      "gridColor": "#D9D9D9",
+      "gridOpacity": 0.35,
+      "gridWidth": 0.7,
+      "domain": false,
+      "ticks": false
+    },
+    "text": {
+      "font": "Segoe UI",
+      "fontWeight": "bold",
+      "fontSize": 19
+    }
+  },
+  "transform": [
+    {
+      "joinaggregate": [
+        {"op": "max", "field": "Ar", "as": "maxAr"}
+      ]
+    },
+    {
+      "filter": "datum.Ar == datum.maxAr"
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "cornerRadiusTopLeft": 3,
+        "cornerRadiusTopRight": 3
+      },
+      "encoding": {
+        "x": {
+          "field": "Region_kort",
+          "type": "nominal",
+          "sort": {"field": "Varde", "order": "descending"},
+          "axis": {
+            "labelAngle": -20,
+            "labelAlign": "right",
+            "labelBaseline": "middle",
+            "labelPadding": 10,
+            "labelOffset": 20,
+            "title": null
+          }
+        },
+        "y": {
+          "field": "Varde",
+          "type": "quantitative",
+          "scale": {"domain": [0, 100], "nice": false},
+          "axis": {
+            "title": "Branschbredd, andel (%)",
+            "tickCount": 6,
+            "grid": true
+          }
+        },
+        "color": {
+          "condition": {
+            "test": "datum.Typ === 'Län'",
+            "value": "#487629"
+          },
+          "value": "#F5C55C"
+        },
+        "tooltip": [
+          {"field": "Region", "type": "nominal", "title": "Geografi"},
+          {"field": "Varde", "type": "quantitative", "title": "Branschbredd (%)", "format": ".1f"},
+          {"field": "Ar", "type": "ordinal", "title": "År"}
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "dy": -12,
+        "fontSize": 19
+      },
+      "encoding": {
+        "x": {
+          "field": "Region_kort",
+          "type": "nominal",
+          "sort": {"field": "Varde", "order": "descending"}
+        },
+        "y": {
+          "field": "Varde",
+          "type": "quantitative",
+          "scale": {"domain": [0, 100], "nice": false}
+        },
+        "text": {
+          "field": "Varde",
+          "type": "quantitative",
+          "format": ".1f"
+        }
+      }
+    }
+  ]
+}

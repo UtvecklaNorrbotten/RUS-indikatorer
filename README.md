@@ -9,6 +9,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.2/2 Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/)
 - [1.2/3 Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/)
 - [1.2/5 Digitalt tillgängliggjorda detaljplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/)
+- [1.2/6 Kommunalt avfall till deponi](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/6/)
 - [1.4/1 Medellivslängd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/1/)
 - [1.4/2 Föräldrapenning och VAB](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/) · [VAB direkt](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/vab/)
 - [1.4/3 Ohälsotalet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/3/)
@@ -28,7 +29,9 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [2.3/2 Elever som fullföljt gymnasieutbildning inom fyra år](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/2/)
 - [2.3/3 Övergång till eftergymnasial utbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/3/)
 - [2.3/4 Deltagare i folkbildning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.3/4/)
+- [2.4/1 Inflyttning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.4/1/)
 - [3.1/2 Andel företagare bland de sysselsatta](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.1/2/)
+- [3.2/1 Branschbredd](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/1/) · [Utveckling över tid](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/1/?diagram=utveckling)
 - [4.3/2 Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/)
 - [4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/)
 
@@ -38,6 +41,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.2/2 Bostadsbestånd (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/data.json)
 - [1.2/3 Bostadsmarknadsläget (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/data.json)
 - [1.2/5 Digitalt tillgängliggjorda detaljplaner (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/data.json)
+- [1.2/6 Kommunalt avfall till deponi (JSON)](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/6/data.json)
 
 ## Prototyper för inbäddning
 
@@ -50,8 +54,8 @@ Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och 
 
 | Arbetsflöde | Indikatorer | Kontroll före hämtning |
 | --- | --- | --- |
-| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 1.4/1 och 1.4/3, 2.1/1–5, 2.2/1–4, 2.2/6, 2.3/1, 2.3/3–4 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
-| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3, 1.4/2, 1.4/4, 2.2/5 och 2.3/2 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
+| [SCB](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-scb.yml) | 1.1/1, 1.2/1–2, 1.4/1 och 1.4/3, 2.1/1–5, 2.2/1–4, 2.2/6, 2.3/1, 2.3/3–4, 2.4/1 och 3.1/2 | `pxweb2r` läser tabellmetadata. Uppdateringstidpunkten jämförs per tabell med den senast validerade exporten. För folkmängd kontrolleras även om SCB har lagt till en årstabell. |
+| [Kolada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-kolada.yml) | 1.2/3, 1.2/6, 1.4/2, 1.4/4, 2.2/5, 2.3/2 och 3.2/1 | Data hämtas varje gång. KPI-metadata beskriver nästa planerade publicering, och historiska värden kan revideras mellan publiceringstillfällena. |
 | [Digitala detaljplaner](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-ngp.yml) | 1.2/5 | En ny ögonblicksbild hämtas varje gång. Sammanställningen omfattar Norrbottens 14 kommuner och kräver inga API-nycklar. |
 | [SMHI](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-smhi.yml) | 4.3/2 | Arbetsboken hämtas varje gång. Uppdateringsdatumet läses ur arbetsboken. |
 | [Transportstyrelsen Strada](https://github.com/UtvecklaNorrbotten/RUS-indikatorer/actions/workflows/webbdata-strada.yml) | 4.3/3 | HTTP HEAD läser ETag för båda arbetsböckerna. Filerna hämtas om en version ändrats eller filversionen saknas. |
@@ -67,6 +71,7 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 1.2/2 Bostadsbestånd | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 Bostadsmarknadsläget | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
 | 1.2/5 Digitalt tillgängliggjorda detaljplaner | Digitala detaljplaner (underlag från NGP) | [JSON](1.2/5/data.json) |
+| 1.2/6 Kommunalt avfall till deponi | Avfall Sverige via Kolada, U07519 | [JSON](1.2/6/data.json) |
 | 1.4/1 Medellivslängd | SCB, TAB4394 | [JSON](1.4/1/data.json) |
 | 1.4/2 Föräldrapenning och VAB | Kolada, N00942 och N00944 | [Föräldrapenning](1.4/2/data.json) · [VAB](1.4/2/vab/data.json) |
 | 1.4/3 Ohälsotalet | SCB, TAB1767 för kommun och TAB1768 för län | [JSON](1.4/3/data.json) |
@@ -86,7 +91,9 @@ Arbetsflödena använder samma kod för hämtning, validering och GitHub Pages. 
 | 2.3/2 Elever som fullföljt gymnasieutbildning inom fyra år | Kolada, N17461 | [JSON](2.3/2/data.json) |
 | 2.3/3 Övergång till eftergymnasial utbildning | SCB, TAB6614 | [JSON](2.3/3/data.json) |
 | 2.3/4 Deltagare i folkbildning | SCB, TAB4474 | [JSON](2.3/4/data.json) |
+| 2.4/1 Inflyttning | SCB, TAB4693 och TAB6657 samt folkmängd från TAB638 och TAB5557 | [JSON](2.4/1/data.json) |
 | 3.1/2 Andel företagare bland de sysselsatta | SCB, slutlig BAS efter arbetsställets belägenhet, TAB3166 | [JSON](3.1/2/data.json) |
+| 3.2/1 Branschbredd | SCB via Kolada, N45702 | [JSON](3.2/1/data.json) |
 | 4.3/2 Växthusgasutsläpp från transporter | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 Skadade i fall-, påkörnings- och cykel-mopedolyckor | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
 
@@ -138,6 +145,10 @@ SCB-flödet omfattar även 3.2/2 och 3.4/3. Ett uttag per år återanvänds i sa
 ## Gymnasiet och långtidsarbetslöshet
 
 [Power BI-original, källurval och kontroller för 2.1/3, 2.2/5 och 2.3/2](docs/powerbi-kompetens.md).
+
+## Avfall till deponi, inflyttning och branschbredd
+
+[Power BI-original, definitioner och historiska kontroller för 1.2/6, 2.4/1 och 3.2/1](docs/powerbi-avfall-inflyttning-branschbredd.md).
 
 ## Förhandsgranska och bädda in
 

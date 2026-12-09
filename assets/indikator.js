@@ -1,4 +1,4 @@
-import { download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=11";
+import { datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=12";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -72,6 +72,14 @@ function readData(config, data) {
     return { ...dim, parts };
   });
 
+  let fixedAxis;
+  if (config.fixedValueAxis) {
+    const values = packed ? data.series.flatMap(row => row[dimensions.length + 1])
+      : data.rows.map(row => row.at(-1));
+    fixedAxis = datasetValueAxis(values, config.lineAxisIntervals ?? 6,
+      config.chartType === "groupedColumns");
+  }
+
   if (packed) {
     const positions = new Map(years.map((year, i) => [year, i]));
     const values = new Map(data.series.map(([code, ...series]) => {
@@ -92,13 +100,13 @@ function readData(config, data) {
         }
       }
     }
-    return { years, dimensions, get, available, quarter: Boolean(data.periods) };
+    return { years, dimensions, get, available, fixedAxis, quarter: Boolean(data.periods) };
   }
 
   // Äldre datapaket kan ligga kvar i webbläsarens cache efter en publicering.
   const values = new Map(data.rows.map(row => [JSON.stringify(row.slice(0, -1)), row.at(-1)]));
   const get = (year, code, parts) => values.get(JSON.stringify([year, code, ...parts]));
-  return { years, dimensions, get };
+  return { years, dimensions, get, fixedAxis };
 }
 
 function categoryTitle(dim, name) {
@@ -187,6 +195,7 @@ function makeSeries(data, config, controls, regions) {
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
     lineAxisIntervals: config.lineAxisIntervals,
+    fixedAxis: usingIndex ? undefined : data.fixedAxis,
     ranking: config.ranking,
     baseYear, hasMissingBase, referenceRegion
   };
@@ -877,6 +886,7 @@ try {
   const config = {
     ...configs[root.dataset.indikator],
     hideUnit: root.hasAttribute("data-hide-unit"),
+    fixedValueAxis: root.hasAttribute("data-fixed-value-axis"),
     seriesSwitch: root.hasAttribute("data-series-switch"),
     geographyComparison: root.hasAttribute("data-geography-comparison")
   };

@@ -41,6 +41,23 @@ function valueAxis(maximum, integerTicks, minimum = 0, intervals = 4) {
   return { min: first * step, max: last * step, ticks: Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step) };
 }
 
+export function datasetValueAxis(values, intervals, zeroBaseline) {
+  let minimum = Infinity;
+  let maximum = -Infinity;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    minimum = Math.min(minimum, value);
+    maximum = Math.max(maximum, value);
+  }
+  if (minimum === Infinity) return undefined;
+
+  const padding = (maximum - minimum || Math.abs(maximum) || 1) * 0.04;
+  const min = zeroBaseline ? 0 : minimum - padding;
+  const max = maximum + padding;
+  const { ticks } = valueAxis(max, false, min, intervals);
+  return { min, max, ticks: ticks.filter(tick => tick >= min && tick <= max) };
+}
+
 function yearTicks(years, scale, minimumGap) {
   const ticks = [years[0]];
   const end = years.at(-1);
@@ -149,7 +166,7 @@ export function groupedColumnChart(svg, onYear, onLeave) {
     const { years, series, unit, selected } = model;
     const fontSize = Math.min(15, parseFloat(getComputedStyle(svg).fontSize));
     const max = Math.max(0, ...series.flatMap(line => [...line.values.values()].filter(Number.isFinite)));
-    const axis = valueAxis(max, false, 0, 5);
+    const axis = model.fixedAxis ?? valueAxis(max, false, 0, 5);
     const left = 39;
     const right = width - 8;
     const step = (right - left) / series.length;
@@ -289,8 +306,11 @@ export function lineChart(svg, onYear, onLeave) {
       years.map(year => line.values.get(year)).filter(Number.isFinite)
     ));
     const valueTicks = valueLabels && Object.keys(valueLabels).map(Number).sort((a, b) => a - b);
-    const axis = model.ranking ? { min: 1, max: 290, ticks: [1, 50, 100, 150, 200, 250, 290] } : valueTicks ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
-      : valueAxis(maximum, model.integerTicks, minimum, model.lineAxisIntervals);
+    const axis = model.fixedAxis ?? (model.ranking
+      ? { min: 1, max: 290, ticks: [1, 50, 100, 150, 200, 250, 290] }
+      : valueTicks
+        ? { min: valueTicks[0] - 0.3, max: valueTicks.at(-1) + 0.3, ticks: valueTicks }
+        : valueAxis(maximum, model.integerTicks, minimum, model.lineAxisIntervals));
     const tickLabel = tick => valueLabels?.[tick] ?? formatValue(tick);
     const labels = svgNode(svg, "g", { fill: profile.ink, "font-size": fontSize });
     const textWidth = svgNode(labels, "text");

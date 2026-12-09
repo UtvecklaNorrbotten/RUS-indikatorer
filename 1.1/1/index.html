@@ -20,7 +20,7 @@
       main[data-indikator="1.1/1"] .map-touch-tip {
         position: absolute; z-index: 20; left: 10px; right: 10px;
         padding: 8px 12px; background: var(--white); border: 1px solid var(--light-gray);
-        border-radius: 6px; box-shadow: 0 3px 14px #0002; pointer-events: none;
+        border-radius: 6px; box-shadow: 0 3px 14px #0002; pointer-events: auto;
         font-size: var(--label-size); font-weight: 500;
       }
       main[data-indikator="1.1/1"] .map path[data-touch-selected] {
@@ -67,23 +67,43 @@
       const mapTip = document.createElement('div');
       mapTip.className = 'map-touch-tip';
       mapTip.hidden = true;
-      mapTip.setAttribute('role', 'status');
+      const mapValue = document.createElement('div');
+      mapValue.setAttribute('role', 'status');
+      const trendLink = document.createElement('button');
+      trendLink.type = 'button';
+      trendLink.className = 'button';
+      trendLink.textContent = 'Visa tidsserie';
+      trendLink.style.marginTop = '6px';
+      trendLink.style.width = '100%';
+      mapTip.append(mapValue, trendLink);
+      let selectedPath = null;
+      let navigateFromTip = false;
+      trendLink.addEventListener('click', () => {
+        if (!selectedPath) return;
+        const path = selectedPath;
+        hideMap();
+        navigateFromTip = true;
+        try { path.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+        finally { navigateFromTip = false; }
+      });
       panel.parentElement.append(mapTip);
       const hideMap = () => {
         mapTip.hidden = true;
+        selectedPath = null;
         map?.querySelectorAll('[data-touch-selected]').forEach(p => p.removeAttribute('data-touch-selected'));
       };
       const showMap = event => {
-        if (!mobile.matches || !map || map.hidden) return;
+        if (navigateFromTip || !mobile.matches || !map || map.hidden) return;
         const path = event.target.closest('path[data-region]');
         if (!path) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         hideMap();
+        selectedPath = path;
         path.setAttribute('data-touch-selected', '');
         const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
         const value = path.getAttribute('aria-label') || 'Värde saknas';
-        mapTip.textContent = year ? year + ' · ' + value : value;
+        mapValue.textContent = year ? year + ' · ' + value : value;
         mapTip.hidden = false;
         const rect = map.getBoundingClientRect();
         const visual = panel.parentElement.getBoundingClientRect();
@@ -98,7 +118,7 @@
         if (e.key === 'Enter' || e.key === ' ') showMap(e);
       }, true);
       root.addEventListener('change', hideMap);
-      document.addEventListener('pointerdown', e => { if (!map?.contains(e.target)) hideMap(); });
+      document.addEventListener('pointerdown', e => { if (!map?.contains(e.target) && !mapTip.contains(e.target)) hideMap(); });
       mobile.addEventListener('change', hideMap);
       let active = null;
       let startX = 0, startY = 0;

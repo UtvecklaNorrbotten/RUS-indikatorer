@@ -444,6 +444,22 @@ function parsePage(root, config, data, geometry, id, section = false) {
   mapScale.toggleAttribute("data-reversed", Boolean(config.ranking));
   const minimum = add(mapScale, "span", "0");
   const maximum = add(mapScale, "span");
+  const mapYearControl = config.mapYearSlider && geometry ? add(sidePanel, "label", "", "map-year-control") : null;
+  let mapYearOptions = [];
+  const mapYearLabel = mapYearControl && add(mapYearControl, "span", "År", "map-year-label");
+  const mapYearSlider = mapYearControl && add(mapYearControl, "input");
+  if (mapYearSlider) {
+    mapYearSlider.type = "range";
+    mapYearSlider.min = "0";
+    mapYearSlider.step = "1";
+    mapYearSlider.setAttribute("aria-label", periodLabel);
+    mapYearSlider.addEventListener("input", () => {
+      const year = mapYearOptions[Number(mapYearSlider.value)];
+      if (year === undefined) return;
+      state.pinnedYear = year;
+      displayYear(year);
+    });
+  }
   const scroll = add(sidePanel, "div", "", "values-scroll");
   const table = add(scroll, "table");
   const caption = add(table, "caption");
@@ -499,9 +515,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function changeView(view) {
+    const enteringMap = view === "map" && state.view !== "map";
     if (view === "map") state.values = coordinatesForMap();
     state.view = view;
-    state.pinnedYear = activeYear;
+    state.pinnedYear = config.mapYearSlider && enteringMap ? null : activeYear;
     render();
   }
 
@@ -617,6 +634,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
     yearField.input.disabled = years.length === 0;
     svg.toggleAttribute("hidden", isMap || years.length === 0);
     mapScale.hidden = !isMap;
+    if (mapYearControl) {
+      mapYearControl.hidden = !isMap;
+      yearField.wrapper.hidden = isMap;
+      mapYearOptions = isMap ? years : [];
+      mapYearSlider.max = String(Math.max(0, mapYearOptions.length - 1));
+      mapYearSlider.disabled = mapYearOptions.length < 2;
+    }
     empty.hidden = years.length > 0;
     svgButton.disabled = years.length === 0;
     svgButton.textContent = isMap ? "Karta (SVG)" : "Diagram (SVG)";
@@ -656,6 +680,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (!force && (year === activeYear || state.view === "map" && !yearField.input.querySelector(`option[value="${year}"]`))) return;
     activeYear = year;
     yearField.input.value = year ?? "";
+    if (mapYearControl && state.view === "map") {
+      mapYearSlider.value = String(Math.max(0, mapYearOptions.indexOf(year)));
+      mapYearLabel.textContent = year == null ? periodLabel : `${periodLabel}: ${formatPeriod(year)}`;
+      mapYearSlider.setAttribute("aria-valuetext", year == null ? "Värde saknas" : formatPeriod(year));
+    }
     if (snapshotInfo) {
       snapshotInfo.replaceChildren();
       const snapshot = data.snapshots[year];
@@ -683,7 +712,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       minimum.textContent = formatObservation(mapRange?.[0] ?? 0);
       maximum.textContent = formatObservation(updateMap({
-        year, regions, values: mapValues, active: state.region, unit: config.unit, range: mapRange, reverseColors: config.ranking
+        year, regions, values: mapValues, active: config.mapYearSlider ? null : state.region, unit: config.unit, range: mapRange, reverseColors: config.ranking
       }));
     } else {
       chart.focus?.(year);
@@ -707,7 +736,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         }
       }, "series-button");
       choice.dataset.series = item.id;
-      choice.setAttribute("aria-pressed", String(item.id === (isMap ? state.region : state.highlight)));
+      choice.setAttribute("aria-pressed", String(item.id === (isMap ? (config.mapYearSlider ? null : state.region) : state.highlight)));
       if (item.color && !isColumnChart) {
         const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 34 9", "aria-hidden": "true" });
         svgNode(swatch, "line", {
@@ -888,7 +917,8 @@ try {
     hideUnit: root.hasAttribute("data-hide-unit"),
     fixedValueAxis: root.hasAttribute("data-fixed-value-axis"),
     seriesSwitch: root.hasAttribute("data-series-switch"),
-    geographyComparison: root.hasAttribute("data-geography-comparison")
+    geographyComparison: root.hasAttribute("data-geography-comparison"),
+    mapYearSlider: root.hasAttribute("data-map-year-slider")
   };
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {

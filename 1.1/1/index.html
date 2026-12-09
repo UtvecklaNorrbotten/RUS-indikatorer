@@ -171,9 +171,8 @@
         const rect = map.getBoundingClientRect();
         const visual = panel.parentElement.getBoundingClientRect();
         const h = mapTip.offsetHeight;
-        const bottom = window.visualViewport?.height ?? innerHeight;
-        const y = bottom - rect.bottom >= h + 6 ? rect.bottom + 6
-          : rect.top >= h + 6 ? rect.top - h - 6 : Math.max(rect.top, Math.min(rect.bottom - h, bottom - h));
+        // Keep the map tooltip above the map, never below the colour scale.
+        const y = Math.max(0, rect.top - h - 6);
         mapTip.style.top = (y - visual.top) + 'px';
       };
       map?.addEventListener('click', showMap, true);

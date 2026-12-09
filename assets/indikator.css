@@ -329,3 +329,27 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
 @media (max-width: 560px) {
   .powerbi-legend { display: grid; justify-items: start; gap: 0; }
 }
+
+
+.powerbi-history-legend {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin-block: 8px;
+}
+.powerbi-history-legend .powerbi-legend-item {
+  justify-content: center;
+  min-width: 0;
+  min-height: 36px;
+  text-align: center;
+}
+.powerbi-history-legend .powerbi-swatch { flex-basis: 18px; height: 3px; border-radius: 0; }
+@media (max-width: 800px) {
+  .powerbi-history-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 430px) {
+  .powerbi-history-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (pointer: coarse) {
+  .powerbi-history-legend .powerbi-legend-item { min-height: 44px; touch-action: manipulation; }
+}

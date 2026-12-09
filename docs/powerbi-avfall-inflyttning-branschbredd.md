@@ -10,7 +10,7 @@
 
 Koladas U07519 använder Avfall Sveriges uppgifter. Täljaren är grovavfall till deponi, inklusive vissa övriga avfallsslag som ingår i det kommunala avfallsansvaret. Nämnaren är invånarantalet justerat för fritidshus, gästnätter och in- och utpendling. Det publicerade nyckeltalet används direkt i kg per justerad invånare för Norrbottens 14 kommuner.
 
-Originalet visar grupperade staplar för de tre senaste åren och sorterar kommunerna efter summan av deras redovisade årsvärden. Webbversionen använder samma urval och sortering. Första webbexporten omfattar 2018–2025. De 67 publicerade värdena till och med 2024 överensstämmer med PBIX-modellen. R-skriptets 31 tomma kompletteringsrader sparas som `null`. Exempelvis är Luleås värde 3,57 kg för 2024 och 3,67 kg för 2025.
+Originalet visar grupperade staplar för de tre senaste åren och sorterar kommunerna efter summan av deras redovisade årsvärden. Webbversionen visar upp till fem senaste år med minst ett redovisat kommunvärde. Åren skiljs åt med kontrasterande färger och fyllnadsmönster i diagram, legend och SVG-export. Kommunerna sorteras efter summan av värdena för åren som visas. Första webbexporten omfattar 2018–2025. De 67 publicerade värdena till och med 2024 överensstämmer med PBIX-modellen. R-skriptets 31 tomma kompletteringsrader sparas som `null`. Exempelvis är Luleås värde 3,57 kg för 2024 och 3,67 kg för 2025.
 
 ## 2.4/1 Inflyttning
 
@@ -26,7 +26,7 @@ SCB-arbetsflödet läser metadata för samtliga ingående tabeller. Katalogen ko
 
 Koladas N45702 är andelen av samtliga branscher i SNI 2007 på femsiffernivå som finns representerade i geografin. Det krävs ett arbetsställe med den aktuella SNI-koden och minst en person som är klassificerad som sysselsatt där med koden. Excelkommentaren om minst tio företag är ett förslag och ingår inte i det publicerade måttet. Norrbottens län använder det publicerade länsvärdet. Källa och beräkningsunderlag ändrades från RAMS till BAS 2022. Webbflödet bevarar eventuellt saknade eller sekretessmarkerade värden som luckor.
 
-Båda ursprungliga Vega-Lite-specifikationerna finns i [3.2/1](../3.2/1/). De extraherades ur respektive Deneb-visuals `vega.jsonSpec` i PBIX-filens rapportdefinition. Webbversionen använder dem med anpassningar för behållarbredd, svenska talformat och webbsidans urval. Staplarna använder senaste år och axeln 0–100. Tidsserien öppnas med Norrbotten valt. Alla 150 värden för 2015–2024 stämde mot PBIX. För 2024 är Norrbottens värde 78,3 och Luleås 61,9 procent.
+Båda ursprungliga Vega-Lite-specifikationerna finns i [3.2/1](../3.2/1/). De extraherades ur respektive Deneb-visuals `vega.jsonSpec` i PBIX-filens rapportdefinition. Webbversionen använder dem med anpassningar för behållarbredd, svenska talformat och webbsidans urval. Staplarna använder senaste år och axeln 0–100. Tidsserien öppnas med Norrbotten valt. Vid hovring visas värdet för den närmaste datapunkten. I jämförelsen kan en geografi visas eller döljas med ett klick på dess namn. Ett dubbelklick visar bara den valda geografin. CSV och SVG följer det aktuella urvalet. Alla 150 värden för 2015–2024 stämde mot PBIX. För 2024 är Norrbottens värde 78,3 och Luleås 61,9 procent.
 
 Power BI-modellen har ett DAX-mått för kortet *Senast uppdaterad*. Statistikvärdena läses in från R-utdata. Webbens källdatum visas när källans föregående publiceringstidpunkt kan verifieras. Koladas nuvarande KPI-metadata beskriver nästa planerade publicering, så datumfältet lämnas tomt för de två Koladaindikatorerna.
 

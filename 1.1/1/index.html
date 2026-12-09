@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=9"></script>
+  <script type="module" src="../../assets/indikator.js?v=10"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -20,6 +20,13 @@
       outline: 2px solid var(--green); outline-offset: 3px;
     }
     @media (max-width: 700px) {
+      html, body { overflow-x: clip; overscroll-behavior-x: none; }
+      html.rus-embedded, html.rus-embedded body { overflow: hidden; }
+      main[data-indikator="1.1/1"] .chart {
+        touch-action: none;
+        -webkit-user-select: none; user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
       main[data-indikator="1.1/1"] .visual > .panel:not(.mobile-open) { display: none; }
       main[data-indikator="1.1/1"] footer { display: none; }
       main[data-indikator="1.1/1"]:has(.map:not([hidden])) > .selection-note { display: none; }
@@ -89,6 +96,7 @@
   </style>
   <script type="module">
     const root = document.querySelector('main');
+    if (window.parent !== window) document.documentElement.classList.add('rus-embedded');
     const mobile = matchMedia('(max-width: 700px)');
     function bind() {
       const chart = root.querySelector('.chart');
@@ -200,8 +208,12 @@
       });
       mobile.addEventListener('change', hideMap);
       let active = null;
-      let startX = 0, startY = 0;
-      const hide = () => { panel.classList.remove('mobile-open'); active = null; };
+      const release = () => {
+        const pointer = active;
+        active = null;
+        if (pointer !== null && chart.hasPointerCapture(pointer)) chart.releasePointerCapture(pointer);
+      };
+      const hide = () => { panel.classList.remove('mobile-open'); release(); };
       const place = () => {
         if (!panel.classList.contains('mobile-open')) return;
         const visual = panel.parentElement.getBoundingClientRect();
@@ -218,33 +230,38 @@
       };
       const show = e => {
         if (!mobile.matches || chart.hidden) return;
-        const rect = chart.getBoundingClientRect();
-        const ticks = [...chart.querySelectorAll('text')].filter(n => /^\\d{4}$/.test(n.textContent.trim()));
-        // Existing line-chart click handler selects nearest year from its x scale.
-        // Use the chart's plotted vertical midpoint, independent of finger height.
-        const focus = chart.querySelector('g[aria-hidden="true"][pointer-events="none"] line');
-        const y = focus ? (Number(focus.getAttribute('y1')) + Number(focus.getAttribute('y2'))) / 2 : rect.height / 2;
-        const x = Math.max(rect.left + 1, Math.min(e.clientX, rect.right - 1));
-        const first = ticks[0], last = ticks.at(-1);
-        const left = first ? Number(first.getAttribute('x')) : 48;
-        const right = last ? Number(last.getAttribute('x')) : rect.width - 16;
-        const px = Number.isFinite(left) && Number.isFinite(right) && right > left
-          ? Math.max(rect.left + left, Math.min(x, rect.left + right)) : x;
-        chart.dispatchEvent(new MouseEvent('click', {clientX: px, clientY: rect.top + y, bubbles: false}));
+        chart.dispatchEvent(new CustomEvent('rus:inspect-year', { detail: { clientX: e.clientX } }));
         panel.classList.add('mobile-open');
         place();
       };
       chart.addEventListener('pointerdown', e => {
-        if (!mobile.matches) return;
-        active = e.pointerId; startX = e.clientX; startY = e.clientY; show(e);
+        if (!mobile.matches || !e.isPrimary || active !== null || e.button !== 0) return;
+        e.preventDefault();
+        active = e.pointerId;
+        chart.setPointerCapture(active);
+        show(e);
       });
       chart.addEventListener('pointermove', e => {
         if (active !== e.pointerId) return;
-        if (Math.abs(e.clientY - startY) > 12 && Math.abs(e.clientY - startY) > Math.abs(e.clientX - startX)) { hide(); return; }
+        e.preventDefault();
         show(e);
       });
-      chart.addEventListener('pointercancel', hide);
-      chart.addEventListener('pointerup', () => { active = null; });
+      chart.addEventListener('pointerup', e => {
+        if (active !== e.pointerId) return;
+        show(e);
+        release();
+      });
+      chart.addEventListener('pointercancel', e => {
+        if (active === e.pointerId) release();
+      });
+      chart.addEventListener('lostpointercapture', e => {
+        if (active === e.pointerId) active = null;
+      });
+      chart.addEventListener('click', e => {
+        if (!mobile.matches) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }, true);
       document.addEventListener('pointerdown', e => { if (!chart.contains(e.target)) hide(); });
       mobile.addEventListener('change', hide);
       window.addEventListener('resize', place);

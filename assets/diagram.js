@@ -269,6 +269,16 @@ export function lineChart(svg, onYear, onLeave) {
   });
   svg.addEventListener("click", e => pointYear(e, true));
   svg.addEventListener("pointerleave", onLeave);
+  // Embedded touch views can inspect the whole horizontal plot range without
+  // synthesizing mouse clicks or depending on visible tick labels.
+  svg.addEventListener("rus:inspect-year", event => {
+    if (!scales || !model?.years.length || !Number.isFinite(event.detail?.clientX)) return;
+    const rect = svg.getBoundingClientRect();
+    const x = Math.max(scales.left, Math.min(scales.right, event.detail.clientX - rect.left));
+    const nearest = model.years.reduce((best, year) =>
+      Math.abs(scales.x(year) - x) < Math.abs(scales.x(best) - x) ? year : best);
+    onYear(nearest, true);
+  });
 
   function pointYear(event, pin = false) {
     if (!scales) return;

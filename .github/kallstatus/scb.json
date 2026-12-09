@@ -15,7 +15,7 @@
       "0f0597b70e3512ec4cdce3e97a13b5a4",
       "433049186fc1343bb47ab65ea35c2af2",
       "531f49fcbef93e6814bc7f8dba55d2a2",
-      "cf636be276f86b906982148ce566359a"
+      "c7dcabe28e41519741e48636ed775ed9"
     ],
     "urval": {
       "dataset": "Kulturkostnad_per_invanare",
@@ -51,13 +51,13 @@
           "labels": {
             "Kommuner": "Kommunal kostnad",
             "Region": "Regional kostnad",
-            "Kommuner och region": "Kommunal och regional kostnad tillsammans"
+            "Kommuner och region": "Kommunal och regional kostnad"
           }
         }
       ]
     },
     "data": [
-      "c5d9f5b0bf2e10689f54e6703723ae97"
+      "b27db79711cc58d4a7f786c8f10b9156"
     ]
   },
   "1.2/1": {

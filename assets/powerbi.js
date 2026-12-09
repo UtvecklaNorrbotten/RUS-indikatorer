@@ -3,6 +3,13 @@ import { download, svgNode } from "./diagram.js?v=11";
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";
 const powerBiColors = ["#118DFF", "#12239E", "#E66C37", "#6B007B", "#E044A7", "#744EC2"];
+const wastePatterns = [
+  { color: "#253F8E", stroke: "#DCE4FF", path: "M-2,2L2,-2 M0,8L8,0 M6,10L10,6" },
+  { color: "#FFD700", stroke: "#705900" },
+  { color: "#DB6962", stroke: "#522521", path: "M0,4H8" },
+  { color: "#01B4DD", stroke: "#124855", path: "M-2,6L2,10 M0,0L8,8 M6,-2L10,2" },
+  { color: "#487629", stroke: "#E6F3DE", path: "M4,0V8" }
+];
 const locale = { decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", " kr"] };
 const byName = (a, b) => a.localeCompare(b, "sv");
 
@@ -14,25 +21,25 @@ function selectedOpacity(name) {
   return { condition: { param: name, value: 1 }, value: 0.25 };
 }
 
-function wasteSpec(rows, years, unit) {
+function wasteSpec(rows, years, unit, patterns) {
   const sums = new Map();
   for (const { Region_kort, Varde } of rows) {
     sums.set(Region_kort, (sums.get(Region_kort) ?? 0) + (Varde ?? 0));
   }
   const names = [...sums.keys()].sort((a, b) => sums.get(b) - sums.get(a) || byName(a, b));
-  const originalColors = { 2022: "#253F8E", 2023: "#DB6962", 2024: "#F5C55C" };
   return {
     height: 427,
     params: [selection(["Region_kort", "Ar"], "stapel")],
-    mark: { type: "bar", cursor: "pointer" },
+    mark: { type: "bar", cursor: "pointer", stroke: "#333333", strokeWidth: 0.6 },
     encoding: {
       x: { field: "Region_kort", type: "nominal", sort: names, scale: { domain: names },
         axis: { title: "Kommun", labelAngle: -35, labelPadding: 8, labelLimit: 135 } },
       xOffset: { field: "Ar", sort: years, scale: { domain: years } },
       y: { field: "Varde", type: "quantitative", axis: { title: unit, tickCount: 6 }, scale: { zero: true } },
       color: { field: "Ar", type: "nominal",
-        scale: { domain: years, range: years.map((year, i) => originalColors[year] ?? powerBiColors[i]) },
-        legend: { title: "År", orient: "top", symbolType: "square" } },
+        scale: { domain: years, range: patterns.map(({ id }) => `url(#${id})`) },
+        legend: { title: "År", orient: "top", symbolType: "square", symbolSize: 144,
+          symbolStrokeColor: "#333333", symbolStrokeWidth: 0.6 } },
       opacity: selectedOpacity("stapel"),
       tooltip: [
         { field: "Region", title: "Kommun" },
@@ -78,7 +85,45 @@ function migrationSpec(sex, types, unit, years) {
   };
 }
 
-async function makeChart(scroller, spec, rows, { minimumWidth = 0 } = {}) {
+function configureBreadthTrend(spec, years, series) {
+  const { tooltip, ...encoding } = spec.encoding;
+  tooltip.find(item => item.field === "Varde").title = "Andel (%)";
+  encoding.x.scale = { domain: years };
+  encoding.x.axis.labelOverlap = "greedy";
+  encoding.color.scale = { domain: series.map(item => item.name), range: series.map(item => item.color) };
+  encoding.color.legend = null;
+  spec.encoding = encoding;
+  spec.layer = [
+    { mark: spec.mark },
+    {
+      params: [{ name: "narmaste", select: { type: "point", nearest: true,
+        fields: ["Ar", "Region_kort"], on: "pointermove", clear: "pointerout", toggle: false } }],
+      mark: { type: "point", filled: true, size: 125 },
+      encoding: {
+        tooltip,
+        opacity: { condition: { param: "narmaste", empty: false, value: 1 }, value: 0 }
+      }
+    }
+  ];
+  delete spec.mark;
+}
+
+function addBarPatterns(svg, patterns) {
+  if (!svg || !patterns.length || svg.querySelector("defs[data-bar-patterns]")) return;
+  const defs = svgNode(svg, "defs", { "data-bar-patterns": "" });
+  // Vega skapar själva diagrammet. Samma SVG-mönster behövs i visningen och vid export.
+  for (const { id, color, stroke, path } of patterns) {
+    const pattern = svgNode(defs, "pattern", { id, patternUnits: "userSpaceOnUse", width: 8, height: 8 });
+    svgNode(pattern, "rect", { width: 8, height: 8, fill: color });
+    if (path) {
+      svgNode(pattern, "path", { d: path, fill: "none", stroke, "stroke-width": 1.15 });
+    } else {
+      svgNode(pattern, "circle", { cx: 4, cy: 4, r: 1.25, fill: stroke });
+    }
+  }
+}
+
+async function makeChart(scroller, spec, rows, { minimumWidth = 0, patterns = [] } = {}) {
   const { vegaEmbed, vega } = window;
   if (!vegaEmbed) throw new Error("Diagrammotorn kunde inte laddas.");
   const anchor = document.createElement("div");
@@ -112,12 +157,13 @@ async function makeChart(scroller, spec, rows, { minimumWidth = 0 } = {}) {
     }
   };
   const { view } = await vegaEmbed(anchor, viewSpec, { renderer: "svg", actions: false, formatLocale: locale, defaultStyle: true });
+  addBarPatterns(anchor.querySelector("svg"), patterns);
   let currentWidth = width;
   new ResizeObserver(() => {
     const nextWidth = Math.floor(anchor.getBoundingClientRect().width);
     if (nextWidth > 0 && nextWidth !== currentWidth) {
       currentWidth = nextWidth;
-      view.width(nextWidth).runAsync();
+      view.width(nextWidth).runAsync().then(() => addBarPatterns(anchor.querySelector("svg"), patterns));
     }
   }).observe(anchor);
 
@@ -125,7 +171,11 @@ async function makeChart(scroller, spec, rows, { minimumWidth = 0 } = {}) {
     show(values) {
       return view.change("dataset", vega.changeset().remove(() => true).insert(values)).runAsync();
     },
-    svg() { return view.toSVG(); }
+    async svg() {
+      const figure = new DOMParser().parseFromString(await view.toSVG(), "image/svg+xml").documentElement;
+      addBarPatterns(figure, patterns);
+      return figure;
+    }
   };
 }
 
@@ -145,6 +195,13 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const geographyName = code => migration ? regions[code] : shortName(code);
   const options = codes.sort((a, b) => byName(geographyName(a), geographyName(b)))
     .map(code => [code, geographyName(code)]);
+  const historyColors = ["#253F8E", "#A82D45", "#00788A", "#68429A", "#A06000", "#0D6B5A", "#C64F16",
+    "#58262A", "#3B6691", "#952B75", "#5F5E11", "#496646", "#734C24", "#536171"];
+  let colorIndex = 0;
+  const historySeries = history ? options.map(([code, name]) => ({
+    code, name, color: code === "25" ? "#487629" : historyColors[colorIndex++]
+  })) : [];
+  let shownRegions = new Set(codes);
   let shownTypes = new Set(types);
   let region = config.region;
   let charts = [];
@@ -165,6 +222,10 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     field(control, "Välj geografi", history ? [["", "Alla geografier"], ...options] : options,
       region, code => {
         region = code;
+        if (history) {
+          shownRegions = new Set(codes);
+          refreshHistoryLegend();
+        }
         update().catch(showError);
       });
   }
@@ -208,6 +269,39 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     }
   }
 
+  const historyLegend = history && add(root, "div", "", "powerbi-history-legend");
+  if (historyLegend) {
+    historyLegend.setAttribute("role", "group");
+    historyLegend.setAttribute("aria-label", "Geografier i tidsserien");
+    for (const { code, name, color } of historySeries) {
+      const item = button(historyLegend, "", event => {
+        if (event.detail > 1) return;
+        if (shownRegions.has(code)) shownRegions.delete(code);
+        else shownRegions.add(code);
+        refreshHistoryLegend();
+        update().catch(showError);
+      }, "powerbi-legend-item");
+      item.dataset.region = code;
+      item.title = "Klicka för att visa eller dölja. Dubbelklicka för att visa enbart denna geografi.";
+      item.addEventListener("dblclick", () => {
+        shownRegions = new Set([code]);
+        refreshHistoryLegend();
+        update().catch(showError);
+      });
+      const swatch = add(item, "span", "", "powerbi-swatch");
+      swatch.style.backgroundColor = color;
+      add(item, "span", name);
+    }
+    refreshHistoryLegend();
+  }
+
+  function refreshHistoryLegend() {
+    historyLegend.hidden = Boolean(region);
+    for (const item of historyLegend.children) {
+      item.setAttribute("aria-pressed", String(shownRegions.has(item.dataset.region)));
+    }
+  }
+
   const plots = add(root, "div", "", "powerbi-plots");
   const status = add(plots, "p", "Laddar diagram …");
   status.setAttribute("role", "status");
@@ -241,15 +335,18 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
 
   const generalRows = migration ? [] : years.flatMap(year => codes.map(code => row(year, code, [])));
   const availableYears = years.filter(year => generalRows.some(item => item.Ar === year && Number.isFinite(item.Varde)));
-  const shownYears = availableYears.slice(breadth ? -1 : -3);
+  const shownYears = availableYears.slice(breadth ? -1 : -wastePatterns.length);
   const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
   const migrationRows = () => sexes.map(sex => years.flatMap(year =>
     types.map(type => row(year, region, [sex, type])).filter(item => shownTypes.has(item.Variabel))));
 
+  const selectedHistoryRows = () => generalRows.filter(item =>
+    region ? item.Regionkod === region : shownRegions.has(item.Regionkod));
+
   async function update() {
     if (!charts.length) return;
     if (history) {
-      downloadRows = generalRows.filter(item => !region || item.Regionkod === region);
+      downloadRows = selectedHistoryRows();
       await charts[0].show(downloadRows);
     } else if (migration) {
       const rows = migrationRows();
@@ -276,11 +373,13 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
 
   async function exportCharts() {
     try {
-      const documents = await Promise.all(charts.map(async chart =>
-        new DOMParser().parseFromString(await chart.svg(), "image/svg+xml").documentElement));
+      const documents = await Promise.all(charts.map(chart => chart.svg()));
       const sizes = documents.map(svg => svg.getAttribute("viewBox").split(" ").slice(2).map(Number));
       const width = Math.max(360, ...sizes.map(([w]) => w));
-      const height = 80 + sizes.reduce((sum, [, h]) => sum + h, 0) + (migration ? 26 * types.length : 0);
+      const exportedRegions = history && !region ? historySeries.filter(item => shownRegions.has(item.code)) : [];
+      const columns = Math.min(5, Math.max(1, Math.floor(width / 125)));
+      const legendHeight = Math.ceil(exportedRegions.length / columns) * 24;
+      const height = 80 + sizes.reduce((sum, [, h]) => sum + h, 0) + legendHeight + (migration ? 26 * types.length : 0);
       const exported = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       exported.setAttribute("width", width);
       exported.setAttribute("height", height);
@@ -288,7 +387,8 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       svgNode(exported, "rect", { width, height, fill: background });
       svgNode(exported, "text", { x: 8, y: 27, "font-size": 21, "font-weight": 700 }, title);
       svgNode(exported, "text", { x: 8, y: 51, "font-size": 14 },
-        migration || history ? (regions[region] ?? "Alla geografier") : subtitle?.textContent ?? "");
+        migration || history ? (regions[region] ?? (exportedRegions.length === codes.length ? "Alla geografier" : "Valda geografier"))
+          : subtitle?.textContent ?? "");
       let y = 60;
       for (const [i, type] of types.entries()) {
         if (!shownTypes.has(type)) continue;
@@ -296,6 +396,13 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         svgNode(exported, "text", { x: 25, y: y + 16, "font-size": 13 }, type);
         y += 26;
       }
+      for (const [index, { name, color }] of exportedRegions.entries()) {
+        const x = 8 + (index % columns) * (width - 16) / columns;
+        const row = y + Math.floor(index / columns) * 24;
+        svgNode(exported, "line", { x1: x, x2: x + 17, y1: row + 12, y2: row + 12, stroke: color, "stroke-width": 3 });
+        svgNode(exported, "text", { x: x + 24, y: row + 16, "font-size": 13 }, name);
+      }
+      y += legendHeight;
       for (const [index, svg] of documents.entries()) {
         svg.setAttribute("y", y);
         exported.append(svg);
@@ -324,22 +431,26 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       bars.params = [selection(["Region_kort"], "stapel")];
       bars.encoding.opacity = selectedOpacity("stapel");
       bars.mark.cursor = "pointer";
-      bars.encoding.x.axis.labelOffset = 0;
-      bars.encoding.x.axis.labelLimit = 120;
+      Object.assign(bars.encoding.x.axis, {
+        labelAngle: -45, labelAlign: "center", labelBaseline: "middle",
+        labelOffset: 0, labelPadding: 34, labelLimit: 120
+      });
+      bars.encoding.tooltip.find(item => item.field === "Varde").title = "Andel (%)";
       const names = [...latestRows].sort((a, b) => (b.Varde ?? -Infinity) - (a.Varde ?? -Infinity) ||
         byName(a.Region_kort, b.Region_kort)).map(item => item.Region_kort);
       for (const layer of spec.layer) layer.encoding.x.sort = names;
       spec.layer[1].mark.fontSize = 14;
       spec.layer[1].encoding.opacity = selectedOpacity("stapel");
     } else {
-      spec.encoding.x.axis.labelOverlap = "greedy";
-      spec.encoding.color.legend = { ...spec.encoding.color.legend, orient: "top", columns: 3, labelLimit: 118 };
+      configureBreadthTrend(spec, years, historySeries);
     }
-    downloadRows = history ? generalRows.filter(item => !region || item.Regionkod === region) : latestRows;
+    downloadRows = history ? selectedHistoryRows() : latestRows;
     charts = [await makeChart(plot(), spec, downloadRows, { minimumWidth: history ? 0 : 680 })];
   } else {
     downloadRows = latestRows;
-    charts = [await makeChart(plot(), wasteSpec(latestRows, shownYears, config.unit), latestRows, { minimumWidth: 680 })];
+    const patterns = shownYears.map((year, index) => ({ ...wastePatterns[index], id: `rus-avfall-${year}` }));
+    const spec = wasteSpec(latestRows, shownYears, config.unit, patterns);
+    charts = [await makeChart(plot(), spec, latestRows, { minimumWidth: 780, patterns })];
   }
 
   await update();

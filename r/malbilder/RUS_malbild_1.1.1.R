@@ -14,7 +14,9 @@ kommunala <- pxweb2_hamta_data(kommun_tabell, list(
   ContentsCode = "00000060", Tid = "*"
 )) |>
   summarise(Kronor = 1000 * sum(value), .by = c(Region, Tid)) |>
-  rename(Regionkod = Region, Ar = Tid)
+  rename(Regionkod = Region, Ar = Tid) |>
+  # Kommunal statistik finns först från 2014; tidigare riksvärden är inte observationer.
+  filter(as.integer(Ar) >= 2014L)
 
 lanssumma <- kommunala |>
   filter(Regionkod %in% kommuner) |>
@@ -44,7 +46,7 @@ sammanlagt <- inner_join(kommunala, regionala, by = c("Ar", "Regionkod"),
 kostnad <- bind_rows("Kommuner" = kommunala, "Region" = regionala,
                      "Kommuner och region" = sammanlagt, .id = "Huvudman") |>
   mutate(Ar = as.integer(Ar)) |>
-  filter(Ar %in% gemensamma_ar) |>
+  filter(Ar %in% befolkning$Ar) |>
   left_join(befolkning, by = c("Ar", "Regionkod"), relationship = "many-to-one")
 stopifnot(all(is.finite(kostnad$Antal) & kostnad$Antal > 0),
           all(is.na(kostnad$Kronor) | kostnad$Kronor >= 0))

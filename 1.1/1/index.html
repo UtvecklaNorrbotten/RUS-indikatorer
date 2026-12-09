@@ -6,6 +6,85 @@
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
   <script type="module" src="../../assets/indikator.js?v=8"></script>
+  <style>
+    @media (max-width: 700px) {
+      main[data-indikator="1.1/1"] .visual > .panel:not(.mobile-open) { display: none; }
+      main[data-indikator="1.1/1"] footer { display: none; }
+      main[data-indikator="1.1/1"] .visual { position: relative; }
+      main[data-indikator="1.1/1"] .panel.mobile-open {
+        position: absolute; z-index: 20; left: 0; right: 0;
+        box-shadow: 0 3px 14px #0002; pointer-events: none;
+      }
+      main[data-indikator="1.1/1"] .panel.mobile-open .field,
+      main[data-indikator="1.1/1"] .panel.mobile-open .map-scale { display: none; }
+      main[data-indikator="1.1/1"] .panel.mobile-open .series-button { min-height: 0; padding: 3px; }
+      main[data-indikator="1.1/1"] .panel.mobile-open .values-scroll { max-height: none; overflow: visible; }
+    }
+  </style>
+  <script type="module">
+    const root = document.querySelector('main');
+    const mobile = matchMedia('(max-width: 700px)');
+    let cleanup = () => {};
+    function bind() {
+      const chart = root.querySelector('.chart');
+      const panel = root.querySelector('.visual > .panel');
+      if (!chart || !panel) return;
+      observer.disconnect();
+      let active = null;
+      let startX = 0, startY = 0;
+      const hide = () => { panel.classList.remove('mobile-open'); active = null; };
+      const place = () => {
+        if (!panel.classList.contains('mobile-open')) return;
+        const visual = panel.parentElement.getBoundingClientRect();
+        const rect = chart.getBoundingClientRect();
+        const h = panel.offsetHeight;
+        const viewport = window.visualViewport;
+        const top = viewport?.offsetTop ?? 0;
+        const bottom = top + (viewport?.height ?? innerHeight);
+        const above = rect.top - Math.max(top, 0);
+        const below = bottom - rect.bottom;
+        const y = above >= h + 6 || (above > below && below < h + 6)
+          ? rect.top - h - 6 : rect.bottom + 6;
+        panel.style.top = Math.max(top, Math.min(y, bottom - h)) - visual.top + 'px';
+      };
+      const show = e => {
+        if (!mobile.matches || chart.hidden) return;
+        const rect = chart.getBoundingClientRect();
+        const ticks = [...chart.querySelectorAll('text')].filter(n => /^\\d{4}$/.test(n.textContent.trim()));
+        // Existing line-chart click handler selects nearest year from its x scale.
+        // Use the chart's plotted vertical midpoint, independent of finger height.
+        const focus = chart.querySelector('g[aria-hidden="true"][pointer-events="none"] line');
+        const y = focus ? (Number(focus.getAttribute('y1')) + Number(focus.getAttribute('y2'))) / 2 : rect.height / 2;
+        const x = Math.max(rect.left + 1, Math.min(e.clientX, rect.right - 1));
+        const first = ticks[0], last = ticks.at(-1);
+        const left = first ? Number(first.getAttribute('x')) : 48;
+        const right = last ? Number(last.getAttribute('x')) : rect.width - 16;
+        const px = Number.isFinite(left) && Number.isFinite(right) && right > left
+          ? Math.max(rect.left + left, Math.min(x, rect.left + right)) : x;
+        chart.dispatchEvent(new MouseEvent('click', {clientX: px, clientY: rect.top + y, bubbles: false}));
+        panel.classList.add('mobile-open');
+        place();
+      };
+      chart.addEventListener('pointerdown', e => {
+        if (!mobile.matches) return;
+        active = e.pointerId; startX = e.clientX; startY = e.clientY; show(e);
+      });
+      chart.addEventListener('pointermove', e => {
+        if (active !== e.pointerId) return;
+        if (Math.abs(e.clientY - startY) > 12 && Math.abs(e.clientY - startY) > Math.abs(e.clientX - startX)) { hide(); return; }
+        show(e);
+      });
+      chart.addEventListener('pointercancel', hide);
+      chart.addEventListener('pointerup', () => { active = null; });
+      document.addEventListener('pointerdown', e => { if (!chart.contains(e.target)) hide(); });
+      mobile.addEventListener('change', hide);
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, {passive: true});
+    }
+    const observer = new MutationObserver(bind);
+    observer.observe(root, {childList:true, subtree:true});
+    bind();
+  </script>
 </head>
 <body>
   <main data-indikator="1.1/1">

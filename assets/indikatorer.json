@@ -569,7 +569,7 @@
     "availableFilters": true,
     "comparison": "level",
     "dimensions": [
-      {"field": "Huvudman", "label": "Huvudman", "default": "Kommuner och region", "compare": "Jämför kostnader", "order": ["Kommuner", "Region", "Kommuner och region"], "labels": {"Kommuner": "Kommunal kostnad", "Region": "Regional kostnad", "Kommuner och region": "Kommunal och regional kostnad tillsammans"}}
+      {"field": "Huvudman", "label": "Huvudman", "default": "Kommuner och region", "compare": "Jämför kostnader", "order": ["Kommuner", "Region", "Kommuner och region"], "labels": {"Kommuner": "Kommunal kostnad", "Region": "Regional kostnad", "Kommuner och region": "Kommunal och regional kostnad"}}
     ]
   },
   "1.2/1": {

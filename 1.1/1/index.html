@@ -179,11 +179,25 @@
       map?.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') showMap(e);
       }, true);
-      root.addEventListener('change', hideMap);
-      root.addEventListener('input', e => {
-        if (e.target.closest('.map-year-control')) hideMap();
+      const refreshMapTip = () => {
+        if (!selectedPath || mapTip.hidden || map.hidden) return;
+        const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
+        const value = selectedPath.getAttribute('aria-label') || 'Värde saknas';
+        mapValue.textContent = year ? year + ' · ' + value : value;
+        const rect = map.getBoundingClientRect();
+        const visual = panel.parentElement.getBoundingClientRect();
+        mapTip.style.top = (Math.max(0, rect.top - mapTip.offsetHeight - 6) - visual.top) + 'px';
+      };
+      root.addEventListener('change', e => {
+        if (e.target.closest('.map-year-control')) refreshMapTip();
+        else hideMap();
       });
-      document.addEventListener('pointerdown', e => { if (!map?.contains(e.target) && !mapTip.contains(e.target)) hideMap(); });
+      root.addEventListener('input', e => {
+        if (e.target.closest('.map-year-control')) refreshMapTip();
+      });
+      document.addEventListener('pointerdown', e => {
+        if (!map?.contains(e.target) && !mapTip.contains(e.target) && !e.target.closest('.map-year-control')) hideMap();
+      });
       mobile.addEventListener('change', hideMap);
       let active = null;
       let startX = 0, startY = 0;

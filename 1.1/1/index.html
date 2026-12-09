@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
   <script type="module" src="../../assets/indikator.js?v=8"></script>
   <style>
+    .mobile-select-value { display: none; }
     @media (max-width: 700px) {
       main[data-indikator="1.1/1"] .visual > .panel:not(.mobile-open) { display: none; }
       main[data-indikator="1.1/1"] footer { display: none; }
@@ -23,8 +24,13 @@
         border-radius: 6px; box-shadow: 0 3px 14px #0002; pointer-events: auto;
         font-size: var(--label-size); font-weight: 500;
       }
-      main[data-indikator="1.1/1"] .map path[data-touch-selected] {
-        stroke: var(--black); stroke-width: 3;
+      main[data-indikator="1.1/1"] .map,
+      main[data-indikator="1.1/1"] .map path {
+        -webkit-tap-highlight-color: transparent;
+      }
+      main[data-indikator="1.1/1"] .map path[data-touch-outline] {
+        fill: none; stroke: var(--black); stroke-width: 3;
+        stroke-linejoin: round; pointer-events: none;
       }
       main[data-indikator="1.1/1"] { padding-block: 12px; }
       main[data-indikator="1.1/1"] .controls {
@@ -35,7 +41,21 @@
       main[data-indikator="1.1/1"] .controls > .field { gap: 3px; }
       main[data-indikator="1.1/1"] .controls > .field > span { line-height: 1.2; }
       main[data-indikator="1.1/1"] .controls select {
-        min-width: 0; padding-inline: 5px;
+        min-width: 0; padding-inline: 5px 23px;
+        grid-area: 2 / 1;
+        appearance: none;
+        color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 5px center;
+        background-size: 15px 15px;
+      }
+      main[data-indikator="1.1/1"] .controls select option { color: var(--ink); }
+      main[data-indikator="1.1/1"] .controls > .field > .mobile-select-value {
+        display: block; grid-area: 2 / 1; align-self: center;
+        min-width: 0; padding-inline: 6px 23px;
+        overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+        color: var(--ink); font-weight: 400; pointer-events: none;
       }
       main[data-indikator="1.1/1"] .toolbar { margin-bottom: 7px; }
       main[data-indikator="1.1/1"] .visual { gap: 6px; }
@@ -63,6 +83,26 @@
       const panel = root.querySelector('.visual > .panel');
       if (!chart || !panel) return;
       observer.disconnect();
+      const controls = root.querySelector('.controls');
+      if (controls) {
+        const syncLabels = () => {
+          controls.querySelectorAll('.field > select').forEach(select => {
+            let label = select.parentElement.querySelector('.mobile-select-value');
+            if (!label) {
+              label = document.createElement('span');
+              label.className = 'mobile-select-value';
+              label.setAttribute('aria-hidden', 'true');
+              select.insertAdjacentElement('afterend', label);
+            }
+            const value = select.selectedOptions[0]?.textContent ?? '';
+            if (label.textContent !== value) label.textContent = value;
+          });
+        };
+        syncLabels();
+        new MutationObserver(syncLabels).observe(controls, { childList: true, subtree: true, characterData: true });
+        root.addEventListener('change', () => queueMicrotask(syncLabels));
+        root.addEventListener('click', () => queueMicrotask(syncLabels));
+      }
       const map = root.querySelector('.map');
       const mapTip = document.createElement('div');
       mapTip.className = 'map-touch-tip';
@@ -77,6 +117,7 @@
       trendLink.style.width = '100%';
       mapTip.append(mapValue, trendLink);
       let selectedPath = null;
+      let mapOutline = null;
       let navigateFromTip = false;
       trendLink.addEventListener('click', () => {
         if (!selectedPath) return;
@@ -90,7 +131,8 @@
       const hideMap = () => {
         mapTip.hidden = true;
         selectedPath = null;
-        map?.querySelectorAll('[data-touch-selected]').forEach(p => p.removeAttribute('data-touch-selected'));
+        mapOutline?.remove();
+        mapOutline = null;
       };
       const showMap = event => {
         if (navigateFromTip || !mobile.matches || !map || map.hidden) return;
@@ -100,7 +142,16 @@
         event.stopImmediatePropagation();
         hideMap();
         selectedPath = path;
-        path.setAttribute('data-touch-selected', '');
+        // SVG paints later siblings on top: use a separate, non-interactive outline
+        // so neighbouring white municipal borders cannot cover the selection.
+        mapOutline = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        for (const attr of ['d', 'transform', 'fill-rule', 'vector-effect']) {
+          if (path.hasAttribute(attr)) mapOutline.setAttribute(attr, path.getAttribute(attr));
+        }
+        mapOutline.setAttribute('data-touch-outline', '');
+        mapOutline.setAttribute('aria-hidden', 'true');
+        mapOutline.setAttribute('pointer-events', 'none');
+        map.append(mapOutline);
         const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
         const value = path.getAttribute('aria-label') || 'Värde saknas';
         mapValue.textContent = year ? year + ' · ' + value : value;

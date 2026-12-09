@@ -27,7 +27,23 @@
         stroke: var(--black); stroke-width: 3;
       }
       main[data-indikator="1.1/1"] { padding-block: 12px; }
-      main[data-indikator="1.1/1"] .controls { margin-block: 10px; }
+      main[data-indikator="1.1/1"] .controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-block: 8px;
+      }
+      main[data-indikator="1.1/1"] .controls > .field { gap: 3px; }
+      main[data-indikator="1.1/1"] .controls > .field > span { line-height: 1.2; }
+      main[data-indikator="1.1/1"] .controls select {
+        min-width: 0; padding-inline: 5px;
+      }
+      main[data-indikator="1.1/1"] .toolbar { margin-bottom: 7px; }
+      main[data-indikator="1.1/1"] .visual { gap: 6px; }
+      main[data-indikator="1.1/1"] .plot-card { padding-top: 8px; }
+      main[data-indikator="1.1/1"] .plot-header { padding-bottom: 3px; }
+      main[data-indikator="1.1/1"] .visual:has(.map:not([hidden])) .panel > .field {
+        margin-bottom: 6px;
+      }
       main[data-indikator="1.1/1"] .visual { position: relative; }
       main[data-indikator="1.1/1"] .panel.mobile-open {
         position: absolute; z-index: 20; left: 0; right: 0;

@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=8"></script>
+  <script type="module" src="../../assets/indikator.js?v=9"></script>
   <style>
     .mobile-select-value { display: none; }
+    .map-year-control {
+      display: grid; gap: 2px; margin: 8px 0;
+      font-size: var(--label-size); font-weight: 500;
+    }
+    .map-year-control input[type="range"] {
+      width: 100%; margin: 0; min-height: 28px;
+      accent-color: var(--green); cursor: pointer;
+    }
+    .map-year-control input[type="range"]:focus-visible {
+      outline: 2px solid var(--green); outline-offset: 3px;
+    }
     @media (max-width: 700px) {
       main[data-indikator="1.1/1"] .visual > .panel:not(.mobile-open) { display: none; }
       main[data-indikator="1.1/1"] footer { display: none; }
@@ -18,6 +29,7 @@
       main[data-indikator="1.1/1"] .visual:has(.map:not([hidden])) .values-scroll { display: none; }
       main[data-indikator="1.1/1"] .visual:has(.map:not([hidden])) .map-scale { margin-bottom: 0; }
       main[data-indikator="1.1/1"] .map { height: 340px; }
+      main[data-indikator="1.1/1"] .map-year-control { margin: 6px 0 0; }
       main[data-indikator="1.1/1"] .map-touch-tip {
         position: absolute; z-index: 20; left: 10px; right: 10px;
         padding: 8px 12px; background: var(--white); border: 1px solid var(--light-gray);
@@ -137,7 +149,7 @@
       const showMap = event => {
         if (navigateFromTip || !mobile.matches || !map || map.hidden) return;
         const path = event.target.closest('path[data-region]');
-        if (!path) return;
+        if (!path) { hideMap(); return; }
         event.preventDefault();
         event.stopImmediatePropagation();
         hideMap();
@@ -169,6 +181,9 @@
         if (e.key === 'Enter' || e.key === ' ') showMap(e);
       }, true);
       root.addEventListener('change', hideMap);
+      root.addEventListener('input', e => {
+        if (e.target.closest('.map-year-control')) hideMap();
+      });
       document.addEventListener('pointerdown', e => { if (!map?.contains(e.target) && !mapTip.contains(e.target)) hideMap(); });
       mobile.addEventListener('change', hideMap);
       let active = null;
@@ -228,7 +243,7 @@
   </script>
 </head>
 <body>
-  <main data-indikator="1.1/1">
+  <main data-indikator="1.1/1" data-map-year-slider>
     <h1>Kulturkostnad per invånare</h1>
     <p role="status">Laddar statistik …</p>
     <noscript>Aktivera JavaScript för att visa diagrammet.</noscript>

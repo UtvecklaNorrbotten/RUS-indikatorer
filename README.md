@@ -48,6 +48,10 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [Grundprototyp för inbäddning](https://utvecklanorrbotten.github.io/RUS-indikatorer/)
 - [Avancerat inbäddningstest](https://utvecklanorrbotten.github.io/RUS-indikatorer/test/)
 
+## Lokala källfiler
+
+[Uppladdningsguide och mappar för Kulturdatabasen, Brå, Länstrafiken, Pipos och Energiluppen](indata/README.md). Guiden innehåller direkta uppladdningslänkar på `main` och instruktioner för Git. Originalfiler kan laddas upp utan bearbetning. Filerna blir offentliga.
+
 ## Uppdatera statistik
 
 Varje källa körs på måndagar kl. 06.37 UTC. Välj källans arbetsflöde och **Run workflow** på `main` för en manuell körning. SCB och Strada har också valet **Hämta data även om metadata är oförändrade**.

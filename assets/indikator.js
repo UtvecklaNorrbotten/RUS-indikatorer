@@ -245,7 +245,6 @@ function addMethodInfo(header, info, id) {
 
 function setupEmbed(root, footer) {
   if (window.parent === window) return;
-  link(add(footer, "div"), "Öppna i eget fönster", window.location.href);
   let lastHeight = 0;
   new ResizeObserver(() => {
     const height = Math.ceil(root.getBoundingClientRect().height);

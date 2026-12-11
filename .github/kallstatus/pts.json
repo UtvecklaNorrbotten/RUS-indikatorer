@@ -1,0 +1,23 @@
+{
+  "codeHash": "d19c940533a3772a435bf402ded0ead4da2fe659c6101ae63dde4a2ee709055c",
+  "files": {
+    "pts-speed2025.xlsx": {
+      "url": "https://statistik.pts.se/files/mobiltacknings-och-bredbandskartlaggning/mtbbk_25_tabellbilaga_hastighet_v1.1.xlsx",
+      "etag": "W/\"dac85-19ea6561198\"",
+      "lastModified": "Mon, 08 Jun 2026 08:25:19 GMT",
+      "sha256": "c0dd950598643661dee955a3baa0f3513410e167a7a6797e1ce2a4591575c433"
+    },
+    "pts-mobile2024.xlsx": {
+      "url": "https://statistik.pts.se/files/mobiltacknings-och-bredbandskartlaggning/tabelbilaga-mobilt%C3%A4ckning-1-3.xlsx",
+      "etag": "W/\"3dcd7b-19e888db990\"",
+      "lastModified": "Tue, 02 Jun 2026 13:37:30 GMT",
+      "sha256": "09536864b1278d5ee0087d322330c864ab96f3aeb71707bc3785f71fee6a9291"
+    }
+  },
+  "outputs": {
+    "4.4/5/data.json": "26318f1c78c913840336d0371a612199934f308362c5765ab57de1ca2e04d9c6",
+    "4.4/5/data.csv": "e254b2ea3abc2f47d8525c8ca0d5c4de1655362586646a99190b287061ed792d",
+    "4.4/6/data.json": "65d7efd301389d863a5a69ddba6c7e9072e9e14cbdbb1b714776137640ec380e",
+    "4.4/6/data.csv": "7a67c9f59246a70aa69be7fc70f8d2d81868f2d41429a3d65b40fa7a80c7f639"
+  }
+}

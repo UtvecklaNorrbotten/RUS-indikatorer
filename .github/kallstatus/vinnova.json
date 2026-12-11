@@ -1,0 +1,15 @@
+{
+  "codeHash": "49522843acfb95d11c2d74ba9b4a969d810359522463a573966b851cfcd74264",
+  "files": {
+    "heu2023.pdf": {
+      "url": "https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf",
+      "etag": "\"1da925d22a36ea0\"",
+      "lastModified": "Fri, 19 Apr 2024 13:26:07 GMT",
+      "sha256": "b979295114dc2ddb3f7aaad1ed422f8e609a25206f4425c3e72dc5629238067a"
+    }
+  },
+  "outputs": {
+    "3.4/4/data.json": "583699455b450a2d73402b34f4a8684f63a60fbca1cc23d9b0f899093c11ef39",
+    "3.4/4/data.csv": "809883b388c1889a53ecc23e96b2560ed7484200613899b01e7c9972c2d1cbb6"
+  }
+}

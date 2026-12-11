@@ -1,5 +1,22 @@
 # RUS-indikatorer
 
+## Dokumentbaserade indikatorer 3.4 och 4.4
+
+| Indikator | Indikatorsida | Täckning och status |
+| --- | --- | --- |
+| 3.4/4 | [Beviljade medel inom Horisont Europa till deltagare i Norrbotten](3.4/4/) | Årsbok 2023: ackumulerat från programstart 2021, bilagor till och med februari 2024. Euro. Ändrad definition godkänd av beställaren. |
+| 3.4/5 | [Nationella varumärkesansökningar per län](3.4/5/) | 2020–2025, alla 21 län. PRV:s årsböcker 2024 och 2025. |
+| 3.4/6 | [Nationella designansökningar per län](3.4/6/) | 2020–2025, alla 21 län. Den nyare utgåvan gäller vid överlapp; revideringar visas. |
+| 3.4/7 | [Svenska patentansökningar per län](3.4/7/) | 2014–2024, alla 21 län. År 2025 avvisas eftersom källans länssumma avviker från totalraden med 300 ansökningar. |
+| 4.4/5 | [Närhet till bredband med 1 Gbit/s](4.4/5/) | 2021–2025, länet, riket och Norrbottens 14 kommuner. Hushåll/företag och totalt/tätbebyggt/glesbebyggt. |
+| 4.4/6 | [Mobiltäckning för tal](4.4/6/) | 2016–2024, samma geografier. Grund, +8 dB och +16 dB. Metodbrott 2020. Teknikurvalet i bilagan 2025 behöver verifieras innan året kan läggas till. |
+
+[Fullständig källgranskning, originalhänvisningar, kontroller och drift](docs/prv-pts-horisont.md).
+Varje sida har CSV för valda eller alla data, med källversion och sida/cell. PRV-sidorna jämför län och PTS-sidorna öppnas med kommunernas karta.
+Länkarna ovan blir publika efter att PR:en sammanfogats och GitHub Pages publicerat ändringen.
+
+Källornas separata arbetsflöden [PRV](.github/workflows/webbdata-prv.yml), [PTS](.github/workflows/webbdata-pts.yml) och [Vinnova](.github/workflows/webbdata-vinnova.yml) återanvänder en gemensam dokumentkörning med godkänd automatisk publicering. Validerade JSON-, CSV- och källversionsfiler sparas på main och kontrolleras mot GitHub Pages. Körningarna använder samma kö som övriga källor och läser aktuell main när de får börja. De befintliga källornas körningar påverkas inte. Kör exempelvis `python scripts/uppdatera_dokumentdata.py --source=pts`; `--force` tvingar ombearbetning. Filer med oförändrad stark ETag behöver inte hämtas. I övriga fall jämförs SHA-256 före bearbetning. En ny filadress eller ny årgång läggs till efter metod- och layoutgranskning i `scripts/dokumentkallor.json`.
+
 Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstrategi.
 
 ## Publicerade indikatorsidor

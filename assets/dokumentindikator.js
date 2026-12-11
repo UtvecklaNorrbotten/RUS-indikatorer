@@ -1,0 +1,298 @@
+import { lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=7';
+import { municipalityMap } from './kommunkarta.js?v=4';
+
+const add = (parent, tag, text = '', className = '') => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+};
+const load = async url => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+const labelValue = row => !row || row.Varde === null ? 'Saknas'
+  : `${row.Kvalificering === '>' ? '>' : ''}${formatValue(row.Varde)}`;
+
+function field(parent, label, choices, value, change) {
+  const wrapper = add(parent, 'label', '', 'field');
+  add(wrapper, 'span', label);
+  const select = add(wrapper, 'select');
+  select.setAttribute('aria-label', label);
+  select.replaceChildren(...choices.map(([code, name]) => new Option(name, code)));
+  select.value = value;
+  select.addEventListener('change', () => change(select.value));
+  return { wrapper, select };
+}
+
+function button(parent, label, action, className = 'button') {
+  const node = add(parent, 'button', label, className);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function link(parent, text, url) {
+  const node = add(parent, 'a', text);
+  node.href = url;
+  node.target = '_blank';
+  node.rel = 'noopener';
+  return node;
+}
+
+async function start(root) {
+  const id = root.dataset.dokumentindikator;
+  const config = (await load('../../assets/dokumentindikatorer.json'))[id];
+  const data = await load('./data.json');
+  if (data.version !== 3 || config.dataset !== data.dataset) throw new Error('Fel dataformat eller dataset');
+  const geometry = config.map ? await load(`../../assets/${config.map}`) : null;
+  const regions = data.regions;
+  const years = [...new Set(data.rows.map(row => row.Ar))].sort((a, b) => a - b);
+  const orderedCodes = Object.keys(regions).sort((a, b) => regions[a].localeCompare(regions[b], 'sv'));
+  const state = { region: config.region, compare: config.countyComparison ? '24' : 'none',
+    view: geometry ? 'map' : 'trend', year: years.at(-1), pin: null,
+    parts: config.dimensions.map(dim => dim.default) };
+  const key = (year, code, parts) => JSON.stringify([year, code, ...parts]);
+  const values = new Map(data.rows.map(row => [key(row.Ar, row.Regionkod,
+    config.dimensions.map(dim => row[dim.field])), row]));
+  const get = (year, code) => values.get(key(year, code, state.parts));
+
+  root.replaceChildren();
+  const header = add(root, 'header');
+  add(header, 'h1', config.title);
+  add(header, 'p', config.description);
+  if (data.issues?.length) {
+    const issues = add(root, 'aside', '', 'document-issues');
+    issues.setAttribute('aria-label', 'Avgränsning och källkontroll');
+    data.issues.forEach(issue => add(issues, 'p', issue));
+  }
+  const controls = add(root, 'div', '', 'controls');
+  const geo = field(controls, config.countyComparison ? 'Län' : 'Geografi',
+    orderedCodes.map(code => [code, regions[code]]), state.region, value => {
+      state.region = value;
+      state.pin = null;
+      render();
+    });
+  if (config.snapshot) geo.wrapper.hidden = true;
+  const dims = config.dimensions.map((dim, i) => field(controls, dim.label,
+    dim.order.map(value => [value, value]), state.parts[i], value => {
+      state.parts[i] = value;
+      state.pin = null;
+      render();
+    }));
+  const comparison = !config.snapshot && field(controls, config.countyComparison ? 'Jämför med län' : 'Jämför med riket',
+    config.countyComparison ? [['none', 'Ingen jämförelse'], ...orderedCodes.map(code => [code, regions[code]])]
+      : [['none', 'Ingen jämförelse'], ['00', 'Riket']], state.compare, value => {
+        state.compare = value;
+        render();
+      });
+  const toolbar = add(root, 'div', '', 'toolbar');
+  const views = add(toolbar, 'div', '', 'view-switch');
+  const trendButton = geometry && button(views, 'Tidsserie', () => { state.view = 'trend'; render(); }, 'toggle');
+  const mapButton = geometry && button(views, 'Karta', () => { state.view = 'map'; render(); }, 'toggle');
+  button(toolbar, 'Återställ urval', () => {
+    state.region = config.region;
+    state.compare = config.countyComparison ? '24' : 'none';
+    state.view = geometry ? 'map' : 'trend';
+    state.parts = config.dimensions.map(dim => dim.default);
+    state.pin = null;
+    state.year = years.at(-1);
+    dims.forEach((dim, i) => { dim.select.value = state.parts[i]; });
+    render();
+  });
+  if (config.breaks?.length) {
+    add(root, 'p', 'Metodförändringar: ' + config.breaks.map(b => `${b.year}: ${b.text}`).join(' · ')
+      + '. Linjer kopplas inte över dessa gränser.', 'document-breaks');
+  }
+  const viewNote = geometry && add(root, 'p', '', 'selection-note');
+  const visual = add(root, 'div', '', 'visual');
+  const card = add(visual, 'section', '', 'plot-card');
+  const plotHeader = add(card, 'div', '', 'plot-header');
+  const heading = add(plotHeader, 'h2');
+  heading.tabIndex = -1;
+  const downloads = add(plotHeader, 'details', '', 'download-menu');
+  const toggle = add(downloads, 'summary', 'Ladda ned');
+  const menu = add(downloads, 'div', '', 'download-options');
+  button(menu, 'Valda data (CSV)', () => { exportCsv(); close(); }, 'download-option');
+  const allCsv = add(menu, 'a', 'Alla data (CSV)', 'document-download-all');
+  allCsv.href = './data.csv';
+  allCsv.download = `RUS-${id.replace('/', '-')}-alla.csv`;
+  button(menu, 'Diagram eller karta (SVG)', () => { exportSvg(); close(); }, 'download-option');
+  const close = () => { downloads.open = false; toggle.focus({ preventScroll: true }); };
+  downloads.addEventListener('keydown', event => {
+    if (event.key === 'Escape') close();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!downloads.contains(event.target)) downloads.open = false;
+  });
+  const snapshot = config.snapshot && add(card, 'p', '', 'document-snapshot');
+  const chartSvg = svgNode(card, 'svg', { class: 'chart', role: 'img', 'aria-label': config.title });
+  const mapSvg = geometry && svgNode(card, 'svg', { class: 'map', role: 'group', 'aria-label': 'Kommuner i Norrbottens län' });
+  const legend = add(card, 'div', '', 'document-legend');
+  const panel = add(visual, 'section', '', 'panel');
+  const year = field(panel, config.snapshot ? 'Årsbok' : 'År', years.map(y => [String(y), String(y)]), String(state.year), value => {
+    state.pin = Number(value);
+    state.year = Number(value);
+    render();
+  });
+  const mapScale = geometry && add(panel, 'div', '', 'map-scale');
+  if (mapScale) { add(mapScale, 'span', '0 %'); add(mapScale, 'span', '100 %'); }
+  const scroll = add(panel, 'div', '', 'values-scroll');
+  const table = add(scroll, 'table', '', 'document-table');
+  const caption = add(table, 'caption');
+  const tbody = add(table, 'tbody');
+  const sourceDetail = add(panel, 'details', '', 'document-provenance');
+  add(sourceDetail, 'summary', 'Kontrollera valda värden i källan');
+  const references = add(sourceDetail, 'ul', '', 'metadata');
+  const empty = add(card, 'p', 'Värden saknas för det här urvalet.', 'selection-note');
+  const chart = config.snapshot ? groupedBarChart(chartSvg) : lineChart(chartSvg, (y, pin) => {
+    if (pin) state.pin = y;
+    showYear(y);
+  }, () => showYear(state.pin ?? years.at(-1)));
+  const updateMap = geometry && municipalityMap(mapSvg, geometry, code => {
+    state.region = code;
+    state.view = 'trend';
+    render();
+    heading.focus({ preventScroll: true });
+  }, formatValue);
+  const footer = add(root, 'footer');
+  const metadata = add(footer, 'p', 'Källa: ', 'metadata');
+  link(metadata, config.source, config.sourceUrl);
+  if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
+  else metadata.append('. Säkert publicerings- eller uppdateringsdatum saknas.');
+  const note = add(footer, 'p', config.note, 'metadata');
+  if (config.methodUrl) { note.append(' '); link(note, 'PTS metodbeskrivning', config.methodUrl); }
+  if (data.revisions?.length) add(footer, 'p', `${data.revisions.length} revideringar i överlappande PRV-år har införts från årsbok 2025. `
+    + data.revisions.map(r => `${regions[r.Regionkod]} ${r.Ar}: ${r.fore} → ${r.efter}`).join('; '), 'metadata');
+  if (geometry) {
+    const geoNote = add(footer, 'p', 'Kartunderlag: ', 'metadata');
+    link(geoNote, 'SCB, RegSO 2025', 'https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/regso/');
+  }
+  const provenance = add(footer, 'details', '', 'document-provenance');
+  add(provenance, 'summary', 'Källfiler och versioner');
+  const list = add(provenance, 'ul', '', 'metadata');
+  for (const [name, source] of Object.entries(data.sources)) {
+    const li = add(list, 'li');
+    link(li, name, source.url);
+    li.append(` · SHA-256 ${source.sha256}`);
+  }
+  link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
+  let shownRows = [];
+  const codes = () => state.compare !== 'none' && state.compare !== state.region
+    ? [state.region, state.compare] : [state.region];
+  const mapCodes = geometry ? Object.keys(geometry.features).sort((a, b) => regions[a].localeCompare(regions[b], 'sv')) : [];
+
+  function showYear(y) {
+    state.year = y;
+    year.select.value = String(y);
+    if (!config.snapshot && state.view !== 'map') chart.focus(y);
+    shownRows = (state.view === 'map' ? mapCodes : codes()).map(code => get(y, code)).filter(Boolean);
+    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y} · ${config.unit}`;
+    tbody.replaceChildren();
+    references.replaceChildren();
+    for (const row of shownRows) {
+      const tr = add(tbody, 'tr');
+      const th = add(tr, 'th');
+      th.scope = 'row';
+      if (state.view === 'map') button(th, row.Region, () => {
+        state.region = row.Regionkod; state.view = 'trend'; render();
+      }, 'series-button');
+      else th.textContent = row.Region;
+      const value = add(tr, 'td', labelValue(row));
+      if (row.Kvalificering && row.Kvalificering !== '>') value.title = row.Kvalificering;
+      const li = add(references, 'li');
+      const page = /PDF-sida (\d+)|^Sida (\d+)/.exec(row.Position);
+      link(li, `${row.Region}: ${labelValue(row)} ${row.Enhet}`, row.Kalla + (page ? `#page=${page[1] ?? page[2]}` : ''));
+      li.append(` · ${row.Tabell}; ${row.Position}`);
+      if (row.Namnare !== undefined) li.append(` · Nämnare: ${formatValue(row.Namnare)} ${row.Bas.toLowerCase()}`);
+    }
+    if (state.view === 'map') {
+      updateMap({ year: y, regions, values: Object.fromEntries(shownRows.map(r => [r.Regionkod, r.Varde])),
+        active: state.region, unit: config.unit, range: [0, 100] });
+      for (const path of mapSvg.querySelectorAll('[data-region]')) {
+        const row = get(y, path.dataset.region);
+        const description = `${regions[path.dataset.region]}, ${labelValue(row)} procent`;
+        path.setAttribute('aria-label', description);
+        path.querySelector('title').textContent = description;
+      }
+    }
+  }
+
+  function render() {
+    geo.select.value = state.region;
+    if (comparison) comparison.select.value = state.compare;
+    const isMap = state.view === 'map';
+    if (viewNote) {
+      viewNote.hidden = !isMap;
+      viewNote.textContent = 'Välj en kommun i kartan eller tabellen för att visa dess tidsserie. Färgskalan är densamma för alla år.';
+    }
+    if (geometry) {
+      mapSvg.toggleAttribute('hidden', !isMap);
+      mapScale.hidden = !isMap;
+      trendButton.setAttribute('aria-pressed', String(!isMap));
+      mapButton.setAttribute('aria-pressed', String(isMap));
+    }
+    if (comparison) comparison.wrapper.hidden = isMap;
+    chartSvg.toggleAttribute('hidden', isMap);
+    heading.textContent = (isMap ? 'Kommuner i Norrbottens län' : codes().map(c => regions[c]).join(' och '))
+      + (state.parts.length ? ' · ' + state.parts.join(' · ') : '');
+    legend.replaceChildren();
+    const selectedRows = data.rows.filter(row => codes().includes(row.Regionkod)
+      && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
+    empty.hidden = isMap || selectedRows.some(row => row.Varde !== null);
+    if (config.snapshot) {
+      const row = data.rows[0];
+      snapshot.textContent = `${formatValue(row.Varde)} euro`;
+      chart.render({ groups: [{ name: 'Norrbotten', values: [row.Varde] }], legend: ['Beviljade medel'], unit: 'Euro' });
+    } else if (!isMap) {
+      const series = codes().map((code, i) => {
+        const span = add(legend, 'span');
+        const swatch = add(span, 'i');
+        swatch.style.background = i ? profile.orange : profile.green;
+        span.append(regions[code]);
+        return { id: code, name: regions[code], values: new Map(years.map(y => [y, get(y, code)?.Varde])),
+          color: i ? profile.orange : profile.green, dash: i ? '8 4' : 'none' };
+      });
+      chart.render({ years, series, unit: config.unit, year: state.year, integerTicks: config.integerTicks,
+        seriesBreaks: (config.breaks ?? []).map(b => b.year) });
+    }
+    showYear(state.pin ?? years.at(-1));
+  }
+
+  function exportCsv() {
+    const rows = state.view === 'map' ? shownRows : data.rows.filter(row => codes().includes(row.Regionkod)
+      && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
+    const fields = data.csvFields;
+    const quote = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
+    const csv = [fields, ...rows.map(row => fields.map(name => typeof row[name] === 'number'
+      ? String(row[name]).replace('.', ',') : row[name]))].map(row => row.map(quote).join(';')).join('\r\n');
+    download('\ufeff' + csv, 'text/csv;charset=utf-8', `RUS-${id.replace('/', '-')}.csv`);
+  }
+
+  function exportSvg() {
+    const original = state.view === 'map' ? mapSvg : chartSvg;
+    const clone = original.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const title = document.createElementNS(clone.namespaceURI, 'title');
+    title.textContent = `${config.title}. ${heading.textContent}. ${config.description}`;
+    clone.prepend(title);
+    download(new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8', `RUS-${id.replace('/', '-')}.svg`);
+  }
+  render();
+  let previousHeight = 0;
+  new ResizeObserver(() => {
+    const height = Math.ceil(root.getBoundingClientRect().height);
+    if (height !== previousHeight) { previousHeight = height; parent.postMessage({ type: 'rus:height', height }, '*'); }
+  }).observe(root);
+}
+
+for (const root of document.querySelectorAll('[data-dokumentindikator]')) {
+  start(root).catch(error => {
+    console.error(error);
+    const status = root.querySelector('[role="status"]') ?? add(root, 'p');
+    status.setAttribute('role', 'alert');
+    status.textContent = 'Statistiken kunde inte läsas. Försök igen senare.';
+  });
+}

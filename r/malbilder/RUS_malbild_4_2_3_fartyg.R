@@ -1,0 +1,10 @@
+# ---- Hämta publicerade värden från förstakällan ----
+fil <- tempfile(fileext = ".csv")
+python <- Sys.getenv("RUS_PYTHON", Sys.which("python3"))
+status <- system2(python, c("scripts/hamta_transport.py", "fartyg"), stdout = fil)
+if (status != 0L) stop("Källhämtningen misslyckades; tidigare data behålls.")
+df <- read.csv(fil, encoding = "UTF-8", fileEncoding = "UTF-8", colClasses = c(Regionkod = "character"), na.strings = "", check.names = FALSE)
+unlink(fil)
+df$Varde <- as.numeric(df$Varde)
+attr(df, "tillganglighetsdatum") <- as.Date(NA)
+list(Fartygsanlop = df)

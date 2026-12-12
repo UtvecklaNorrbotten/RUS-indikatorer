@@ -32,6 +32,13 @@ jobs:
         with:
           ref: main
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Installera transportkällornas Python-paket
+        if: inputs.kalla == 'flyg' || inputs.kalla == 'sjotrafik' || inputs.kalla == 'miljobarometern'
+        run: python -m pip install requests==2.32.5 openpyxl==3.1.5 beautifulsoup4==4.14.3
+
       - name: Installera R
         uses: r-lib/actions/setup-r@v2
         with:
@@ -60,6 +67,11 @@ jobs:
             stopifnot(requireNamespace("pxweb2r", quietly = TRUE))
             unlink(paketfil)
           }
+
+      - name: Ange Python och paketvägar för R-processen
+        run: |
+          echo "RUS_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$(python -c 'import sys; print(":".join(p for p in sys.path if p))')" >> "$GITHUB_ENV"
 
       - name: Kontrollera metadata och hämta statistik
         id: hamtning

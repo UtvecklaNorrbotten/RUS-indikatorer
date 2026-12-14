@@ -161,10 +161,13 @@ function makeSeries(data, config, controls, regions) {
     };
   }));
   if (config.chartType === "groupedColumns") {
-    // Power BI ordnar grupperna efter summan av deras synliga årsvärden.
-    const totals = new Map(series.map(line => [line.id,
-      [...line.raw.values()].reduce((sum, value) => sum + (value ?? 0), 0)]));
-    series.sort((a, b) => totals.get(b.id) - totals.get(a.id));
+    // Sortera geografierna tillsammans och behåll könens ordning inom varje geografi.
+    const totals = new Map(codes.map(code => [code, 0]));
+    for (const line of series) {
+      const total = [...line.raw.values()].reduce((sum, value) => sum + (value ?? 0), 0);
+      totals.set(line.region, totals.get(line.region) + total);
+    }
+    series.sort((a, b) => totals.get(b.region) - totals.get(a.region));
   }
   const present = years.filter(year => series.some(line => Number.isFinite(line.raw.get(year))));
   const baseYear = comparison === "index" && series.length === 2 && compared < 0

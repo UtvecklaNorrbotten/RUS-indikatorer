@@ -93,8 +93,16 @@ function configureBreadthTrend(spec, years, series) {
   encoding.color.scale = { domain: series.map(item => item.name), range: series.map(item => item.color) };
   encoding.color.legend = null;
   spec.encoding = encoding;
+  const { point, ...line } = spec.mark;
   spec.layer = [
-    { mark: spec.mark },
+    {
+      mark: line,
+      encoding: {
+        strokeDash: { field: "Region_kort", type: "nominal", legend: null,
+          scale: { domain: series.map(item => item.name), range: series.map(item => item.dash) } }
+      }
+    },
+    { mark: { type: "point", ...point } },
     {
       params: [{ name: "narmaste", select: { type: "point", nearest: true,
         fields: ["Ar", "Region_kort"], on: "pointermove", clear: "pointerout", toggle: false } }],
@@ -197,10 +205,17 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     .map(code => [code, geographyName(code)]);
   const historyColors = ["#253F8E", "#A82D45", "#00788A", "#68429A", "#A06000", "#0D6B5A", "#C64F16",
     "#58262A", "#3B6691", "#952B75", "#5F5E11", "#496646", "#734C24", "#536171"];
-  let colorIndex = 0;
-  const historySeries = history ? options.map(([code, name]) => ({
-    code, name, color: code === "25" ? "#487629" : historyColors[colorIndex++]
-  })) : [];
+  const historyDashes = [
+    [2, 4], [8, 4], [12, 4], [4, 3], [9, 3, 2, 3], [3, 3, 3, 6], [14, 4, 2, 4],
+    [5, 6], [2, 3, 8, 3, 2, 3], [7, 3, 7, 7], [11, 6], [6, 3, 2, 3, 2, 3],
+    [4, 3, 10, 4], [12, 3, 4, 3]
+  ];
+  let municipalityIndex = 0;
+  const historySeries = history ? options.map(([code, name]) => {
+    if (code === "25") return { code, name, color: "#487629", dash: [1, 0] };
+    const index = municipalityIndex++;
+    return { code, name, color: historyColors[index], dash: historyDashes[index] };
+  }) : [];
   let shownRegions = new Set(codes);
   let shownTypes = new Set(types);
   let region = config.region;
@@ -273,23 +288,27 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   if (historyLegend) {
     historyLegend.setAttribute("role", "group");
     historyLegend.setAttribute("aria-label", "Geografier i tidsserien");
-    for (const { code, name, color } of historySeries) {
+    for (const { code, name, color, dash } of historySeries) {
+      let wasIsolated = false;
       const item = button(historyLegend, "", event => {
         if (event.detail > 1) return;
+        // Första klicket i ett dubbelklick ändrar också urvalet.
+        wasIsolated = shownRegions.size === 1 && shownRegions.has(code);
         if (shownRegions.has(code)) shownRegions.delete(code);
         else shownRegions.add(code);
         refreshHistoryLegend();
         update().catch(showError);
       }, "powerbi-legend-item");
       item.dataset.region = code;
-      item.title = "Klicka för att visa eller dölja. Dubbelklicka för att visa enbart denna geografi.";
+      item.title = "Klicka för att visa eller dölja. Dubbelklicka för att visa bara denna geografi eller visa alla igen.";
       item.addEventListener("dblclick", () => {
-        shownRegions = new Set([code]);
+        shownRegions = new Set(wasIsolated ? codes : [code]);
         refreshHistoryLegend();
         update().catch(showError);
       });
-      const swatch = add(item, "span", "", "powerbi-swatch");
-      swatch.style.backgroundColor = color;
+      const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 32 6", "aria-hidden": "true" });
+      svgNode(swatch, "line", { x1: 0, x2: 32, y1: 3, y2: 3, stroke: color,
+        "stroke-width": 2, "stroke-dasharray": dash.join(",") });
       add(item, "span", name);
     }
     refreshHistoryLegend();
@@ -377,8 +396,8 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       const sizes = documents.map(svg => svg.getAttribute("viewBox").split(" ").slice(2).map(Number));
       const width = Math.max(360, ...sizes.map(([w]) => w));
       const exportedRegions = history && !region ? historySeries.filter(item => shownRegions.has(item.code)) : [];
-      const columns = Math.min(5, Math.max(1, Math.floor(width / 125)));
-      const legendHeight = Math.ceil(exportedRegions.length / columns) * 24;
+      const columns = Math.min(8, Math.max(1, Math.floor(width / 125)));
+      const legendHeight = Math.ceil(exportedRegions.length / columns) * 20;
       const height = 80 + sizes.reduce((sum, [, h]) => sum + h, 0) + legendHeight + (migration ? 26 * types.length : 0);
       const exported = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       exported.setAttribute("width", width);
@@ -396,11 +415,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         svgNode(exported, "text", { x: 25, y: y + 16, "font-size": 13 }, type);
         y += 26;
       }
-      for (const [index, { name, color }] of exportedRegions.entries()) {
+      for (const [index, { name, color, dash }] of exportedRegions.entries()) {
         const x = 8 + (index % columns) * (width - 16) / columns;
-        const row = y + Math.floor(index / columns) * 24;
-        svgNode(exported, "line", { x1: x, x2: x + 17, y1: row + 12, y2: row + 12, stroke: color, "stroke-width": 3 });
-        svgNode(exported, "text", { x: x + 24, y: row + 16, "font-size": 13 }, name);
+        const row = y + Math.floor(index / columns) * 20;
+        svgNode(exported, "line", { x1: x, x2: x + 32, y1: row + 9, y2: row + 9, stroke: color,
+          "stroke-width": 2, "stroke-dasharray": dash.join(",") });
+        svgNode(exported, "text", { x: x + 37, y: row + 13, "font-size": 13 }, name);
       }
       y += legendHeight;
       for (const [index, svg] of documents.entries()) {

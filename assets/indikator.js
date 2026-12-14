@@ -121,7 +121,9 @@ function unitFor(config, values) {
 function makeSeries(data, config, controls, regions) {
   const { values, region, comparison, comparisonRegion } = controls;
   const { dimensions, get } = data;
-  const years = config.firstYear ? data.years.filter(year => year >= config.firstYear) : data.years;
+  const availableYears = config.firstYear ? data.years.filter(year => year >= config.firstYear) : data.years;
+  // Välj samma årgångar innan geografi och kön filtreras.
+  const years = config.maxYears ? availableYears.slice(-config.maxYears) : availableYears;
   const compared = values.indexOf(compareDimension);
   const regionStyle = config.seriesStyle === "region";
   const compareGeographies = Boolean(comparisonRegion);
@@ -185,7 +187,8 @@ function makeSeries(data, config, controls, regions) {
   const usingIndex = baseYear !== undefined;
   const hasMissingBase = comparison === "index" && series.length === 2 && compared < 0 && !usingIndex;
   const unit = unitFor(config, values);
-  const periods = config.valueLabels || (present.length && config.keepMissingPeriods) ? years : present;
+  const keepMissingPeriods = config.keepMissingPeriods || config.maxYears;
+  const periods = config.valueLabels || (present.length && keepMissingPeriods) ? years : present;
   return {
     years: usingIndex ? periods.filter(year => year >= baseYear) : config.periodType === "schoolYear"
       ? periods.filter(year => year <= present.at(-1)) : periods,
@@ -918,6 +921,7 @@ try {
     ...configs[root.dataset.indikator],
     hideUnit: root.hasAttribute("data-hide-unit"),
     fixedValueAxis: root.hasAttribute("data-fixed-value-axis"),
+    maxYears: Number(root.dataset.maxYears),
     seriesSwitch: root.hasAttribute("data-series-switch"),
     geographyComparison: root.hasAttribute("data-geography-comparison"),
     mapYearSlider: root.hasAttribute("data-map-year-slider")

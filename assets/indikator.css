@@ -357,3 +357,10 @@ footer { margin-top: 14px; display: grid; gap: 8px; }
 @media (pointer: coarse) {
   .powerbi-history-legend .powerbi-legend-item { min-height: 28px; touch-action: manipulation; }
 }
+
+
+.powerbi-history-table { margin-block-start: 7px; }
+.powerbi-history-table :is(th, td) { padding-block: 4px; }
+.powerbi-history-table thead th { font-weight: 600; }
+.powerbi-history-table thead th:last-child { white-space: nowrap; text-align: right; }
+body:has([data-indikator="1.2/6"]) .vg-tooltip td.key { white-space: pre-line; max-width: none; }

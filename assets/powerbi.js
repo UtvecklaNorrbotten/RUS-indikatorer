@@ -12,6 +12,7 @@ const wastePatterns = [
 ];
 const locale = { decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", " kr"] };
 const byName = (a, b) => a.localeCompare(b, "sv");
+const breadthFormat = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function selection(fields, name) {
   return { name, select: { type: "point", fields, toggle: "true", clear: "dblclick, keydown[event.key === 'Escape']" } };
@@ -42,9 +43,10 @@ function wasteSpec(rows, years, unit, patterns) {
           symbolStrokeColor: "#333333", symbolStrokeWidth: 0.6 } },
       opacity: selectedOpacity("stapel"),
       tooltip: [
-        { field: "Region", title: "Kommun" },
+        { field: "Region", title: "Geografi" },
         { field: "Ar", title: "År", type: "ordinal" },
-        { field: "Varde", title: unit, type: "quantitative", format: ",.2~f" }
+        // Vega-Lite placerar titeln i ett uttryck som tolkar radbrytningen.
+        { field: "Varde", title: unit.replace(" (", "\\n("), type: "quantitative", format: ",.2~f" }
       ]
     }
   };
@@ -85,9 +87,16 @@ function migrationSpec(sex, types, unit, years) {
   };
 }
 
+function formatBreadthTooltip(tooltip) {
+  tooltip[0].title = "Geografi";
+  tooltip.find(item => item.field === "Varde").title = "Andel (%)";
+  tooltip.sort((a, b) => (a.field === "Varde") - (b.field === "Varde"));
+}
+
 function configureBreadthTrend(spec, years, series) {
   const { tooltip, ...encoding } = spec.encoding;
-  tooltip.find(item => item.field === "Varde").title = "Andel (%)";
+  formatBreadthTooltip(tooltip);
+  encoding.y.scale = { zero: false, nice: true, padding: 12 };
   encoding.x.scale = { domain: years };
   encoding.x.axis.labelOverlap = "greedy";
   encoding.color.scale = { domain: series.map(item => item.name), range: series.map(item => item.color) };
@@ -131,7 +140,7 @@ function addBarPatterns(svg, patterns) {
   }
 }
 
-async function makeChart(scroller, spec, rows, { minimumWidth = 0, patterns = [] } = {}) {
+async function makeChart(scroller, spec, rows, { minimumWidth = 0, patterns = [], onHoverYear } = {}) {
   const { vegaEmbed, vega } = window;
   if (!vegaEmbed) throw new Error("Diagrammotorn kunde inte laddas.");
   const anchor = document.createElement("div");
@@ -165,6 +174,7 @@ async function makeChart(scroller, spec, rows, { minimumWidth = 0, patterns = []
     }
   };
   const { view } = await vegaEmbed(anchor, viewSpec, { renderer: "svg", actions: false, formatLocale: locale, defaultStyle: true });
+  if (onHoverYear) view.addSignalListener("narmaste", (_, value) => onHoverYear(value?.Ar?.[0]));
   addBarPatterns(anchor.querySelector("svg"), patterns);
   let currentWidth = width;
   new ResizeObserver(() => {
@@ -221,6 +231,8 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   let region = config.region;
   let charts = [];
   let downloadRows = [];
+  let pinnedYear;
+  let hoverYear;
 
   root.replaceChildren();
   root.classList.add("powerbi-page");
@@ -321,9 +333,24 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     }
   }
 
-  const plots = add(root, "div", "", "powerbi-plots");
+  const visual = history ? add(root, "div", "", "visual") : root;
+  const plots = add(visual, "div", "", "powerbi-plots");
   const status = add(plots, "p", "Laddar diagram …");
   status.setAttribute("role", "status");
+  const sidePanel = history && add(visual, "section", "", "panel powerbi-history-table");
+  const yearSelect = history && field(sidePanel, "År", years.map(year => [year, year]), years.at(-1), value => {
+    pinnedYear = Number(value);
+    renderHistoryTable();
+  }).input;
+  const table = history && add(add(sidePanel, "div", "", "values-scroll"), "table");
+  if (history) {
+    sidePanel.setAttribute("aria-label", "Branschbredd per geografi");
+    const headings = add(add(table, "thead"), "tr");
+    for (const label of ["Geografi", "Andel (%)"]) add(headings, "th", label).scope = "col";
+  }
+  const body = history && add(table, "tbody");
+  const emptyHistory = history && add(plots, "p", "Värden saknas för det här urvalet.", "selection-note");
+  if (history) emptyHistory.hidden = true;
   const footer = add(root, "footer");
   const source = add(footer, "p", "Källa: ", "metadata");
   link(source, config.source, config.sourceUrl);
@@ -362,11 +389,32 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const selectedHistoryRows = () => generalRows.filter(item =>
     region ? item.Regionkod === region : shownRegions.has(item.Regionkod));
 
+  function renderHistoryTable() {
+    const year = hoverYear ?? pinnedYear ??
+      downloadRows.findLast(item => Number.isFinite(item.Varde))?.Ar ?? years.at(-1);
+    yearSelect.value = year;
+    const values = downloadRows.filter(item => item.Ar === year)
+      .sort((a, b) => (b.Varde ?? -Infinity) - (a.Varde ?? -Infinity) || byName(a.Region_kort, b.Region_kort));
+    body.replaceChildren();
+    for (const { Region_kort, Varde } of values) {
+      const row = add(body, "tr");
+      add(row, "th", Region_kort).scope = "row";
+      add(row, "td", Number.isFinite(Varde) ? breadthFormat.format(Varde) : "–");
+    }
+    if (!values.length) add(add(body, "tr"), "td", "Inga valda geografier").colSpan = 2;
+  }
+
   async function update() {
     if (!charts.length) return;
     if (history) {
       downloadRows = selectedHistoryRows();
-      await charts[0].show(downloadRows);
+      hoverYear = undefined;
+      renderHistoryTable();
+      const hasValues = downloadRows.some(item => Number.isFinite(item.Varde));
+      plots.querySelector(".powerbi-scroll").hidden = !hasValues;
+      emptyHistory.hidden = hasValues;
+      svgButton.disabled = !hasValues;
+      if (hasValues) await charts[0].show(downloadRows);
     } else if (migration) {
       const rows = migrationRows();
       downloadRows = rows.flat();
@@ -455,7 +503,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         labelAngle: -45, labelAlign: "center", labelBaseline: "middle",
         labelOffset: 0, labelPadding: 34, labelLimit: 120
       });
-      bars.encoding.tooltip.find(item => item.field === "Varde").title = "Andel (%)";
+      formatBreadthTooltip(bars.encoding.tooltip);
       const names = [...latestRows].sort((a, b) => (b.Varde ?? -Infinity) - (a.Varde ?? -Infinity) ||
         byName(a.Region_kort, b.Region_kort)).map(item => item.Region_kort);
       for (const layer of spec.layer) layer.encoding.x.sort = names;
@@ -465,7 +513,14 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       configureBreadthTrend(spec, years, historySeries);
     }
     downloadRows = history ? selectedHistoryRows() : latestRows;
-    charts = [await makeChart(plot(), spec, downloadRows, { minimumWidth: history ? 0 : 680 })];
+    charts = [await makeChart(plot(), spec, downloadRows, {
+      minimumWidth: history ? 0 : 680,
+      onHoverYear: history ? year => {
+        if (year === hoverYear) return;
+        hoverYear = year;
+        renderHistoryTable();
+      } : undefined
+    })];
   } else {
     downloadRows = latestRows;
     const patterns = shownYears.map((year, index) => ({ ...wastePatterns[index], id: `rus-avfall-${year}` }));
@@ -474,6 +529,6 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   }
 
   await update();
-  svgButton.disabled = false;
+  if (!history) svgButton.disabled = false;
   status.hidden = true;
 }

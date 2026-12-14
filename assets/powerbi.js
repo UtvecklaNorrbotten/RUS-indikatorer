@@ -12,6 +12,7 @@ const wastePatterns = [
 ];
 const locale = { decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", " kr"] };
 const byName = (a, b) => a.localeCompare(b, "sv");
+const historyLegendStrokeWidth = 4;
 const breadthFormat = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function selection(fields, name) {
@@ -320,7 +321,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       });
       const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 32 6", "aria-hidden": "true" });
       svgNode(swatch, "line", { x1: 0, x2: 32, y1: 3, y2: 3, stroke: color,
-        "stroke-width": 2, "stroke-dasharray": dash.join(",") });
+        "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
       add(item, "span", name);
     }
     refreshHistoryLegend();
@@ -467,7 +468,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         const x = 8 + (index % columns) * (width - 16) / columns;
         const row = y + Math.floor(index / columns) * 20;
         svgNode(exported, "line", { x1: x, x2: x + 32, y1: row + 9, y2: row + 9, stroke: color,
-          "stroke-width": 2, "stroke-dasharray": dash.join(",") });
+          "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
         svgNode(exported, "text", { x: x + 37, y: row + 13, "font-size": 13 }, name);
       }
       y += legendHeight;

@@ -68,3 +68,8 @@ if __name__ == "__main__":
         temp = FILE.with_suffix(".tmp")
         temp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         temp.replace(FILE)
+
+    for t in BRA().topics:
+        if 'årsvis' in t.label.lower() and t.level == 'brottstyp':
+            print('TOPIC', t.label, [(r.id,r.label) for r in t.regions][:4])
+            print('GROUPS', [(c.id,c.label) for c in t.crimes if c.label.lower().endswith(('brott mot person','brott mot förmögenhet'))][:4])

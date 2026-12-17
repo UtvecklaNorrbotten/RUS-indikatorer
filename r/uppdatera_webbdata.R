@@ -142,6 +142,8 @@ for (sida in names(indikatorer)) {
   installningar <- indikatorer[[sida]]
   tryCatch({
     fil <- file.path(sida, "data.json")
+    exportfiler <- fil
+    if (sida == "2.1/2") exportfiler <- c(fil, "data/folkmangd.csv")
     version <- tryCatch(
       las_kallversion(kalla, skript[[sida]], installningar),
       error = function(fel) {
@@ -157,8 +159,8 @@ for (sida in names(indikatorer)) {
       urval = installningar[intersect(datafalt, names(installningar))]
     )
     sparad <- status[[kalla]][[sida]]
-    if (!tvinga && length(version) && file.exists(fil) &&
-        identical(sparad, c(underlag, list(data = hash(fil))))) {
+    if (!tvinga && length(version) && all(file.exists(exportfiler)) &&
+        identical(sparad, c(underlag, list(data = hash(exportfiler))))) {
       message(sida, ": oförändrad källmetadata. Hoppar över datahämtningen.")
       oforandrade <- c(oforandrade, sida)
       next
@@ -167,10 +169,13 @@ for (sida in names(indikatorer)) {
     exportera_webbdata(indikatorer[sida], function(sida, installningar) {
       las_dataset(sida, installningar, version)
     })
+    if (sida == "2.1/2") {
+      spara_folkmangd(unlist(installningar$regionCodes), exportfiler[2])
+    }
     hamtade <- c(hamtade, sida)
     if (kalla %in% metadatakallor) {
       status[[kalla]][sida] <- if (length(version)) {
-        list(c(underlag, list(data = hash(fil))))
+        list(c(underlag, list(data = hash(exportfiler))))
       } else {
         list(NULL)
       }

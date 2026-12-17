@@ -1,10 +1,9 @@
 """Uppdatera 1.4/5 från Brås årsvisa kommun- och rikstabeller."""
 import argparse
+import csv
 import json
 from datetime import date
 from pathlib import Path
-
-from bra_scraper.BRA import BRA
 
 FILE = Path("1.4/5/data.json")
 # Brås region-id och motsvarande kommunkod i SCB:s indelning.
@@ -56,27 +55,23 @@ def update(data, topic, full, codes):
 
 
 def county_population():
-    # SCB TAB638, 31 december. 2.1/2 börjar år 2000.
-    totals = {1995: 266011, 1996: 264320, 1997: 262317, 1998: 260473, 1999: 258094}
-    population = json.loads(Path("2.1/2/data.json").read_text(encoding="utf-8"))
-    dims = population["dimensions"]
-    both = dims["Kon"].index("Totalt")
-    rows = {(age, dims["Matt"][metric]): values
-            for code, age, sex, metric, values in population["series"]
-            if code == "25" and sex == both}
-    for i, year in enumerate(population["years"]):
-        # 2.1/2 använder SCB:s total som nämnare. CKM kan ge en annan
-        # summa av åldersgrupperna. Kräv samma nämnare i alla tre grupper.
-        candidates = {round(100 * rows[age, "Antal"][i] / rows[age, "Andel"][i])
-                      for age in range(len(dims["Aldersgrupp"]))}
-        if len(candidates) != 1:
-            raise ValueError(f"Kontrollera folkmängden för {year}")
-        totals[year] = candidates.pop()
+    totals = {}
+    with Path("data/folkmangd.csv").open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source):
+            if row["Regionkod"] != "25":
+                continue
+            year, count = int(row["Ar"]), int(row["Antal"])
+            if year in totals or count <= 0:
+                raise ValueError(f"Ogiltig folkmängd för Norrbotten {year}")
+            totals[year] = count
     return totals
 
 
 def county_series(data):
     population = county_population()
+    missing = set(range(data["years"][0] - 1, data["years"][-1] + 1)) - population.keys()
+    if missing:
+        raise ValueError(f"SCB:s folkmängd saknas för {sorted(missing)}")
     for crime in CRIMES.values():
         counts = [series for code, group, metric, series in data["series"]
                   if code in CODES.values() and group == crime and metric == 1]
@@ -93,12 +88,9 @@ def county_series(data):
         yield ["25", crime, 1, totals]
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--full", action="store_true")
-    args = parser.parse_args()
-    data = json.loads(FILE.read_text(encoding="utf-8"))
-    before = json.dumps(data)
+def fetch_crimes(data, full):
+    from bra_scraper.BRA import BRA
+
     all_topics = BRA().topics
     topics = [t for t in all_topics if all(word in t.label.lower() for word in
               ("årsvis", "kommun", "1996")) and t.level == "brottstyp"]
@@ -108,12 +100,25 @@ if __name__ == "__main__":
                  and "land" in t.label.lower() and "1975" in t.label and t.level == "brottstyp"]
     # Båda uttagen ska utgå från samma tidigare årslista.
     old_years = data["years"]
-    update(data, topics[0], args.full, CODES)
+    update(data, topics[0], full, CODES)
     municipal_years = data["years"]
     data["years"] = old_years
-    update(data, national, args.full, {8291: "00"})
+    update(data, national, full, {8291: "00"})
     if data["years"] != municipal_years:
         raise ValueError("Brås kommun- och riksserier har olika slutår")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true")
+    mode.add_argument("--population-only", action="store_true",
+                      help="Räkna om länet från sparade kommuntal och aktuell folkmängd")
+    args = parser.parse_args()
+    data = json.loads(FILE.read_text(encoding="utf-8"))
+    before = json.dumps(data)
+    if not args.population_only:
+        fetch_crimes(data, args.full)
     data["series"] = [s for s in data["series"] if s[0] != "25"]
     data["series"].extend(county_series(data))
     if json.dumps(data) != before:

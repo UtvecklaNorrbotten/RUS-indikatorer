@@ -24,7 +24,7 @@ folkmangdens_arstabeller <- local({
 })
 
 
-# ---- Hämta folkmängd per 31 december för de två indikatorerna ----
+# ---- Hämta folkmängd per 31 december för gemensam användning ----
 
 hamta_folkmangd <- local({
   sparad <- NULL
@@ -35,7 +35,7 @@ hamta_folkmangd <- local({
     aldre <- pxweb2_hamta_data("TAB638", list(
       Region = geografier, Civilstand = NA_character_, Kon = c("1", "2"),
       Alder = c(as.character(0:99), "100+", "tot"),
-      ContentsCode = "BE0101N1", Tid = as.character(2000:2024)
+      ContentsCode = "BE0101N1", Tid = as.character(1995:2024)
     )) |>
       transmute(
         Ar = as.integer(Tid), Regionkod = Region, Kon,
@@ -83,3 +83,22 @@ hamta_folkmangd <- local({
     sparad
   }
 })
+
+# ---- Spara årsvisa totaler från samma uttag som 2.1/2 ----
+
+spara_folkmangd <- function(geografier, fil) {
+  totaler <- hamta_folkmangd(geografier)$data |>
+    filter(Kon == "Totalt", Aldersgrupp == "Totalt") |>
+    select(Ar, Regionkod, Antal) |>
+    arrange(Ar, Regionkod)
+  stopifnot(!anyNA(totaler), all(totaler$Antal > 0),
+            setequal(totaler$Regionkod, geografier),
+            setequal(totaler$Ar, seq.int(1995L, max(totaler$Ar))),
+            all(table(totaler$Ar, totaler$Regionkod) == 1L))
+  dir.create(dirname(fil), showWarnings = FALSE, recursive = TRUE)
+  temp <- tempfile(tmpdir = dirname(fil))
+  on.exit(unlink(temp))
+  totaler$Antal <- as.integer(totaler$Antal)
+  write.csv(totaler, temp, quote = FALSE, row.names = FALSE)
+  stopifnot(file.rename(temp, fil))
+}

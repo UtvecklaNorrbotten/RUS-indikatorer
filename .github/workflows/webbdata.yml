@@ -83,6 +83,10 @@ jobs:
             fil="$indikator/data.json"
             if [[ -f "$fil" ]]; then git add -- "$fil"; fi
           done
+          if [[ "$KALLA" == scb && -f data/folkmangd.csv ]]; then
+            python3 python/hamta_bra.py --population-only
+            git add -- data/folkmangd.csv 1.4/5/data.json
+          fi
           statusfil=".github/kallstatus/$KALLA.json"
           if [[ -f "$statusfil" ]]; then git add -- "$statusfil"; fi
           if git diff --cached --quiet; then

@@ -112,6 +112,8 @@ Det lokala R-flödet kan användas separat för Power BI eller för analys av k�
 
 För rekryteringsläget används SCB:s ovägda andelar och osäkerhetsmarginaler för Norrbotten och riket. Webbdata för indikatorn har kvartalskoder i `periods` och en extra lista med marginaler sist i varje serie. Listorna följer samma periodordning. Prickade och saknade värden lagras som `null`.
 
+Den gemensamma [folkmängdstabellen](data/folkmangd.csv) innehåller folkmängden den 31 december från 1995 för riket, länet och de 14 kommunerna. SCB-flödet sparar totalerna från samma uttag som 2.1/2 och räknar om länstalen i 1.4/5. Lokalt kan du efter SCB-körningen köra `python python/hamta_bra.py --population-only`.
+
 Befolkningsutvecklingen använder åldersgrupperna 0–19, 20–64 och 65+. Från 2025 hämtas åldersgrupper och totaler direkt från SCB. Andelar har folkmängden inom samma geografi och könskategori som nämnare. [SCB:s frågor och svar om CKM](https://www.scb.se/FAQ-CKM)
 
 Den ekonomiska försörjningskvoten anger slutligt årsgenomsnitt av antal sysselsatta 15–74 år efter bostadens belägenhet per 100 invånare i alla åldrar den 31 december. Serien börjar 2020 och omfattar de år som båda källorna täcker.
@@ -171,6 +173,6 @@ Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och
 
 ### 1.4/5 Anmälda brott
 
-[Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Riket hämtas direkt från Brås årsvisa landstabell. Norrbotten summerar de 14 kommunerna för hela serien från 1996. Brott utan känd kommun faller utanför länssumman. För länstalet per 100 000 används medelvärdet av SCB:s folkmängd vid årets början och slut (TAB638 för 1995–1999, därefter nämnaren i 2.1/2).
+[Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Riket hämtas direkt från Brås årsvisa landstabell. Norrbotten summerar de 14 kommunerna för hela serien från 1996. Brott utan känd kommun faller utanför länssumman. För länstalet per 100 000 används medelvärdet av SCB:s folkmängd vid årets början och slut från den gemensamma folkmängdstabellen.
 
 Arbetsflödet Brå kontrollerar på söndagar de två senaste sparade åren och alla nya år direkt hos Brå. Välj full historik vid äldre revideringar. För lokal körning med Python 3.12, installera `bra-scraper==0.2.4` och kör `python python/hamta_bra.py --full` från repots rot.

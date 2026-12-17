@@ -127,7 +127,7 @@ function makeSeries(data, config, controls, regions) {
   const compared = values.indexOf(compareDimension);
   const regionStyle = config.seriesStyle === "region";
   const compareGeographies = Boolean(comparisonRegion);
-  const compareWithCountry = comparison !== "none" && region !== "00" && regions["00"] &&
+  const compareWithCountry = !config.defaultComparisonRegion && comparison !== "none" && region !== "00" && regions["00"] &&
     (compared < 0 || regionStyle);
   const referenceRegion = compareGeographies ? comparisonRegion : compareWithCountry ? "00" : null;
   const codes = referenceRegion ? [region, referenceRegion] : [region];
@@ -322,7 +322,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const defaultRegion = regions[config.region] ? config.region : geoOptions[0][0];
   const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
   const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
-  const defaultComparison = config.comparison ?? "none";
+  const customComparison = Boolean(config.defaultComparisonRegion);
+  const defaultComparison = config.comparison ?? (customComparison ? "level" : "none");
   const schoolYear = config.periodType === "schoolYear";
   const formatPeriod = year => config.fiveYearPeriods ? `${year - 4}–${year}`
     : schoolYear ? `${year - 1}/${year}` : String(year);
@@ -387,7 +388,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
   const dimensionOptions = dim => {
     const options = dim.parts.map(part => [part, categoryTitle(dim, part)]);
-    if (dim.compare) options.unshift([compareDimension, dim.compare]);
+    if (dim.compare && !(customComparison && state.view === "map")) options.unshift([compareDimension, dim.compare]);
     if (dim.total) options.unshift([dim.total, dim.totalLabel]);
     return options;
   };
@@ -403,11 +404,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
       filterChanged(isGrouped);
     });
   });
-  const comparisonOptions = [["none", "Ingen jämförelse"], ["level", "Nivå"]];
+  const comparisonOptions = customComparison
+    ? [["level", "Nivå"]]
+    : [["none", "Ingen jämförelse"], ["level", "Nivå"]];
   if (!config.uncertainty && config.seriesStyle !== "region") {
     comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
   }
-  const comparisonField = !isGrouped && field(controlPanel, "Jämförelse med riket", comparisonOptions, state.comparison, value => {
+  const comparisonField = !isGrouped && field(controlPanel, customComparison ? "Visning" : "Jämförelse med riket", comparisonOptions, state.comparison, value => {
     state.comparison = value;
     filterChanged();
   });
@@ -580,6 +583,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   function render() {
     const isMap = state.view === "map";
+    if (customComparison) {
+      geography.wrapper.hidden = isMap;
+      geographyComparison.wrapper.hidden = isMap;
+    }
     geography.input.value = state.region;
     if (geographyComparison) {
       for (const option of geographyComparison.input.options) {
@@ -590,6 +597,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     dimensionFields.forEach((f, i) => {
       if (!f) return;
       const dim = dimensions[i];
+      if (customComparison && dim.compare) setOptions(f.input, dimensionOptions(dim));
       if (config.availableFilters) {
         const codes = isMap ? municipalityCodes : [state.region];
         const available = new Set(codes.flatMap(code => {
@@ -615,8 +623,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
       return;
     }
     const isComparingDimension = state.values.includes(compareDimension);
-    comparisonField.wrapper.hidden = Boolean(config.defaultComparisonRegion) || state.region === "00" || isMap || !regions["00"] ||
-      (isComparingDimension && config.seriesStyle !== "region");
+    comparisonField.wrapper.hidden = customComparison
+      ? isMap || !state.comparisonRegion || isComparingDimension
+      : state.region === "00" || isMap || !regions["00"] ||
+        (isComparingDimension && config.seriesStyle !== "region");
     comparisonField.input.value = state.comparison;
     if (geometry) {
       trendButton.setAttribute("aria-pressed", String(!isMap));

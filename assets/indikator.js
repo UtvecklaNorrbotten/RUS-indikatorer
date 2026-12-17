@@ -707,7 +707,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const isMap = state.view === "map";
     const indexed = !isMap && trend.baseYear !== undefined;
     caption.textContent = isMap || !trend.hideUnit
-      ? `${formatPeriod(year)} · ${isMap ? config.unit : trend.unit}` : formatPeriod(year);
+      ? `${formatPeriod(year)} · ${isMap ? unitFor(config, state.values) : trend.unit}` : formatPeriod(year);
     const focused = document.activeElement?.dataset?.series;
     const mapParts = coordinatesForMap();
     const mapValues = isMap ? Object.fromEntries(municipalityCodes.map(code => [code, get(year, code, mapParts)])) : {};
@@ -717,7 +717,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       minimum.textContent = formatObservation(mapRange?.[0] ?? 0);
       maximum.textContent = formatObservation(updateMap({
-        year, regions, values: mapValues, active: config.mapYearSlider ? null : state.region, unit: config.unit, range: mapRange, reverseColors: config.ranking
+        year, regions, values: mapValues, active: config.mapYearSlider ? null : state.region, unit: unitFor(config, state.values), range: mapRange, reverseColors: config.ranking
       }));
     } else {
       chart.focus?.(year);
@@ -835,7 +835,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     exported.append(figure);
     if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
-        `${activeYear} · ${config.unit} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
+        `${activeYear} · ${unitFor(config, state.values)} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
     } else if (!isGrouped && !isColumnChart) {
       trend.series.forEach((line, i) => {
         const y = h + headerHeight + 16 + i * 24;

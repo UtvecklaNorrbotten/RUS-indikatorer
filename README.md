@@ -14,6 +14,7 @@ Webbvisualiseringar för uppföljningen av Norrbottens regionala utvecklingsstra
 - [1.4/2 Föräldrapenning och VAB](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/) · [VAB direkt](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/vab/)
 - [1.4/3 Ohälsotalet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/3/)
 - [1.4/4 Unga som varken arbetar eller studerar](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/4/)
+- [1.4/5 Anmälda brott mot person och förmögenhet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/5/)
 - [2.1/1 Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/)
 - [2.1/2 Befolkningsutveckling efter ålder och kön](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/2/)
 - [2.1/3 Gymnasiebehörighet efter årskurs 9](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/3/)
@@ -167,3 +168,9 @@ Använd respektive sidas webbadress som iframe-källa i Umbraco och sätt en bes
 [Granskning av målbild 4.3 och struktur för fler indikatorer](docs/malbild-4.3.md)
 
 Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och kön, inklusive personer med okänd utbildning i nämnaren. Övergången till eftergymnasial utbildning visar avgångsläsåret och följer bostadens läge. Senaste valbara år följer vald uppföljningstid; ej möjliga uppföljningar visas inte som noll. Folkbildning använder SCB:s totaler utan summering över verksamhetsformer eller studieförbund.
+
+### 1.4/5 Anmälda brott
+
+[Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Endast de 14 kommunerna och de två huvudgrupperna ingår.
+
+Arbetsflödet Brå kontrollerar på söndagar de två senaste sparade åren och alla nya år direkt hos Brå. Välj full historik vid äldre revideringar. För lokal körning med Python 3.12, installera `bra-scraper==0.2.4` och kör `python python/hamta_bra.py --full` från repots rot.

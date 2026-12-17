@@ -58,7 +58,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data = json.loads(FILE.read_text(encoding="utf-8"))
     before = json.dumps(data)
-    topics = [t for t in BRA().topics if all(word in t.label.lower() for word in
+    all_topics = BRA().topics
+    topics = [t for t in all_topics if all(word in t.label.lower() for word in
               ("årsvis", "kommun", "1996")) and t.level == "brottstyp"]
     if len(topics) != 1:
         raise RuntimeError("Brås årsvisa kommuntabell saknas eller är tvetydig")
@@ -69,7 +70,12 @@ if __name__ == "__main__":
         temp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         temp.replace(FILE)
 
-    for t in BRA().topics:
+    for t in all_topics:
         if 'årsvis' in t.label.lower() and t.level == 'brottstyp':
             print('TOPIC', t.label, [(r.id,r.label) for r in t.regions][:4])
             print('GROUPS', [(c.id,c.label) for c in t.crimes if c.label.lower().endswith(('brott mot person','brott mot förmögenhet'))][:4])
+            national = [r.label for r in t.regions if r.label.lower() in ('hela landet','riket','sverige')]
+            groups = [c.label for c in t.crimes if c.label.lower().endswith(('brott mot person','brott mot förmögenhet'))]
+            if national and len(groups)==2:
+                result=t.query(regions=national,crimes=groups,period_start='1996-01-01',period_end='2025-12-31',measures=list(MEASURES))
+                print('SERIES',json.dumps([[r['period'].period_start.year,r['crime'].id,r['measure'].id,r['value']] for r in result.data]))

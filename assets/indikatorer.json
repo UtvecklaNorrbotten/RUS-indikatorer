@@ -2,13 +2,16 @@
   "1.4/5": {
     "dataset": "AnmaldaBrott",
     "title": "Anmälda brott mot person och förmögenhet",
-    "description": "Välj brottsgrupp och mått för att jämföra kommunerna i Norrbotten.",
+    "description": "Jämför Norrbottens län, riket och länets kommuner över tid.",
     "unit": "Antal brott",
     "source": "Brå, anmälda brott",
     "sourceUrl": "https://statistik.bra.se/solwebb/action/start",
-    "note": "Brott mot person avser 3–7 kap. och brott mot förmögenhet 8–12 kap. i brottsbalken. Statistiken avser anmälda brott. Historiken kommer från Luleå-statistiks uttag ur Brå.",
-    "region": "2580",
+    "note": "Brott mot person avser 3–7 kap. och brott mot förmögenhet 8–12 kap. i brottsbalken. Statistiken avser anmälda brott. Riket följer Brås rikssiffror. Norrbotten är summan av de 14 kommunerna. Brott utan känd kommun ingår därför inte i länssumman. Länets tal per 100 000 bygger på SCB:s medelfolkmängd.",
+    "region": "25",
+    "defaultComparisonRegion": "00",
     "regionCodes": [
+      "25",
+      "00",
       "2505",
       "2506",
       "2510",
@@ -25,7 +28,7 @@
       "2584"
     ],
     "map": "norrbotten-kommuner.json",
-    "defaultView": "map",
+    "defaultView": "trend",
     "rounding": {
       "step": 1
     },

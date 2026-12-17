@@ -171,6 +171,6 @@ Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och
 
 ### 1.4/5 Anmälda brott
 
-[Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Endast de 14 kommunerna och de två huvudgrupperna ingår.
+[Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Riket hämtas direkt från Brås årsvisa landstabell. Norrbotten summerar de 14 kommunerna för hela serien från 1996. Brott utan känd kommun faller utanför länssumman. För länstalet per 100 000 används medelvärdet av SCB:s folkmängd vid årets början och slut (TAB638 för 1995–1999, därefter nämnaren i 2.1/2).
 
 Arbetsflödet Brå kontrollerar på söndagar de två senaste sparade åren och alla nya år direkt hos Brå. Välj full historik vid äldre revideringar. För lokal körning med Python 3.12, installera `bra-scraper==0.2.4` och kör `python python/hamta_bra.py --full` från repots rot.

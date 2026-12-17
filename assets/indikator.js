@@ -331,7 +331,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const state = {
     region: defaultRegion,
     comparison: defaultComparison,
-    comparisonRegion: "",
+    comparisonRegion: config.defaultComparisonRegion ?? "",
     values: [...defaultValues],
     pinnedYear: null,
     highlight: null,
@@ -373,6 +373,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
   );
   if (geographyComparison) {
+    if (config.defaultComparisonRegion && regions["00"]) {
+      geographyComparison.input.append(new Option(regions["00"], "00"));
+    }
     const sortedGeographies = Object.entries(regions).sort((a, b) => ordered(a[1], b[1]));
     for (const [label, codeLength] of [["Kommuner i Norrbotten", 4], ["Län", 2]]) {
       const group = add(geographyComparison.input, "optgroup");
@@ -417,7 +420,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     button(toolbar, "Återställ urval", () => {
       state.region = defaultRegion;
       state.comparison = defaultComparison;
-      state.comparisonRegion = "";
+      state.comparisonRegion = config.defaultComparisonRegion ?? "";
       state.values = [...defaultValues];
       state.view = defaultView;
       filterChanged();
@@ -508,11 +511,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function changeRegion(code) {
     state.region = code;
     if (state.comparisonRegion === code) state.comparisonRegion = "";
+    if (config.defaultComparisonRegion && state.view === "map") return changeView("trend");
     filterChanged(isGrouped || state.view === "map");
   }
 
   function showMunicipalityTrend(code) {
     state.region = code;
+    if (state.comparisonRegion === code) state.comparisonRegion = "";
     state.highlight = null;
     changeView("trend");
     plotTitle.focus({ preventScroll: true });
@@ -610,7 +615,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       return;
     }
     const isComparingDimension = state.values.includes(compareDimension);
-    comparisonField.wrapper.hidden = state.region === "00" || isMap || !regions["00"] ||
+    comparisonField.wrapper.hidden = Boolean(config.defaultComparisonRegion) || state.region === "00" || isMap || !regions["00"] ||
       (isComparingDimension && config.seriesStyle !== "region");
     comparisonField.input.value = state.comparison;
     if (geometry) {

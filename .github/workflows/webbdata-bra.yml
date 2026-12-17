@@ -1,0 +1,56 @@
+name: RUS webbdata · Brå
+on:
+  schedule:
+    - cron: '15 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Hämta hela historiken
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'python/hamta_bra.py'
+      - '.github/workflows/webbdata-bra.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'python/hamta_bra.py'
+      - '.github/workflows/webbdata-bra.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  hamta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: rus-webbdata-main
+      queue: max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install bra-scraper==0.2.4
+      - name: Hämta och validera årsdata
+        run: python python/hamta_bra.py ${{ (inputs.full || github.event_name == 'pull_request' || github.event_name == 'push') && '--full' || '' }}
+      - name: Publicera ändrade värden
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add 1.4/5/data.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Uppdatera anmälda brott från Brå'
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

@@ -1,4 +1,58 @@
 {
+  "1.4/5": {
+    "dataset": "AnmaldaBrott",
+    "title": "Anmälda brott mot person och förmögenhet",
+    "description": "Välj brottsgrupp och mått för att jämföra kommunerna i Norrbotten.",
+    "unit": "Antal brott",
+    "source": "Brå, anmälda brott",
+    "sourceUrl": "https://statistik.bra.se/solwebb/action/start",
+    "note": "Brott mot person avser 3–7 kap. och brott mot förmögenhet 8–12 kap. i brottsbalken. Statistiken avser anmälda brott. Historiken kommer från Luleå-statistiks uttag ur Brå.",
+    "region": "2580",
+    "regionCodes": [
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "rounding": {
+      "step": 1
+    },
+    "dimensions": [
+      {
+        "field": "Brott",
+        "label": "Brottsgrupp",
+        "order": [
+          "Brott mot person",
+          "Brott mot förmögenhet"
+        ],
+        "compare": "Jämför brottsgrupper"
+      },
+      {
+        "field": "Matt",
+        "label": "Mått",
+        "order": [
+          "Per 100 000 invånare",
+          "Antal"
+        ],
+        "units": {
+          "Per 100 000 invånare": "Brott per 100 000 invånare",
+          "Antal": "Antal brott"
+        }
+      }
+    ]
+  },
   "1.2/6": {
     "dataset": "Avfall",
     "title": "Kommunalt avfall till deponi",

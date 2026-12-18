@@ -1,4 +1,4 @@
-import { datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=13";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -989,29 +989,25 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const isMap = state.view === "map";
     const original = isMap ? mapSvg : svg;
     const plotWidth = Math.round(original.getBoundingClientRect().width);
-    // Mät etiketterna i exportens typsnitt så att endast den bredd som behövs reserveras.
-    const labels = [];
-    let legendWidth = 335;
     if (culture && !isMap) {
-      const ctx = document.createElement("canvas").getContext("2d");
-      ctx.font = '300 16px "' + profile.bodyFont + '", Arial, sans-serif';
-      const measure = text => Math.ceil(ctx.measureText(text).width);
-      for (const line of trend.series) {
-        const rows = [];
-        let row = "";
-        for (const word of line.name.split(/\s+/)) {
-          const next = row ? row + " " + word : word;
-          if (row && measure(next) > 154) {
-            rows.push(row);
-            row = word;
-          } else row = next;
-        }
-        labels.push([...rows, row]);
+      const model = trend;
+      const subtitle = plotTitle.textContent;
+      const source = `Källa: SCB${updated ? `. Senast uppdaterad ${updated}` : ""}`;
+      exportStatus.textContent = "";
+      try {
+        await document.fonts.ready;
+        const canvas = document.createElement("canvas");
+        annualChartPng(canvas, model, config.title, subtitle, source);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!png) throw new Error("PNG saknas");
+        download(png, "image/png", `${config.title} - diagram.png`);
+      } catch (error) {
+        console.error(error);
+        exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";
       }
-      legendWidth = 12 + 48 + Math.max(...labels.flat().map(measure)) + 16;
+      return;
     }
-    const w = culture ? (isMap ? Math.max(1050, plotWidth + 335) : Math.max(370, plotWidth) + legendWidth)
-      : Math.max(790, plotWidth);
+    const w = culture ? Math.max(1050, plotWidth + 335) : Math.max(790, plotWidth);
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
     const headerHeight = 65;
@@ -1031,43 +1027,22 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const figure = original.cloneNode(true);
     figure.setAttribute("x", 0);
     figure.setAttribute("y", headerHeight);
-    figure.setAttribute("width", culture ? w - legendWidth : w);
+    figure.setAttribute("width", culture ? w - 335 : w);
     figure.setAttribute("height", h);
     exported.append(figure);
     if (culture) {
       exportStatus.textContent = "";
-      figure.querySelectorAll("g[opacity]").forEach(node => node.setAttribute("opacity", "1"));
-      // Årsmarkören och kommunens kontur är enbart interaktiva hjälpmedel.
-      figure.querySelectorAll('g[aria-hidden="true"][pointer-events="none"], [data-touch-outline], [data-map-outline]').forEach(node => node.remove());
-      const x = w - legendWidth + (isMap ? 20 : 12);
+      figure.querySelectorAll("[data-touch-outline], [data-map-outline]").forEach(node => node.remove());
+      const x = w - 315;
       const middle = headerHeight + h / 2;
-      if (isMap) {
-        svgNode(exported, "text", { x, y: middle - 34, "font-size": 18 }, activeYear + " · " + config.unit);
-        const gradient = svgNode(svgNode(exported, "defs"), "linearGradient", { id: "scale" });
-        [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) =>
-          svgNode(gradient, "stop", { offset: i / 2, "stop-color": color }));
-        svgNode(exported, "rect", { x, y: middle - 15, width: 250, height: 20, fill: "url(#scale)" });
-        svgNode(exported, "text", { x, y: middle + 28, "font-size": 16 }, minimum.textContent);
-        svgNode(exported, "text", { x: x + 250, y: middle + 28, "font-size": 16, "text-anchor": "end" }, maximum.textContent);
-        svgNode(exported, "text", { x, y: middle + 68, "font-size": 14 }, "Kartunderlag SCB, RegSO 2025");
-      } else {
-        // Raka streckändar bevarar mellanrummen även för den kortstreckade serien.
-        figure.querySelectorAll("path[stroke-dasharray]").forEach(path => {
-          path.setAttribute("stroke-linecap", "butt");
-          path.setAttribute("stroke-width", "3");
-        });
-        let top = middle - labels.reduce((sum, rows) => sum + rows.length * 20 + 12, 0) / 2;
-        trend.series.forEach((line, i) => {
-          const rows = labels[i];
-          const y = top + 16;
-          svgNode(exported, "line", { x1: x, x2: x + 38, y1: y, y2: y, stroke: line.color,
-            "stroke-width": 3, "stroke-linecap": "butt", "stroke-dasharray": line.dash });
-          rows.forEach((row, index) => svgNode(exported, "text", {
-            x: x + 48, y: y + 5 + 20 * index, "font-size": 16
-          }, row));
-          top += rows.length * 20 + 12;
-        });
-      }
+      svgNode(exported, "text", { x, y: middle - 34, "font-size": 18 }, activeYear + " · " + config.unit);
+      const gradient = svgNode(svgNode(exported, "defs"), "linearGradient", { id: "scale" });
+      [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) =>
+        svgNode(gradient, "stop", { offset: i / 2, "stop-color": color }));
+      svgNode(exported, "rect", { x, y: middle - 15, width: 250, height: 20, fill: "url(#scale)" });
+      svgNode(exported, "text", { x, y: middle + 28, "font-size": 16 }, minimum.textContent);
+      svgNode(exported, "text", { x: x + 250, y: middle + 28, "font-size": 16, "text-anchor": "end" }, maximum.textContent);
+      svgNode(exported, "text", { x, y: middle + 68, "font-size": 14 }, "Kartunderlag SCB, RegSO 2025");
     } else if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${unitFor(config, state.values)} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
@@ -1119,7 +1094,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
       const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       if (!png) throw new Error("PNG saknas");
-      download(png, "image/png", `${config.title} - ${isMap ? "karta" : "diagram"}.png`);
+      download(png, "image/png", `${config.title} - karta.png`);
     } catch (error) {
       console.error(error);
       exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";

@@ -1004,7 +1004,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const [x, y, width, height] = geometry.viewBox;
     const scale = Math.min(425 / width, 392 / height);
     ctx.save();
-    ctx.translate(232 - (x + width / 2) * scale, 267 - (y + height / 2) * scale);
+    ctx.translate(256 - (x + width / 2) * scale, 267 - (y + height / 2) * scale);
     ctx.scale(scale, scale);
     ctx.lineWidth = 1.15 / scale;
     ctx.strokeStyle = profile.white;
@@ -1017,7 +1017,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
     ctx.restore();
 
-    const left = 467, right = 762;
+    const left = 490, right = 675;
     ctx.font = "700 17px " + profile.headingFont;
     ctx.fillText(config.unit, left, 88);
     const gradient = ctx.createLinearGradient(left, 0, right, 0);
@@ -1032,11 +1032,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
     ctx.font = "400 15px " + profile.bodyFont;
     entries.forEach((entry, i) => {
       const baseline = 152 + i * 23.5;
-      ctx.fillStyle = entry.color;
-      ctx.fillRect(left, baseline - 12, 14, 14);
       ctx.fillStyle = profile.ink;
       ctx.textAlign = "left";
-      ctx.fillText(regions[entry.code], left + 24, baseline);
+      ctx.fillText(regions[entry.code], left, baseline);
       ctx.textAlign = "right";
       ctx.fillText(formatObservation(entry.value), right, baseline);
     });

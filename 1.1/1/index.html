@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=11"></script>
+  <script type="module" src="../../assets/indikator.js?v=12"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -94,9 +94,43 @@
       main[data-indikator="1.1/1"] .panel.mobile-open .values-scroll { max-height: none; overflow: visible; }
     }
   
-    :root { --orange:#946000; --light-green:#38756a; }
+    .filters::after { content:""; display:inline-block; width:6px; height:6px; margin:0 2px 3px 10px;
+      border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+    .filters[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:0; }
+    .filters[aria-expanded=true] { background:var(--pale-green); }
+    .toolbar .toggle { min-height:44px; }
+    .controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); align-items:end; }
+    .controls select, .controls button, .toolbar button, .toolbar summary { border-color:#819076; }
+    .controls .reference select { grid-area:2/1; color:transparent; appearance:none; }
+    .controls .reference :is(optgroup,option) { color:var(--ink); }
+    .controls optgroup { font-weight:700; font-style:normal; }
+    .controls optgroup option { font-weight:400; padding-inline-start:1.2em; }
+    .controls .reference .mobile-select-value {
+      display:block; grid-area:2/1; align-self:center; font-weight:400; min-width:0;
+      padding:5px 24px 5px 10px; pointer-events:none; }
+    .controls .reference select { min-height:44px; }
+    .controls .reference::after { content:""; grid-area:2/1; align-self:center; justify-self:end;
+      margin-right:12px; width:6px; height:6px; transform:rotate(45deg); pointer-events:none;
+      border:solid currentColor; border-width:0 1.5px 1.5px 0; }
+    @media (max-width:700px) {
+      main[data-indikator="1.1/1"] .controls { grid-template-columns:minmax(0,1fr); }
+      .controls .reference::after { display:none; }
+      .view-switch { gap:5px; }
+      .toolbar .toggle { padding-inline:9px; }
+    }
+    .plot-header h2 { margin-inline:auto; text-align:center; }
+    .table-mode .plot-header { display:none; }
+    .table-year { text-align:center; }
+    .table-year select { width:auto; }
+    .data-grid table thead th { text-align:center; font-weight:500; }
+    .data-grid table caption { text-align:center; font-weight:500; }
+    .data-grid table :is(th,td) { padding:7px 12px; }
+    .data-grid table tbody th { text-align:center; }
+    .plot-actions .download-options { z-index:12; }
+    .export-status:empty { display:none; }
     main :focus-visible { outline:3px solid #163f87; outline-offset:2px; }
-    main .map path:focus-visible { stroke:#111; stroke-width:3; }
+    main .map path[data-region]:is(:focus-visible,:hover) { stroke:white; stroke-width:1.2; outline:none; }
+    main .map path[data-map-outline] { stroke:#111; stroke-width:3; stroke-linejoin:round; fill:none; pointer-events:none; }
     .plot-header, .plot-actions { display:flex; flex-wrap:wrap; gap:6px; }
     .plot-actions { margin-left:auto; align-items:center; justify-content:flex-end; }
     .plot-actions button, .plot-actions summary { min-height:44px; }
@@ -106,7 +140,7 @@
     .visual.table-mode { display:block; }
     .table-mode :is(.chart,.map), main .visual.table-mode > .panel { display:none !important; }
     .data-grid { max-height: min(60vh, 430px); overflow:auto; margin:6px; }
-    .data-grid table { width:100%; border-collapse:separate; border-spacing:0; font-size:var(--small-size); }
+    .data-grid table { width:auto; margin-inline:auto; border-collapse:separate; border-spacing:0; font-size:var(--small-size); }
     .data-grid :is(th,td,caption) { text-align:left; padding:7px; white-space:normal; }
     .data-grid thead th { position:sticky; top:0; background:#e6f3de; }
     .data-grid tr:nth-child(even) { background:#f3f5f1; }
@@ -136,7 +170,7 @@
               label.setAttribute('aria-hidden', 'true');
               select.insertAdjacentElement('afterend', label);
             }
-            const value = select.selectedOptions[0]?.textContent ?? '';
+            const value = select.title || select.selectedOptions[0]?.textContent || '';
             if (label.textContent !== value) label.textContent = value;
           });
         };
@@ -146,6 +180,30 @@
         root.addEventListener('click', () => queueMicrotask(syncLabels));
       }
       const map = root.querySelector('.map');
+      // Separat översta linje utan att ändra kommunernas tabbordning.
+      const border = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      border.setAttribute('data-map-outline', '');
+      border.setAttribute('aria-hidden', 'true');
+      border.setAttribute('vector-effect', 'non-scaling-stroke');
+      border.setAttribute('pointer-events', 'none');
+      map.append(border);
+      let hovered, focused;
+      function paintBorder() {
+        const path = hovered || focused;
+        border.setAttribute('d', path?.getAttribute('d') ?? '');
+      }
+      map.addEventListener('pointerover', e => {
+        if (e.pointerType === 'touch') return;
+        hovered = e.target.closest('path[data-region]');
+        paintBorder();
+      });
+      map.addEventListener('pointerout', () => { hovered = null; paintBorder(); });
+      map.addEventListener('focusin', e => {
+        focused = e.target.closest('path[data-region]');
+        hovered = null;
+        paintBorder();
+      });
+      map.addEventListener('focusout', () => { focused = null; paintBorder(); });
       const mapTip = document.createElement('div');
       mapTip.className = 'map-touch-tip';
       mapTip.hidden = true;
@@ -298,7 +356,7 @@
   </script>
 </head>
 <body>
-  <main data-indikator="1.1/1" data-map-year-slider data-table-view>
+  <main data-indikator="1.1/1" data-map-year-slider data-table-view data-culture>
     <h1>Kulturkostnad per invånare</h1>
     <p role="status">Laddar statistik …</p>
     <noscript>Aktivera JavaScript för att visa diagrammet.</noscript>

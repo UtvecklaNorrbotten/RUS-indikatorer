@@ -1023,12 +1023,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const gradient = ctx.createLinearGradient(left, 0, right, 0);
     [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(i / 2, color));
     ctx.fillStyle = gradient;
-    ctx.fillRect(left, 98, right - left, 11);
+    ctx.fillRect(left, 117, right - left, 11);
     ctx.fillStyle = profile.ink;
     ctx.font = "300 14px " + profile.bodyFont;
-    ctx.fillText(limits[0], left, 126);
+    ctx.fillText(limits[0], left, 111);
     ctx.textAlign = "right";
-    ctx.fillText(limits[1], right, 126);
+    ctx.fillText(limits[1], right, 111);
     ctx.font = "400 15px " + profile.bodyFont;
     entries.forEach((entry, i) => {
       const baseline = 152 + i * 23.5;

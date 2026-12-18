@@ -319,12 +319,12 @@ function downloadControls(parent, exportChart, exportData, exportAll) {
   return svgButton;
 }
 
-function downloadCsv(records, id) {
+function downloadCsv(records, id, filename = `RUS-${id}.csv`) {
   const csv = records.map(record => record.map(value => {
     const str = typeof value === "number" ? String(value).replace(".", ",") : String(value ?? "");
     return `"${str.replaceAll('"', '""')}"`;
   }).join(";")).join("\r\n");
-  download("\uFEFF" + csv, "text/csv;charset=utf-8", `RUS-${id}.csv`);
+  download("\uFEFF" + csv, "text/csv;charset=utf-8", filename);
 }
 
 function parsePage(root, config, data, geometry, id, section = false) {
@@ -543,7 +543,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     render();
   }, "table-toggle");
   const svgButton = downloadControls(actions, exportChart, exportData, culture ? () => {
-    downloadCsv(selectedRecords(true), id + "-alla");
+    downloadCsv(selectedRecords(true), id, `${config.title} - alla data.csv`);
   } : null);
   const exportStatus = culture && add(root, "div", "", "export-status");
   if (culture) exportStatus.setAttribute("role", "status");
@@ -922,7 +922,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function exportData() {
-    downloadCsv(selectedRecords(), id);
+    downloadCsv(selectedRecords(), id, culture ? `${config.title} - valda data.csv` : undefined);
   }
 
   function selectedRecords(all = false) {
@@ -1087,7 +1087,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
       const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
       if (!png) throw new Error("PNG saknas");
-      download(png, "image/png", `RUS-${id}-${isMap ? "karta" : "diagram"}.png`);
+      download(png, "image/png", `${config.title} - ${isMap ? "karta" : "diagram"}.png`);
     } catch (error) {
       console.error(error);
       exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";

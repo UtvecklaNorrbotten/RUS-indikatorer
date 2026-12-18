@@ -1,4 +1,4 @@
-import { filterPanel, filename, chartPng, allRecords, outlineMap } from "./standard.js?v=1";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=1";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
@@ -1094,6 +1094,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   render();
+  if (!culture && !isGrouped && !isColumnChart) mobileInspection(root,svg,mapSvg,sidePanel);
 }
 
 function renderCharts(root, config, data, geometry, id) {

@@ -58,6 +58,15 @@ for (const [id, config] of pages) {
     assert(await page.locator(".data-grid:visible tbody tr").count()>0);
     await page.setViewportSize({width:360,height:740});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if (config.map) {
+      await button("Visa karta").click();
+      const path=page.locator("svg.map path[data-region]").first();
+      await path.focus();
+      await path.press("Enter");
+      await page.locator(".map-touch-tip:visible").waitFor();
+      await button("Visa tidsserie").click();
+      await page.locator("svg.chart:visible").first().waitFor();
+    }
     console.log("OK",id);
   } catch(e) { failures.push([id,e.message.slice(0,320)]); }
   await page.close();

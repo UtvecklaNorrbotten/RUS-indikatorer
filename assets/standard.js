@@ -137,3 +137,157 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
     y+=dy*0.65;
   });
 }
+
+
+// Samma pekinteraktion som för kulturkostnad i diagram med årsvis avläsning.
+export function mobileInspection(root, chart, map, panel) {
+  const mobile = matchMedia('(max-width: 700px)');
+  root.classList.add('touch-series');
+  const mapTip = document.createElement('div');
+  mapTip.className = 'map-touch-tip';
+  mapTip.hidden = true;
+  const mapValue = document.createElement('div');
+  mapValue.setAttribute('role', 'status');
+  const trendLink = document.createElement('button');
+  trendLink.type = 'button';
+  trendLink.className = 'button';
+  trendLink.textContent = 'Visa tidsserie';
+  trendLink.style.marginTop = '6px';
+  trendLink.style.width = '100%';
+  mapTip.append(mapValue, trendLink);
+  let selectedPath = null;
+  let mapOutline = null;
+  let navigateFromTip = false;
+  trendLink.addEventListener('click', () => {
+    if (!selectedPath) return;
+    const path = selectedPath;
+    hideMap();
+    navigateFromTip = true;
+    try { path.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+    finally { navigateFromTip = false; }
+  });
+  panel.parentElement.append(mapTip);
+  const hideMap = () => {
+    mapTip.hidden = true;
+    selectedPath = null;
+    mapOutline?.remove();
+    mapOutline = null;
+  };
+  const showMap = event => {
+    if (navigateFromTip || !mobile.matches || !map || map.hasAttribute("hidden")) return;
+    const path = event.target.closest('path[data-region]');
+    if (!path) { hideMap(); return; }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    hideMap();
+    selectedPath = path;
+    // SVG paints later siblings on top: use a separate, non-interactive outline
+    // so neighbouring white municipal borders cannot cover the selection.
+    mapOutline = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const attr of ['d', 'transform', 'fill-rule', 'vector-effect']) {
+      if (path.hasAttribute(attr)) mapOutline.setAttribute(attr, path.getAttribute(attr));
+    }
+    mapOutline.setAttribute('data-touch-outline', '');
+    mapOutline.setAttribute('aria-hidden', 'true');
+    mapOutline.setAttribute('pointer-events', 'none');
+    map.append(mapOutline);
+    const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
+    const value = path.getAttribute('aria-label') || 'Värde saknas';
+    mapValue.textContent = year ? year + ' · ' + value : value;
+    mapTip.hidden = false;
+    const rect = map.getBoundingClientRect();
+    const visual = panel.parentElement.getBoundingClientRect();
+    const h = mapTip.offsetHeight;
+    // Keep the map tooltip above the map, never below the colour scale.
+    const y = Math.max(0, rect.top - h - 6);
+    mapTip.style.top = (y - visual.top) + 'px';
+  };
+  map?.addEventListener('click', showMap, true);
+  map?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') showMap(e);
+  }, true);
+  const refreshMapTip = () => {
+    if (!selectedPath || mapTip.hidden || map.hasAttribute("hidden")) return;
+    const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
+    const value = selectedPath.getAttribute('aria-label') || 'Värde saknas';
+    mapValue.textContent = year ? year + ' · ' + value : value;
+    const rect = map.getBoundingClientRect();
+    const visual = panel.parentElement.getBoundingClientRect();
+    mapTip.style.top = (Math.max(0, rect.top - mapTip.offsetHeight - 6) - visual.top) + 'px';
+  };
+  root.addEventListener('change', e => {
+    if (e.target.closest('.map-year-control')) refreshMapTip();
+    else hideMap();
+  });
+  root.addEventListener('input', e => {
+    if (e.target.closest('.map-year-control')) refreshMapTip();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!map?.contains(e.target) && !mapTip.contains(e.target) && !e.target.closest('.map-year-control')) hideMap();
+  });
+  mobile.addEventListener('change', hideMap);
+  let active = null;
+  const release = () => {
+    const pointer = active;
+    active = null;
+    if (pointer !== null && chart.hasPointerCapture(pointer)) chart.releasePointerCapture(pointer);
+  };
+  const hide = () => { panel.classList.remove('mobile-open'); release(); };
+  const place = () => {
+    if (!panel.classList.contains('mobile-open')) return;
+    const visual = panel.parentElement.getBoundingClientRect();
+    const rect = chart.getBoundingClientRect();
+    const h = panel.offsetHeight;
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop ?? 0;
+    const bottom = top + (viewport?.height ?? innerHeight);
+    const above = rect.top - Math.max(top, 0);
+    const below = bottom - rect.bottom;
+    const y = above >= h + 6 || (above > below && below < h + 6)
+      ? rect.top - h - 6 : rect.bottom + 6;
+    panel.style.top = Math.max(top, Math.min(y, bottom - h)) - visual.top + 'px';
+  };
+  const show = e => {
+    if (!mobile.matches || chart.hasAttribute("hidden")) return;
+    chart.dispatchEvent(new CustomEvent('rus:inspect-year', { detail: { clientX: e.clientX } }));
+    panel.classList.add('mobile-open');
+    place();
+  };
+  chart.addEventListener('pointerdown', e => {
+    if (!mobile.matches || !e.isPrimary || active !== null || e.button !== 0) return;
+    e.preventDefault();
+    active = e.pointerId;
+    chart.setPointerCapture(active);
+    show(e);
+  });
+  chart.addEventListener('pointermove', e => {
+    if (active !== e.pointerId) return;
+    e.preventDefault();
+    show(e);
+  });
+  chart.addEventListener('pointerup', e => {
+    if (active !== e.pointerId) return;
+    show(e);
+    release();
+  });
+  chart.addEventListener('pointercancel', e => {
+    if (active === e.pointerId) release();
+  });
+  chart.addEventListener('lostpointercapture', e => {
+    if (active === e.pointerId) active = null;
+  });
+  chart.addEventListener('click', e => {
+    if (!mobile.matches) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('pointerdown', e => { if (!chart.contains(e.target)) hide(); });
+  mobile.addEventListener('change', hide);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { hide(); hideMap(); }
+  });
+  window.addEventListener('resize', place);
+  window.addEventListener('scroll', place, {passive: true});
+
+  root.querySelector(".toolbar").addEventListener("click", () => { hide(); hideMap(); });
+}

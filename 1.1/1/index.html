@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=10"></script>
+  <script type="module" src="../../assets/indikator.js?v=11"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -93,6 +93,28 @@
       main[data-indikator="1.1/1"] .panel.mobile-open .series-button { min-height: 0; padding: 3px; }
       main[data-indikator="1.1/1"] .panel.mobile-open .values-scroll { max-height: none; overflow: visible; }
     }
+  
+    :root { --orange:#946000; --light-green:#38756a; }
+    main :focus-visible { outline:3px solid #163f87; outline-offset:2px; }
+    main .map path:focus-visible { stroke:#111; stroke-width:3; }
+    .plot-header, .plot-actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .plot-actions { margin-left:auto; align-items:center; justify-content:flex-end; }
+    .plot-actions button, .plot-actions summary { min-height:44px; }
+    .table-toggle { background:white; border:1px solid #687563; border-radius:6px;
+      padding:5px 9px; color:#263f1b; font:500 var(--small-size) var(--body-font); cursor:pointer; }
+    .table-toggle:hover { background:var(--pale-green); }
+    .visual.table-mode { display:block; }
+    .table-mode :is(.chart,.map), main .visual.table-mode > .panel { display:none !important; }
+    .data-grid { max-height: min(60vh, 430px); overflow:auto; margin:6px; }
+    .data-grid table { width:100%; border-collapse:separate; border-spacing:0; font-size:var(--small-size); }
+    .data-grid :is(th,td,caption) { text-align:left; padding:7px; white-space:normal; }
+    .data-grid thead th { position:sticky; top:0; background:#e6f3de; }
+    .data-grid tr:nth-child(even) { background:#f3f5f1; }
+    .data-grid .amount { text-align:right; font-variant-numeric:tabular-nums; }
+    .data-grid button { min-height:32px; color:#234d19; text-decoration:underline; background:none; border:none; font:inherit; cursor:pointer; }
+    .table-year { display:block; margin:8px; }
+    .table-year select { margin-left:8px; min-height:44px; }
+    @media(max-width:500px) { .plot-header h2 { width:100%; } }
   </style>
   <script type="module">
     const root = document.querySelector('main');
@@ -264,6 +286,9 @@
       }, true);
       document.addEventListener('pointerdown', e => { if (!chart.contains(e.target)) hide(); });
       mobile.addEventListener('change', hide);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { hide(); hideMap(); }
+      });
       window.addEventListener('resize', place);
       window.addEventListener('scroll', place, {passive: true});
     }
@@ -273,7 +298,7 @@
   </script>
 </head>
 <body>
-  <main data-indikator="1.1/1" data-map-year-slider>
+  <main data-indikator="1.1/1" data-map-year-slider data-table-view>
     <h1>Kulturkostnad per invånare</h1>
     <p role="status">Laddar statistik …</p>
     <noscript>Aktivera JavaScript för att visa diagrammet.</noscript>

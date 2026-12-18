@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=14"></script>
+  <script type="module" src="../../assets/indikator.js?v=15"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -94,6 +94,7 @@
       main[data-indikator="1.1/1"] .panel.mobile-open .values-scroll { max-height: none; overflow: visible; }
     }
   
+    .chart path[stroke-dasharray] { stroke-linecap:butt; stroke-width:3; }
     .toolbar { margin-block: 16px; }
     main:has(.map:not([hidden])) :is(.filters, #culture-filters) { display:none; }
     .filters::after, .download-toggle::after { content:""; display:inline-block; width:6px; height:6px; margin:0 2px 3px 10px;

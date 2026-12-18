@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kulturkostnad per invånare – RUS-indikatorer</title>
   <link rel="stylesheet" href="../../assets/indikator.css?v=5">
-  <script type="module" src="../../assets/indikator.js?v=12"></script>
+  <script type="module" src="../../assets/indikator.js?v=13"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -96,25 +96,31 @@
   
     .toolbar { margin-block: 16px; }
     main:has(.map:not([hidden])) :is(.filters, #culture-filters) { display:none; }
-    .filters::after { content:""; display:inline-block; width:6px; height:6px; margin:0 2px 3px 10px;
+    .filters::after, .download-toggle::after { content:""; display:inline-block; width:6px; height:6px; margin:0 2px 3px 10px;
       border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
-    .filters[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:0; }
-    .controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); align-items:end; }
+    .filters[aria-expanded=true]::after, .download-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:0; }
+    .controls { grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr) max-content; align-items:end; }
+    .controls > .button { width:max-content; justify-self:start; min-height:44px; }
+    .controls > .field { grid-template-columns:minmax(0,1fr); }
+    .controls > .field select { min-width:0; text-overflow:ellipsis; }
+    .controls > .field .mobile-select-value { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    @media(min-width:701px) {
+      .controls > .field select { grid-area:2/1; appearance:none; color:transparent; min-height:44px; }
+      .controls > .field option { color:var(--ink); }
+      .controls > .field .mobile-select-value { display:block; grid-area:2/1; align-self:center;
+        min-width:0; padding:0 32px 0 10px; font-weight:400; pointer-events:none; }
+      .controls > .field::after { content:""; grid-area:2/1; align-self:center; justify-self:end;
+        margin-right:12px; width:6px; height:6px; transform:rotate(45deg); pointer-events:none;
+        border:solid currentColor; border-width:0 1.5px 1.5px 0; }
+    }
     .controls select, .controls button { border-color:#819076; }
-    .controls .reference select { grid-area:2/1; color:transparent; appearance:none; }
+
     .controls .reference :is(optgroup,option) { color:var(--ink); }
     .controls optgroup { font-weight:700; font-style:normal; }
     .controls optgroup option { font-weight:400; padding-inline-start:1.2em; }
-    .controls .reference .mobile-select-value {
-      display:block; grid-area:2/1; align-self:center; font-weight:400; min-width:0;
-      padding:5px 24px 5px 10px; pointer-events:none; }
-    .controls .reference select { min-height:44px; }
-    .controls .reference::after { content:""; grid-area:2/1; align-self:center; justify-self:end;
-      margin-right:12px; width:6px; height:6px; transform:rotate(45deg); pointer-events:none;
-      border:solid currentColor; border-width:0 1.5px 1.5px 0; }
     @media (max-width:700px) {
       main[data-indikator="1.1/1"] .controls { grid-template-columns:minmax(0,1fr); }
-      .controls .reference::after { display:none; }
+
       .view-switch, main .plot-actions { gap:5px; }
       .toolbar { --button-padding:9px; }
     }
@@ -134,7 +140,7 @@
     .plot-header, .plot-actions { display:flex; flex-wrap:wrap; gap:7px; }
     .plot-actions { margin-left:auto; align-items:center; justify-content:flex-end; }
     .plot-actions .download-option { min-height:44px; }
-    main .toolbar :is(.toggle, .table-toggle, .download-menu > summary) {
+    main .toolbar :is(.toggle, .table-toggle) {
       min-height:44px;
       padding:7px var(--button-padding, 12px);
       border:1px solid #819076;
@@ -144,7 +150,7 @@
       font:500 var(--label-size)/1.45 var(--body-font);
       cursor:pointer;
     }
-    main .toolbar :is(.toggle, .table-toggle, .download-menu > summary):hover {
+    main .toolbar :is(.toggle, .table-toggle):hover {
       background:var(--pale-green);
     }
     main .toolbar .toggle[aria-pressed=true] {
@@ -183,7 +189,8 @@
               label.setAttribute('aria-hidden', 'true');
               select.insertAdjacentElement('afterend', label);
             }
-            const value = select.title || select.selectedOptions[0]?.textContent || '';
+            const value = select.closest('.reference') ? select.title : select.selectedOptions[0]?.textContent || '';
+            select.title = value;
             if (label.textContent !== value) label.textContent = value;
           });
         };

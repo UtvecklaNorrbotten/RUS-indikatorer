@@ -434,6 +434,110 @@ export function lineChart(svg, onYear, onLeave) {
   };
 }
 
+// Årsserier för kulturkostnad. Bildens proportioner är oberoende av fönsterbredden.
+export function annualChartPng(canvas, model, title, subtitle, source) {
+  const { years, series, unit } = model;
+  const width = 800, height = 500, scale = 2;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = profile.white;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = profile.black;
+  ctx.font = '700 24px ' + profile.headingFont;
+  ctx.fillText(title, 14, 30);
+  ctx.fillStyle = profile.ink;
+  const body = size => '300 ' + size + 'px ' + profile.bodyFont;
+  ctx.font = body(18);
+  ctx.fillText(subtitle, 14, 54);
+  ctx.font = '700 17px ' + profile.headingFont;
+  ctx.fillText(unit, 14, 89);
+  ctx.font = body(14);
+  ctx.fillText(source, 14, height - 14);
+
+  ctx.font = body(15);
+  const measure = text => Math.ceil(ctx.measureText(text).width);
+  const labels = series.map(line => {
+    const rows = [];
+    let row = "";
+    for (const word of line.name.split(/\s+/)) {
+      const next = row ? row + " " + word : word;
+      if (row && measure(next) > 140) {
+        rows.push(row);
+        row = word;
+      } else row = next;
+    }
+    return [...rows, row];
+  });
+  const labelX = width - 14 - Math.max(...labels.flat().map(measure));
+  const keyX = labelX - 42;
+  const right = keyX - 22;
+  const values = series.flatMap(line => years.map(year => line.values.get(year))).filter(Number.isFinite);
+  const axis = model.fixedAxis ?? valueAxis(Math.max(0, ...values), model.integerTicks,
+    Math.min(0, ...values), model.lineAxisIntervals);
+  ctx.font = body(16);
+  const left = Math.max(...axis.ticks.map(tick => measure(formatValue(tick)))) + 23;
+  const top = 108, bottom = 427;
+  const x = year => years.length === 1 ? (left + right) / 2 :
+    left + (year - years[0]) / (years.at(-1) - years[0]) * (right - left);
+  const y = value => bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
+  ctx.textAlign = "right";
+  for (const tick of axis.ticks) {
+    ctx.fillText(formatValue(tick), left - 10, y(tick) + 5);
+    ctx.strokeStyle = tick === 0 ? "#bdbdbd" : profile.lightGray;
+    ctx.beginPath();
+    ctx.moveTo(left, y(tick));
+    ctx.lineTo(right, y(tick));
+    ctx.stroke();
+  }
+  ctx.textAlign = "center";
+  for (const year of yearTicks(years, x, measure(String(years.at(-1))) + 12)) {
+    ctx.fillText(String(year), x(year), bottom + 24);
+  }
+
+  // Samma pensel för kurvan och linjeprovet. Punkter får inte fylla i streckens mellanrum.
+  function stroke(line, points) {
+    if (points.length === 0) return;
+    if (points.length === 1) {
+      ctx.fillStyle = line.color;
+      ctx.beginPath();
+      ctx.arc(...points[0], 3, 0, 2 * Math.PI);
+      ctx.fill();
+      return;
+    }
+    ctx.lineWidth = 3;
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = line.color;
+    ctx.setLineDash(line.dash === "none" ? [] : line.dash.split(" ").map(Number));
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.stroke();
+  }
+  ctx.textAlign = "left";
+  ctx.font = body(15);
+  let rowY = (top + bottom - labels.reduce((sum, rows) => sum + rows.length * 19 + 14, 0)) / 2;
+  series.forEach((line, i) => {
+    let points = [];
+    for (const year of years) {
+      const value = line.values.get(year);
+      if (!Number.isFinite(value) || model.seriesBreaks?.includes(year)) {
+        stroke(line, points);
+        points = [];
+      }
+      if (Number.isFinite(value)) points.push([x(year), y(value)]);
+    }
+    stroke(line, points);
+    const center = rowY + 16;
+    stroke(line, [[keyX, center], [labelX - 8, center]]);
+    ctx.fillStyle = profile.ink;
+    labels[i].forEach((text, index) => ctx.fillText(text, labelX, center + 5 + index * 19));
+    rowY += labels[i].length * 19 + 14;
+  });
+}
+
 export function download(contents, type, filename) {
   const url = URL.createObjectURL(new Blob([contents], { type }));
   const link = document.createElement("a");

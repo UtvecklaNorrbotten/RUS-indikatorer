@@ -4,13 +4,17 @@ import assert from "node:assert/strict";
 const configs = JSON.parse(await readFile("assets/indikatorer.json"));
 const browser = await chromium.launch({channel:"chrome"});
 const failures = [];
-for (const [id, config] of Object.entries(configs)) {
+const pages = Object.entries(configs).flatMap(([path,config])=>{
+  const slugs = config.charts?.map(c=>c.slug) ?? (path==="3.2/1" ? ["utveckling"] : []);
+  return [path+"/",...slugs.map(slug=>path+"/?diagram="+slug)].map(id=>[id,config]);
+});
+for (const [id, config] of pages) {
   const page = await browser.newPage({viewport:{width:1120,height:840}});
   page.setDefaultTimeout(5000);
   page.on("pageerror", e => failures.push([id,e.message]));
   page.on("console", msg=>{if(msg.type()==="error") console.log(id,msg.text().slice(0,320))});
   try {
-    await page.goto("http://127.0.0.1:8080/"+id+"/");
+    await page.goto("http://127.0.0.1:8080/"+id);
     const button = name=>page.getByRole("button",{name,exact:true}).first();
     await button("Visa som tabell").waitFor();
     await page.waitForFunction(()=>document.querySelector(".data-grid") && !document.querySelector(".download-option").disabled,null,{timeout:6000});
@@ -24,6 +28,7 @@ for (const [id, config] of Object.entries(configs)) {
     const save = async name=>{
       console.log(id,name);
       await button("Ladda ned").click();
+      await button(name).waitFor();
       const [d] = await Promise.all([page.waitForEvent("download"),button(name).click()]);
       const data = await readFile(await d.path());
       if(name.includes("PNG")) {
@@ -40,6 +45,12 @@ for (const [id, config] of Object.entries(configs)) {
         await save("Diagram (PNG)");
       }
       await button("Karta").click();
+      const slider=page.locator(".map-year-control input:visible");
+      if (await slider.count()) {
+        await slider.press("Home");
+        assert.equal(await slider.inputValue(),"0");
+      }
+      if(id==="1.1/1/" || !config.dimensions.length) assert(!await button("Filter").isVisible());
       await save("Karta (PNG)");
       assert.equal(await page.locator("svg.map:visible path[data-region]").count(),14);
     }

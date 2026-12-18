@@ -1063,7 +1063,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       const entries = isMap && municipalityCodes.map(code => ({
         code, value: get(activeYear, code, parts),
         color: mapSvg.querySelector('path[data-region="' + code + '"]').getAttribute("fill")
-      })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
+      })).sort((a, b) => config.ranking ? (a.value ?? Infinity) - (b.value ?? Infinity) : (b.value ?? -Infinity) - (a.value ?? -Infinity));
       const source = `Källa: ${config.source.split(",")[0]}${updated ? `. Senast uppdaterad ${updated}` : ""}`;
       exportStatus.textContent = "";
       try {
@@ -1071,7 +1071,17 @@ function parsePage(root, config, data, geometry, id, section = false) {
         const canvas = document.createElement("canvas");
         if (isMap) drawMapPng(canvas, entries, subtitle, source, limits);
         else if (culture) annualChartPng(canvas, model, config.title, subtitle, source);
-        else await chartPng(canvas,[svg],config.title,subtitle,source,isGrouped ? [] : model.series,profile);
+        else if (isGrouped || isColumnChart) {
+          const bars = svg.cloneNode(true);
+          const keys = Array.from(bars.querySelectorAll(":scope > g:first-of-type > rect[height='10']"), rect => {
+            const label = rect.nextElementSibling;
+            const key = { name:label.textContent, color:rect.getAttribute("fill"), bar:true };
+            label.remove();
+            rect.remove();
+            return key;
+          });
+          await chartPng(canvas,[bars],config.title,subtitle,source,keys,profile);
+        } else await chartPng(canvas,[svg],config.title,subtitle,source,model.series,profile);
         const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!png) throw new Error("PNG saknas");
         download(png, "image/png", filename(config.title,isMap ? "karta" : "diagram","png"));

@@ -95,12 +95,16 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
   ctx.fillText(source,14,486,772);
   const width = legend.length ? 583 : 778;
   const height = 404 / charts.length;
+  let scale = 1;
   for (const [i,el] of charts.entries()) {
     const svg=el.cloneNode(true);
     svg.querySelectorAll('g[aria-hidden="true"][pointer-events="none"],.vega-bindings').forEach(n=>n.remove());
     svg.querySelectorAll("path[stroke-dasharray]").forEach(n=>n.setAttribute("stroke-linecap","butt"));
     svg.querySelectorAll("g[opacity]").forEach(n=>n.setAttribute("opacity","1"));
     svg.removeAttribute("class");
+    svg.style.removeProperty("height");
+    const box = svg.viewBox.baseVal;
+    if (box.width && box.height) scale = Math.min(width/box.width,height/box.height);
     svg.setAttribute("width",width*2);
     svg.setAttribute("height",height*2);
     const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
@@ -124,9 +128,10 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
   const dy=Math.min(18,390/Math.max(1,count));
   let y=265-count*dy/2+dy;
   ctx.font="400 "+Math.min(14,dy*0.9)+"px "+profile.bodyFont;
-  legend.forEach(({color,dash},i)=>{
-    ctx.strokeStyle=color; ctx.lineWidth=3;
-    ctx.setLineDash(Array.isArray(dash)?dash:!dash||dash==="none"?[]:dash.split(" ").map(Number));
+  legend.forEach(({color,dash,bar},i)=>{
+    ctx.strokeStyle=color; ctx.lineWidth=bar ? 10 : 2.8*scale;
+    const pattern = Array.isArray(dash) ? dash : !dash || dash==="none" ? [] : dash.split(" ").map(Number);
+    ctx.setLineDash(pattern.map(n => n*scale));
     ctx.beginPath(); ctx.moveTo(598,y-4); ctx.lineTo(630,y-4); ctx.stroke();
     for(const row of lines[i]) { ctx.fillText(row,637,y,150); y+=dy; }
     y+=dy*0.65;

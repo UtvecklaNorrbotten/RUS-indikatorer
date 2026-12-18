@@ -8,6 +8,7 @@ for (const [id, config] of Object.entries(configs)) {
   const page = await browser.newPage({viewport:{width:1120,height:840}});
   page.setDefaultTimeout(5000);
   page.on("pageerror", e => failures.push([id,e.message]));
+  page.on("console", msg=>{if(msg.type()==="error") console.log(id,msg.text().slice(0,320))});
   try {
     await page.goto("http://127.0.0.1:8080/"+id+"/");
     const button = name=>page.getByRole("button",{name,exact:true}).first();
@@ -21,6 +22,7 @@ for (const [id, config] of Object.entries(configs)) {
       await button("Filter").click();
     }
     const save = async name=>{
+      console.log(id,name);
       await button("Ladda ned").click();
       const [d] = await Promise.all([page.waitForEvent("download"),button(name).click()]);
       const data = await readFile(await d.path());
@@ -33,6 +35,10 @@ for (const [id, config] of Object.entries(configs)) {
     await save("Valda data (CSV)");
     await save("Alla data (CSV)");
     if(config.map){
+      if(config.defaultView==="map"){
+        await button("Tidsserie").click();
+        await save("Diagram (PNG)");
+      }
       await button("Karta").click();
       await save("Karta (PNG)");
       assert.equal(await page.locator("svg.map:visible path[data-region]").count(),14);

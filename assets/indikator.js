@@ -90,10 +90,15 @@ function readData(config, data) {
     const get = (year, code, parts, extra = false) =>
       values.get(JSON.stringify([code, ...parts]))?.[Number(extra)]?.[positions.get(year)];
     const available = new Map();
+    const regionYears = new Map();
     {
       for (const [key, [observations]] of values) {
         if (!observations.some(Number.isFinite)) continue;
         const [code, ...parts] = JSON.parse(key);
+        if (!regionYears.has(code)) regionYears.set(code,new Set());
+        observations.forEach((value,i) => {
+          if (Number.isFinite(value)) regionYears.get(code).add(years[i]);
+        });
         for (const [index, value] of parts.entries()) {
           const prefix = JSON.stringify([code, ...parts.slice(0, index)]);
           if (!available.has(prefix)) available.set(prefix, new Set());
@@ -101,7 +106,7 @@ function readData(config, data) {
         }
       }
     }
-    return { years, dimensions, get, available, fixedAxis, quarter: Boolean(data.periods) };
+    return { years, dimensions, get, available, regionYears, fixedAxis, quarter: Boolean(data.periods) };
   }
 
   // Äldre datapaket kan ligga kvar i webbläsarens cache efter en publicering.
@@ -340,11 +345,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const groupDimension = dimensions[groupIndex];
   const legend = isGrouped ? dimensions[genderIndex].parts : [];
   const municipalityCodes = Object.keys(geometry?.features ?? {}).sort((a, b) => ordered(regions[a], regions[b]));
-  const geoOptions = Object.keys(regions).sort((a, b) =>
+  const geoOptions = Object.keys(regions).filter(code => !observations.regionYears || observations.regionYears.has(code)).sort((a, b) =>
     (b === config.region) - (a === config.region) || (b === "00") - (a === "00") || ordered(regions[a], regions[b])
   ).map(code => [code, regions[code]]);
 
-  const defaultRegion = regions[config.region] ? config.region : geoOptions[0][0];
+  const defaultRegion = geoOptions.some(([code]) => code === config.region) ? config.region : geoOptions[0][0];
   const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
   const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
   const customComparison = Boolean(config.defaultComparisonRegion);
@@ -656,8 +661,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
       value === compareDimension ? dimensions[i].total ?? dimensions[i].parts[0] : value);
   }
 
+  function groupedYears() {
+    return observations.years.filter(y => !observations.regionYears || observations.regionYears.get(state.region)?.has(y));
+  }
+
   function renderGroupedBars() {
-    const years = observations.years;
+    const years = groupedYears();
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
     setOptions(yearField.input, years.map(year => [year, formatPeriod(year)]));
     yearField.input.value = activeYear;
@@ -706,9 +715,17 @@ function parsePage(root, config, data, geometry, id, section = false) {
       if (!f) return;
       const dim = dimensions[i];
       if (customComparison && dim.compare) setOptions(f.input, dimensionOptions(dim));
-      if (observations.available && !isGrouped) {
+      if (observations.available) {
         const codes = isMap ? municipalityCodes : [state.region];
         const available = new Set(codes.flatMap(code => {
+          if (isGrouped) {
+            const years = groupedYears();
+            const year = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
+            return data.series.filter(row => row[0] === code &&
+              Number.isFinite(row[dimensions.length+1][observations.years.indexOf(year)]) &&
+              dimensions.slice(0,i).every((d,k) => !dimensionFields[k] || data.dimensions[d.field][row[k+1]] === state.values[k])
+            ).map(row => data.dimensions[dim.field][row[i+1]]);
+          }
           let prefixes = [[code]];
           for (const [index, value] of state.values.slice(0, i).entries()) {
             const parts = value === compareDimension ? dimensions[index].parts : [value];

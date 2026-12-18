@@ -1001,7 +1001,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function drawMapPng(canvas, entries, subtitle, source, limits) {
     canvas.width = 1600;
     canvas.height = 1000;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", {willReadFrequently:true});
     ctx.scale(2, 2);
     ctx.fillStyle = profile.white;
     ctx.fillRect(0, 0, 800, 500);

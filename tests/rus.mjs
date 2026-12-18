@@ -18,6 +18,7 @@ for (const [id, config] of pages) {
     const button = name=>page.getByRole("button",{name,exact:true}).first();
     await button("Visa som tabell").waitFor();
     await page.waitForFunction(()=>document.querySelector(".data-grid") && !document.querySelector(".download-option").disabled,null,{timeout:6000});
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
     assert.equal(await page.locator(".controls:visible").count(),0);
     if(await button("Filter").isVisible()){
       await button("Filter").press("Enter");
@@ -29,7 +30,7 @@ for (const [id, config] of pages) {
       console.log(id,name);
       await button("Ladda ned").click();
       await button(name).waitFor();
-      const [d] = await Promise.all([page.waitForEvent("download"),button(name).click()]);
+      const [d] = await Promise.all([page.waitForEvent("download",{timeout:15000}),button(name).click()]);
       const data = await readFile(await d.path());
       if(name.includes("PNG")) {
         assert.equal(data.readUInt32BE(16),1600);

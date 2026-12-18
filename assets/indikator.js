@@ -262,9 +262,26 @@ function setupEmbed(root, footer) {
 }
 
 function downloadControls(parent, exportChart, exportData, exportAll) {
-  const downloadMenu = add(parent, "details", "", "download-menu");
-  const downloadToggle = add(downloadMenu, "summary", "Ladda ned");
+  const useButton = parent.classList.contains("plot-actions") && parent.closest("[data-culture]");
+  const downloadMenu = add(parent, useButton ? "div" : "details", "", "download-menu");
+  const downloadToggle = useButton
+    ? button(downloadMenu, "Ladda ned", () => setOpen(downloadOptions.hidden), "toggle download-toggle")
+    : add(downloadMenu, "summary", "Ladda ned");
   const downloadOptions = add(downloadMenu, "div", "", "download-options");
+  function setOpen(open) {
+    if (!useButton) {
+      downloadMenu.open = open;
+      return;
+    }
+    downloadToggle.setAttribute("aria-expanded", String(open));
+    downloadOptions.hidden = !open;
+  }
+  if (useButton) {
+    downloadOptions.id = "culture-downloads";
+    downloadToggle.setAttribute("aria-controls", downloadOptions.id);
+    setOpen(false);
+  }
+  const isOpen = () => useButton ? !downloadOptions.hidden : downloadMenu.open;
   const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
     closeDownloads();
     exportChart();
@@ -282,21 +299,21 @@ function downloadControls(parent, exportChart, exportData, exportAll) {
   }
 
   function closeDownloads() {
-    downloadMenu.open = false;
+    setOpen(false);
     downloadToggle.focus({ preventScroll: true });
   }
 
   downloadMenu.addEventListener("keydown", event => {
-    if (event.key === "Escape" && downloadMenu.open) {
+    if (event.key === "Escape" && isOpen()) {
       event.preventDefault();
       closeDownloads();
     }
   });
   downloadMenu.addEventListener("focusout", event => {
-    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) downloadMenu.open = false;
+    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) setOpen(false);
   });
   document.addEventListener("pointerdown", event => {
-    if (downloadMenu.open && !downloadMenu.contains(event.target)) downloadMenu.open = false;
+    if (isOpen() && !downloadMenu.contains(event.target)) setOpen(false);
   });
 
   return svgButton;
@@ -552,7 +569,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     yearChoice.hidden = !open || !isMap;
     toggle.textContent = !open ? "Visa som tabell" : isMap ? "Visa karta" : "Visa diagram";
     if (culture && isMap) selectionNote.hidden = open;
-    if (!isMap) svg.setAttribute("aria-label", plotTitle.textContent + ", " +
+    if (!isMap) svg.setAttribute("aria-label", (plotTitle.dataset.description || plotTitle.textContent) + ", " +
       trend.unit + ", " + years[0] + "–" + years.at(-1) + ". Alla värden finns via Visa som tabell.");
     if (!open) return;
     if (isMap) {
@@ -805,7 +822,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
       const geoLabel = reference ? `${regions[state.region]} och ${reference}` : regions[state.region];
       const categories = dimensions.map((dim, i) => state.values[i] === compareDimension
         ? dim.compare : categoryTitle(dim, state.values[i]));
-      plotTitle.textContent = [geoLabel, ...categories].join(" · ");
+      plotTitle.textContent = culture && reference ? categories.join(" · ") : [geoLabel, ...categories].join(" · ");
+      if (culture) plotTitle.dataset.description = [geoLabel, ...categories].join(" · ");
       selectionNote.textContent = model.hasMissingBase
         ? "Index saknar gemensamt startår med positiva värden. Diagrammet visar nivåer."
         : model.baseYear !== undefined ? `Båda serierna sätts till 100 för år ${model.baseYear}.` : "";
@@ -1033,7 +1051,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
     const snapshot = data.snapshots?.[isMap ? activeYear : trend.years.at(-1)];
     svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 14 },
-      `Källa: ${culture ? "SCB, kommunernas och regionernas räkenskapssammandrag" : config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}` +
+      culture ? `Källa: SCB${updated ? `. Senast uppdaterad ${updated}` : ""}` :
+      `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}` +
       (snapshot ? ` · ${snapshot.date} via ${snapshot.via}` : ""));
     const fonts = [
       { family: "Roboto", filename: "roboto.woff2", weight: "300 600", license: "Roboto-OFL.txt" },

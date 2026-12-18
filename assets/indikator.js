@@ -486,7 +486,69 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
   const footer = add(root, "footer");
-  const svgButton = downloadControls(plotHeader, exportChart, exportData);
+  const withTable = root.hasAttribute("data-table-view");
+  const actions = withTable ? add(plotHeader, "div", "", "plot-actions") : plotHeader;
+  const toggle = withTable && button(actions, "Visa som tabell", () => {
+    visual.classList.toggle("table-mode");
+    render();
+  }, "table-toggle");
+  const svgButton = downloadControls(actions, exportChart, exportData);
+  const grid = withTable && add(plotCard, "div", "", "data-grid");
+  const yearChoice = withTable && add(plotCard, "label", "Kartår", "table-year");
+  const yearSelect = withTable && add(yearChoice, "select");
+  if (withTable) {
+    grid.before(yearChoice);
+    grid.tabIndex = 0;
+    grid.setAttribute("role", "region");
+    grid.setAttribute("aria-label", "Statistik för urvalet");
+    plotTitle.setAttribute("aria-live", "polite");
+    yearSelect.addEventListener("change", () => {
+      state.pinnedYear = mapYearOptions[yearSelect.selectedIndex];
+      render();
+    });
+  }
+
+  function updateTable(isMap, years) {
+    const open = visual.classList.contains("table-mode");
+    grid.hidden = !open;
+    svgButton.hidden = open;
+    yearChoice.hidden = !open || !isMap;
+    toggle.textContent = !open ? "Visa som tabell" : isMap ? "Visa karta" : "Visa diagram";
+    if (!isMap) svg.setAttribute("aria-label", plotTitle.textContent + ", " +
+      trend.unit + ", " + years[0] + "–" + years.at(-1) + ". Alla värden finns via Visa som tabell.");
+    if (!open) return;
+    if (isMap) {
+      setOptions(yearSelect, years.map(y => [y, formatPeriod(y)]));
+      yearSelect.value = activeYear;
+    }
+    const [headers, ...records] = selectedRecords();
+    const columns = isMap ? [2, 4] : [0, 2, 3, 4];
+    if (!isMap && trend.baseYear !== undefined) columns.push(5);
+    grid.replaceChildren();
+    const result = add(grid, "table");
+    add(result, "caption", config.title + " · " + plotTitle.textContent +
+      (isMap ? " · " + activeYear : " · " + years[0] + "–" + years.at(-1))).setAttribute("aria-live", "polite");
+    const head = add(add(result, "thead"), "tr");
+    for (const i of columns) add(head, "th", headers[i]).scope = "col";
+    const body = add(result, "tbody");
+    for (const record of records) {
+      const row = add(body, "tr");
+      for (const i of columns) {
+        const first = i === columns[0];
+        const cell = add(row, first ? "th" : "td");
+        if (first) cell.scope = "row";
+        if (isMap && first) {
+          button(cell, record[i], () => {
+            visual.classList.remove("table-mode");
+            showMunicipalityTrend(record[1]);
+          }, "municipality");
+        } else if (i >= 4) {
+          cell.className = "amount";
+          cell.textContent = Number.isFinite(record[i]) ? formatValue(record[i]) : "Uppgift saknas";
+        } else cell.textContent = record[i];
+      }
+    }
+  }
 
   const updated = /^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "") ? data.updated : null;
   const meta = add(footer, "p", "", "metadata");
@@ -683,6 +745,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
     selectionNote.hidden = !selectionNote.textContent;
     displayYear(activeYear, true);
+    if (withTable) updateTable(isMap, years);
   }
 
   function roundObservation(value) {
@@ -753,6 +816,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
           state.highlight = state.highlight === item.id ? null : item.id;
           state.pinnedYear = activeYear;
           render();
+          if (withTable) Array.from(rows.querySelectorAll("button")).find(b => b.dataset.series === String(item.id))?.focus();
         }
       }, "series-button");
       choice.dataset.series = item.id;
@@ -772,6 +836,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function exportData() {
+    downloadCsv(selectedRecords(), id);
+  }
+
+  function selectedRecords() {
     const isMap = state.view === "map";
     const indexed = !isGrouped && trend.baseYear !== undefined && !isMap;
     const csvUnit = unitFor(config, state.values).replaceAll("₂", "2");
@@ -819,7 +887,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       records.push(record);
     }
 
-    downloadCsv(records, id);
+    return records;
   }
 
   async function exportChart() {

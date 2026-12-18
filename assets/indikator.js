@@ -989,7 +989,29 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const isMap = state.view === "map";
     const original = isMap ? mapSvg : svg;
     const plotWidth = Math.round(original.getBoundingClientRect().width);
-    const w = culture ? Math.max(1050, plotWidth + 335) : Math.max(790, plotWidth);
+    // Mät etiketterna i exportens typsnitt så att endast den bredd som behövs reserveras.
+    const labels = [];
+    let legendWidth = 335;
+    if (culture && !isMap) {
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = '300 16px "' + profile.bodyFont + '", Arial, sans-serif';
+      const measure = text => Math.ceil(ctx.measureText(text).width);
+      for (const line of trend.series) {
+        const rows = [];
+        let row = "";
+        for (const word of line.name.split(/\s+/)) {
+          const next = row ? row + " " + word : word;
+          if (row && measure(next) > 154) {
+            rows.push(row);
+            row = word;
+          } else row = next;
+        }
+        labels.push([...rows, row]);
+      }
+      legendWidth = 12 + 48 + Math.max(...labels.flat().map(measure)) + 16;
+    }
+    const w = culture ? (isMap ? Math.max(1050, plotWidth + 335) : Math.max(370, plotWidth) + legendWidth)
+      : Math.max(790, plotWidth);
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
     const headerHeight = 65;
@@ -1009,7 +1031,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const figure = original.cloneNode(true);
     figure.setAttribute("x", 0);
     figure.setAttribute("y", headerHeight);
-    figure.setAttribute("width", culture ? w - 335 : w);
+    figure.setAttribute("width", culture ? w - legendWidth : w);
     figure.setAttribute("height", h);
     exported.append(figure);
     if (culture) {
@@ -1017,7 +1039,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       figure.querySelectorAll("g[opacity]").forEach(node => node.setAttribute("opacity", "1"));
       // Årsmarkören och kommunens kontur är enbart interaktiva hjälpmedel.
       figure.querySelectorAll('g[aria-hidden="true"][pointer-events="none"], [data-touch-outline], [data-map-outline]').forEach(node => node.remove());
-      const x = w - 315;
+      const x = w - legendWidth + (isMap ? 20 : 12);
       const middle = headerHeight + h / 2;
       if (isMap) {
         svgNode(exported, "text", { x, y: middle - 34, "font-size": 18 }, activeYear + " · " + config.unit);
@@ -1029,11 +1051,21 @@ function parsePage(root, config, data, geometry, id, section = false) {
         svgNode(exported, "text", { x: x + 250, y: middle + 28, "font-size": 16, "text-anchor": "end" }, maximum.textContent);
         svgNode(exported, "text", { x, y: middle + 68, "font-size": 14 }, "Kartunderlag SCB, RegSO 2025");
       } else {
+        // Raka streckändar bevarar mellanrummen även för den kortstreckade serien.
+        figure.querySelectorAll("path[stroke-dasharray]").forEach(path => {
+          path.setAttribute("stroke-linecap", "butt");
+          path.setAttribute("stroke-width", "3");
+        });
+        let top = middle - labels.reduce((sum, rows) => sum + rows.length * 20 + 12, 0) / 2;
         trend.series.forEach((line, i) => {
-          const y = middle + (i - (trend.series.length - 1) / 2) * 32;
+          const rows = labels[i];
+          const y = top + 16;
           svgNode(exported, "line", { x1: x, x2: x + 38, y1: y, y2: y, stroke: line.color,
-            "stroke-width": 4, "stroke-dasharray": line.dash });
-          svgNode(exported, "text", { x: x + 48, y: y + 5, "font-size": 16 }, line.name);
+            "stroke-width": 3, "stroke-linecap": "butt", "stroke-dasharray": line.dash });
+          rows.forEach((row, index) => svgNode(exported, "text", {
+            x: x + 48, y: y + 5 + 20 * index, "font-size": 16
+          }, row));
+          top += rows.length * 20 + 12;
         });
       }
     } else if (isMap) {

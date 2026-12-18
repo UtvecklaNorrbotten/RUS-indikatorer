@@ -1,4 +1,5 @@
-import { download, svgNode } from "./diagram.js?v=11";
+import { filterPanel, filename, chartPng } from "./standard.js?v=1";
+import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
 
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";
@@ -245,8 +246,11 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const heading = add(top, "div");
   add(heading, "h1", title);
   const subtitle = breadth && !history && add(heading, "p", "", "powerbi-subtitle");
+  const toolbar = add(header,"div","","toolbar");
+  const views = add(toolbar,"div","","view-switch");
+  const actions = add(toolbar,"div","","plot-actions");
+  const control = add(header,"div","","controls");
   if (history || migration) {
-    const control = add(top, "div", "", "powerbi-geography");
     field(control, "Välj geografi", history ? [["", "Alla geografier"], ...options] : options,
       region, code => {
         region = code;
@@ -257,7 +261,17 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         update().catch(showError);
       });
   }
-  const svgButton = downloadControls(top, exportCharts, exportData);
+  const refresh = filterPanel(control,views,id,button);
+  refresh();
+  const toggle = button(actions,"Visa som tabell",()=>{
+    grid.hidden = !grid.hidden;
+    (history ? visual : plots).hidden = !grid.hidden;
+    toggle.textContent = grid.hidden ? "Visa som tabell" : "Visa diagram";
+    svgButton.hidden = !grid.hidden;
+    refreshTable();
+  },"table-toggle");
+  const svgButton = downloadControls(actions, exportCharts, () => exportData(false), () => exportData(true));
+  svgButton.textContent = "Diagram (PNG)";
   svgButton.disabled = true;
 
   if (breadth) {
@@ -352,6 +366,11 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const body = history && add(table, "tbody");
   const emptyHistory = history && add(plots, "p", "Värden saknas för det här urvalet.", "selection-note");
   if (history) emptyHistory.hidden = true;
+  const grid = add(root,"div","","data-grid");
+  grid.hidden = true;
+  grid.tabIndex = 0;
+  grid.setAttribute("role","region");
+  grid.setAttribute("aria-label", title);
   const footer = add(root, "footer");
   const source = add(footer, "p", "Källa: ", "metadata");
   link(source, config.source, config.sourceUrl);
@@ -409,6 +428,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     if (!charts.length) return;
     if (history) {
       downloadRows = selectedHistoryRows();
+      refreshTable();
       hoverYear = undefined;
       renderHistoryTable();
       const hasValues = downloadRows.some(item => Number.isFinite(item.Varde));
@@ -419,6 +439,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     } else if (migration) {
       const rows = migrationRows();
       downloadRows = rows.flat();
+      refreshTable();
       await Promise.all(charts.map((chart, i) => chart.show(rows[i])));
     }
   }
@@ -429,58 +450,56 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     console.error(error);
   }
 
-  function exportData() {
-    if (!downloadRows.length) return;
-    const labels = ["År", "Regionkod", "Region"];
-    if (migration) labels.push("Kön", "Typ av inflyttning", "Antal inflyttningar");
+  function records(all) {
+    const rows = !all ? downloadRows : migration
+      ? codes.flatMap(code=>sexes.flatMap(sex=>years.flatMap(year=>types.map(type=>row(year,code,[sex,type])))))
+      : generalRows;
+    const labels = ["År","Regionkod","Region"];
+    if (migration) labels.push("Kön","Typ av inflyttning","Antal inflyttningar");
     labels.push(config.unit);
-    downloadCsv([labels, ...downloadRows.map(item => [
-      item.Ar, item.Regionkod, item.Region, ...(migration ? [item.Kon, item.Variabel, item.Antal] : []), item.Varde
-    ])], history ? `${id}-utveckling` : id);
+    return [labels,...rows.map(item=>[item.Ar,item.Regionkod,item.Region,
+      ...(migration ? [item.Kon,item.Variabel,item.Antal] : []),item.Varde])];
+  }
+
+  function exportData(all) {
+    downloadCsv(records(all),id,filename(all ? config.title : title,all ? "alla data" : "valda data","csv"));
+  }
+
+  function refreshTable() {
+    if (grid.hidden) return;
+    grid.replaceChildren();
+    const result = add(grid,"table");
+    add(result,"caption",title).setAttribute("aria-live","polite");
+    const [labels,...entries] = records(false);
+    const head = add(add(result,"thead"),"tr");
+    labels.forEach((label,i)=>{ if (i!==1) add(head,"th",label).scope="col"; });
+    const body = add(result,"tbody");
+    for (const entry of entries) {
+      const tr = add(body,"tr");
+      entry.forEach((value,i)=>{
+        if (i===1) return;
+        const numeric = i>2 && typeof value==="number";
+        const cell = add(tr,i===0?"th":"td",numeric?formatValue(value):String(value ?? "Uppgift saknas"),numeric?"amount":"");
+        if (!i) cell.scope="row";
+      });
+    }
   }
 
   async function exportCharts() {
     try {
       const documents = await Promise.all(charts.map(chart => chart.svg()));
-      const sizes = documents.map(svg => svg.getAttribute("viewBox").split(" ").slice(2).map(Number));
-      const width = Math.max(360, ...sizes.map(([w]) => w));
-      const exportedRegions = history && !region ? historySeries.filter(item => shownRegions.has(item.code)) : [];
-      const columns = Math.min(8, Math.max(1, Math.floor(width / 125)));
-      const legendHeight = Math.ceil(exportedRegions.length / columns) * 20;
-      const height = 80 + sizes.reduce((sum, [, h]) => sum + h, 0) + legendHeight + (migration ? 26 * types.length : 0);
-      const exported = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      exported.setAttribute("width", width);
-      exported.setAttribute("height", height);
-      exported.setAttribute("font-family", font);
-      svgNode(exported, "rect", { width, height, fill: background });
-      svgNode(exported, "text", { x: 8, y: 27, "font-size": 21, "font-weight": 700 }, title);
-      svgNode(exported, "text", { x: 8, y: 51, "font-size": 14 },
-        migration || history ? (regions[region] ?? (exportedRegions.length === codes.length ? "Alla geografier" : "Valda geografier"))
-          : subtitle?.textContent ?? "");
-      let y = 60;
-      for (const [i, type] of types.entries()) {
-        if (!shownTypes.has(type)) continue;
-        svgNode(exported, "rect", { x: 8, y: y + 5, width: 10, height: 10, fill: powerBiColors[i] });
-        svgNode(exported, "text", { x: 25, y: y + 16, "font-size": 13 }, type);
-        y += 26;
-      }
-      for (const [index, { name, color, dash }] of exportedRegions.entries()) {
-        const x = 8 + (index % columns) * (width - 16) / columns;
-        const row = y + Math.floor(index / columns) * 20;
-        svgNode(exported, "line", { x1: x, x2: x + 32, y1: row + 9, y2: row + 9, stroke: color,
-          "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
-        svgNode(exported, "text", { x: x + 37, y: row + 13, "font-size": 13 }, name);
-      }
-      y += legendHeight;
-      for (const [index, svg] of documents.entries()) {
-        svg.setAttribute("y", y);
-        exported.append(svg);
-        y += sizes[index][1];
-      }
-      svgNode(exported, "text", { x: 8, y: height - 5, "font-size": 13 }, `Källa: ${config.source}`);
-      download(new XMLSerializer().serializeToString(exported), "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
+      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i]})).filter(item=>shownTypes.has(item.name))
+        : history && !region ? historySeries.filter(item=>shownRegions.has(item.code)) : [];
+      const canvas = document.createElement("canvas");
+      const sub = migration || history ? regions[region] ?? (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
+      await chartPng(canvas,documents,title,sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
+      const png = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if (!png) throw new Error("PNG saknas");
+      download(png,"image/png",filename(title,"diagram","png"));
     } catch (error) {
-      showError(error);
+      status.hidden = false;
+      status.textContent = "Bilden kunde inte sparas.";
+      console.error(error);
     }
   }
 

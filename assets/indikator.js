@@ -1,3 +1,4 @@
+import { filterPanel, filename, chartPng, allRecords, outlineMap } from "./standard.js?v=1";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
@@ -89,7 +90,7 @@ function readData(config, data) {
     const get = (year, code, parts, extra = false) =>
       values.get(JSON.stringify([code, ...parts]))?.[Number(extra)]?.[positions.get(year)];
     const available = new Map();
-    if (config.availableFilters) {
+    {
       for (const [key, [observations]] of values) {
         if (!observations.some(Number.isFinite)) continue;
         const [code, ...parts] = JSON.parse(key);
@@ -262,7 +263,7 @@ function setupEmbed(root, footer) {
 }
 
 function downloadControls(parent, exportChart, exportData, exportAll) {
-  const useButton = parent.classList.contains("plot-actions") && parent.closest("[data-culture]");
+  const useButton = parent.classList.contains("plot-actions");
   const downloadMenu = add(parent, useButton ? "div" : "details", "", "download-menu");
   const downloadToggle = useButton
     ? button(downloadMenu, "Ladda ned", () => setOpen(downloadOptions.hidden), "toggle download-toggle")
@@ -277,7 +278,7 @@ function downloadControls(parent, exportChart, exportData, exportAll) {
     downloadOptions.hidden = !open;
   }
   if (useButton) {
-    downloadOptions.id = "culture-downloads";
+    downloadOptions.id = "downloads-" + document.querySelectorAll(".download-menu").length;
     downloadToggle.setAttribute("aria-controls", downloadOptions.id);
     setOpen(false);
   }
@@ -390,6 +391,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   const culture = root.hasAttribute("data-culture");
+  const groupedComparison = !config.geographyComparison && !isGrouped;
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
   const geographyComparison = config.geographyComparison && field(
@@ -413,7 +415,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
   const dimensionOptions = dim => {
     const options = dim.parts.map(part => [part, categoryTitle(dim, part)]);
-    if (dim.compare && !(customComparison && state.view === "map")) options.unshift([compareDimension, dim.compare]);
+    if (dim.compare && state.view !== "map") options.unshift([compareDimension, dim.compare]);
     if (dim.total) options.unshift([dim.total, dim.totalLabel]);
     return options;
   };
@@ -435,8 +437,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
   if (!config.uncertainty && config.seriesStyle !== "region") {
     comparisonOptions.splice(1, 0, ["index", "Utveckling (index)"]);
   }
-  const comparisonField = !isGrouped && field(controlPanel, culture ? "Jämförelse" : customComparison ? "Visning" : "Jämförelse med riket", comparisonOptions, state.comparison, value => {
-    if (culture) {
+  const comparisonField = !isGrouped && field(controlPanel, customComparison ? "Visning" : "Jämförelse", comparisonOptions, state.comparison, value => {
+    if (groupedComparison) {
       const [mode, code] = value.split("-");
       state.comparisonRegion = code ?? "";
       state.comparison = mode;
@@ -444,8 +446,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     filterChanged();
   });
 
-  const toolbar = (geometry || !config.hideReset) && add(root, "div", "", "toolbar");
-  const views = geometry && add(toolbar, "div", "", "view-switch");
+  const toolbar = add(root, "div", "", "toolbar");
+  const views = add(toolbar, "div", "", "view-switch");
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
   const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
   if (!config.hideReset) {
@@ -459,26 +461,11 @@ function parsePage(root, config, data, geometry, id, section = false) {
     });
   }
 
-  if (culture) {
-    controlPanel.id = "culture-filters";
-    controlPanel.hidden = true;
-    const filters = button(views, "Filter", () => {
-      controlPanel.hidden = !controlPanel.hidden;
-      filters.setAttribute("aria-expanded", String(!controlPanel.hidden));
-    }, "toggle filters");
-    filters.setAttribute("aria-controls", controlPanel.id);
-    filters.setAttribute("aria-expanded", "false");
-    controlPanel.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        controlPanel.hidden = true;
-        filters.setAttribute("aria-expanded", "false");
-        filters.focus();
-      }
-    });
-    comparisonField.wrapper.classList.add("reference");
-    controlPanel.append(toolbar.querySelector(".button"));
-    toolbar.after(controlPanel);
-  }
+  const refreshFilters = filterPanel(controlPanel, views, id, button);
+  if (groupedComparison) comparisonField.wrapper.classList.add("reference");
+  const reset = toolbar.querySelector(".button");
+  if (reset) controlPanel.append(reset);
+  toolbar.after(controlPanel);
 
   const selectionNote = add(root, "p", "", "selection-note");
   const visual = add(root, "div", "", "visual");
@@ -495,6 +482,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     class: "map", role: "group", "aria-label": "Kommuner i Norrbottens län"
   });
   const updateMap = geometry && municipalityMap(mapSvg, geometry, showMunicipalityTrend, formatObservation);
+  if (geometry && !culture) outlineMap(mapSvg);
   const sidePanel = add(visual, "section", "", "panel");
   const yearField = field(isGrouped ? controlPanel : sidePanel, periodLabel, [], "", value => {
     state.pinnedYear = observations.quarter ? value : Number(value);
@@ -536,21 +524,22 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
   const footer = add(root, "footer");
-  const withTable = root.hasAttribute("data-table-view");
-  const actions = withTable ? add(culture ? toolbar : plotHeader, "div", "", "plot-actions") : plotHeader;
-  const toggle = withTable && button(actions, "Visa som tabell", () => {
+  const actions = add(toolbar, "div", "", "plot-actions");
+  const toggle = button(actions, "Visa som tabell", () => {
     visual.classList.toggle("table-mode");
     render();
   }, "table-toggle");
-  const svgButton = downloadControls(actions, exportChart, exportData, culture ? () => {
-    downloadCsv(selectedRecords(true), id, `${config.title} - alla data.csv`);
-  } : null);
-  const exportStatus = culture && add(root, "div", "", "export-status");
-  if (culture) exportStatus.setAttribute("role", "status");
-  const grid = withTable && add(plotCard, "div", "", "data-grid");
-  const yearChoice = withTable && add(plotCard, "label", "Kartår", "table-year");
-  const yearSelect = withTable && add(yearChoice, "select");
-  if (withTable) {
+  const svgButton = downloadControls(actions, exportChart, exportData, () => {
+    const full = config.full ?? {config, data};
+    downloadCsv(allRecords(full.config,full.data,periodLabel,formatPeriod,categoryTitle,unitFor), id,
+      filename(full.config.title,"alla data","csv"));
+  });
+  const exportStatus = add(root, "div", "", "export-status");
+  exportStatus.setAttribute("role", "status");
+  const grid = add(plotCard, "div", "", "data-grid");
+  const yearChoice = add(plotCard, "label", "Kartår", "table-year");
+  const yearSelect = add(yearChoice, "select");
+  {
     grid.before(yearChoice);
     grid.tabIndex = 0;
     grid.setAttribute("role", "region");
@@ -566,29 +555,27 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const open = visual.classList.contains("table-mode");
     grid.hidden = !open;
     svgButton.hidden = open;
-    yearChoice.hidden = !open || !isMap;
+    yearChoice.hidden = !open || !isMap || years.length < 2;
     toggle.textContent = !open ? "Visa som tabell" : isMap ? "Visa karta" : "Visa diagram";
-    if (culture && isMap) selectionNote.hidden = open;
+    if (isMap) selectionNote.hidden = open;
     if (!isMap) svg.setAttribute("aria-label", (plotTitle.dataset.description || plotTitle.textContent) + ", " +
-      trend.unit + ", " + years[0] + "–" + years.at(-1) + ". Alla värden finns via Visa som tabell.");
+      (isGrouped ? config.unit : trend.unit) + ", " + (years.length ? formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : "Uppgift saknas") + ". Alla värden finns via Visa som tabell.");
     if (!open) return;
     if (isMap) {
       setOptions(yearSelect, years.map(y => [y, formatPeriod(y)]));
       yearSelect.value = activeYear;
     }
     const [headers, ...records] = selectedRecords();
-    const columns = isMap ? [2, 4] : [0, 2, 3, 4];
-    if (culture && !isMap) {
-      // Konstanta uppgifter står redan i rubriken.
-      for (const index of [2, 3]) {
-        if (new Set(records.map(row => row[index])).size === 1) columns.splice(columns.indexOf(index), 1);
-      }
-    }
-    if (!isMap && trend.baseYear !== undefined) columns.push(5);
+    const metric = 3 + dimensions.length;
+    const columns = headers.map((_,i)=>i).filter(i => {
+      if (i === 1 || (i === 0 && (isMap || isGrouped))) return false;
+      if (i >= 2 && i < metric && !(i === 2 && isMap)) return new Set(records.map(row=>row[i])).size > 1;
+      return true;
+    });
     grid.replaceChildren();
     const result = add(grid, "table");
     add(result, "caption", config.title + " · " + plotTitle.textContent +
-      (isMap ? " · " + activeYear : " · " + years[0] + "–" + years.at(-1))).setAttribute("aria-live", "polite");
+      (isGrouped ? "" : isMap ? " · " + formatPeriod(activeYear) : years.length ? " · " + formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : " · Uppgift saknas")).setAttribute("aria-live", "polite");
     const head = add(add(result, "thead"), "tr");
     for (const i of columns) add(head, "th", headers[i]).scope = "col";
     const body = add(result, "tbody");
@@ -603,9 +590,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
             visual.classList.remove("table-mode");
             showMunicipalityTrend(record[1]);
           }, "municipality");
-        } else if (i >= 4) {
+        } else if (i >= metric) {
           cell.className = "amount";
-          cell.textContent = Number.isFinite(record[i]) ? formatValue(record[i]) : "Uppgift saknas";
+          cell.textContent = Number.isFinite(record[i]) ? formatValue(record[i]) : record[i] ?? "Uppgift saknas";
         } else cell.textContent = record[i];
       }
     }
@@ -706,10 +693,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   function render() {
     const isMap = state.view === "map";
-    if (customComparison) {
-      geography.wrapper.hidden = isMap;
-      geographyComparison.wrapper.hidden = isMap;
-    }
+    geography.wrapper.hidden = isMap;
+    if (geographyComparison) geographyComparison.wrapper.hidden = isMap;
     geography.input.value = state.region;
     if (geographyComparison) {
       for (const option of geographyComparison.input.options) {
@@ -721,7 +706,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       if (!f) return;
       const dim = dimensions[i];
       if (customComparison && dim.compare) setOptions(f.input, dimensionOptions(dim));
-      if (config.availableFilters) {
+      if (observations.available && !isGrouped) {
         const codes = isMap ? municipalityCodes : [state.region];
         const available = new Set(codes.flatMap(code => {
           let prefixes = [[code]];
@@ -743,6 +728,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
     });
     if (isGrouped) {
       renderGroupedBars();
+      refreshFilters();
+      svgButton.textContent = "Diagram (PNG)";
+      updateTable(false, [activeYear]);
       return;
     }
     const isComparingDimension = state.values.includes(compareDimension);
@@ -750,36 +738,53 @@ function parsePage(root, config, data, geometry, id, section = false) {
       ? isMap || !state.comparisonRegion || isComparingDimension
       : state.region === "00" || isMap || !regions["00"] ||
         (isComparingDimension && config.seriesStyle !== "region");
-    if (culture) {
-      geography.wrapper.hidden = isMap;
+    if (groupedComparison) {
       const input = comparisonField.input;
       input.replaceChildren(new Option("Ingen jämförelse", "none"));
-      for (const [code, label] of [["00", "Riket"], ["25", "Länet"]]) {
-        if (code === "25" && state.region.length !== 4) continue;
-        const group = add(input, "optgroup");
+      const eligible = [];
+      for (const [code,label] of [["00","Riket"],["25","Länet"]]) {
+        if (!regions[code] || code === state.region || (code === "25" && state.region.length !== 4)) continue;
+        const valid = isComparingDimension || observations.years.some(y => Number.isFinite(get(y,code,state.values)));
+        if (!valid) continue;
+        eligible.push(code);
+        const group = add(input,"optgroup");
         group.label = label;
-        group.append(new Option("Utveckling (index)", "index-" + code), new Option("Nivå", "level-" + code));
+        if (!isComparingDimension && !config.uncertainty && !config.valueLabels && !config.ranking &&
+            observations.years.some(y=>get(y,code,state.values)>0 && get(y,state.region,state.values)>0)) {
+          group.append(new Option("Utveckling (index)", "index-"+code));
+        }
+        group.append(new Option("Nivå","level-"+code));
       }
-      if (state.region.length !== 4 && state.comparisonRegion === "25") state.comparisonRegion = "";
-      if (!state.comparisonRegion && state.comparison !== "none") state.comparisonRegion = "00";
-      input.value = state.comparison === "none" ? "none" : state.comparison + "-" + state.comparisonRegion;
-      const selected = input.selectedOptions[0];
-      const label = selected.closest("optgroup")?.label;
-      input.title = label ? label + " · " + selected.text : selected.text;
-    } else comparisonField.input.value = state.comparison;
+      comparisonField.wrapper.hidden = isMap || !eligible.length || (isComparingDimension && config.seriesStyle !== "region");
+      if (!comparisonField.wrapper.hidden) {
+        if (state.comparison !== "none" && !eligible.includes(state.comparisonRegion)) state.comparisonRegion = eligible[0];
+        input.value = state.comparison === "none" ? "none" : state.comparison + "-" + state.comparisonRegion;
+        if (input.selectedIndex < 0) {
+          state.comparison = "level";
+          input.value = "level-"+state.comparisonRegion;
+        }
+      }
+    } else {
+      comparisonField.wrapper.hidden = isMap || !customComparison || !state.comparisonRegion || isComparingDimension;
+      comparisonField.input.value = state.comparison;
+    }
+    refreshFilters();
     if (geometry) {
       trendButton.setAttribute("aria-pressed", String(!isMap));
       mapButton.setAttribute("aria-pressed", String(isMap));
       mapSvg.toggleAttribute("hidden", !isMap);
     }
-    const model = makeSeries(observations, config, culture && comparisonField.wrapper.hidden
+    const model = makeSeries(observations, config, groupedComparison && comparisonField.wrapper.hidden
       ? { ...state, comparison: "none", comparisonRegion: "" } : state, regions);
-    if (culture && !isComparingDimension) {
+    if (!isComparingDimension) {
       for (const line of model.series) {
         const reference = line.region === model.referenceRegion;
         line.color = line.region === "00" ? profile.orange : reference ? "#253f8e" : profile.green;
         line.dash = reference ? "8 4" : "none";
       }
+    }
+    if (isComparingDimension && config.seriesStyle === "region") {
+      for (const line of model.series) line.color = line.region === "00" ? profile.orange : line.region === model.referenceRegion ? "#253f8e" : profile.green;
     }
     const mapParts = coordinatesForMap();
     const availableMapYears = observations.years.filter(year =>
@@ -802,15 +807,15 @@ function parsePage(root, config, data, geometry, id, section = false) {
     svg.toggleAttribute("hidden", isMap || years.length === 0);
     mapScale.hidden = !isMap;
     if (mapYearControl) {
-      mapYearControl.hidden = !isMap;
-      yearField.wrapper.hidden = isMap;
+      mapYearControl.hidden = !isMap || years.length < 2;
+      yearField.wrapper.hidden = isMap || years.length < 2;
       mapYearOptions = isMap ? years : [];
       mapYearSlider.max = String(Math.max(0, mapYearOptions.length - 1));
       mapYearSlider.disabled = mapYearOptions.length < 2;
     }
     empty.hidden = years.length > 0;
     svgButton.disabled = years.length === 0;
-    svgButton.textContent = (isMap ? "Karta" : "Diagram") + (culture ? " (PNG)" : " (SVG)");
+    svgButton.textContent = (isMap ? "Karta" : "Diagram") + " (PNG)";
 
     if (isMap) {
       plotTitle.textContent = ["Kommuner i Norrbottens län", ...dimensions.map((dim, i) => categoryTitle(dim, mapParts[i]))].join(" · ");
@@ -822,8 +827,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
       const geoLabel = reference ? `${regions[state.region]} och ${reference}` : regions[state.region];
       const categories = dimensions.map((dim, i) => state.values[i] === compareDimension
         ? dim.compare : categoryTitle(dim, state.values[i]));
-      plotTitle.textContent = culture && reference ? categories.join(" · ") : [geoLabel, ...categories].join(" · ");
-      if (culture) plotTitle.dataset.description = [geoLabel, ...categories].join(" · ");
+      plotTitle.textContent = reference && categories.length && !isComparingDimension ? categories.join(" · ") : [geoLabel, ...categories].join(" · ");
+      plotTitle.dataset.description = [geoLabel, ...categories].join(" · ");
       selectionNote.textContent = model.hasMissingBase
         ? "Index saknar gemensamt startår med positiva värden. Diagrammet visar nivåer."
         : model.baseYear !== undefined ? `Båda serierna sätts till 100 för år ${model.baseYear}.` : "";
@@ -831,7 +836,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
     selectionNote.hidden = !selectionNote.textContent;
     displayYear(activeYear, true);
-    if (withTable) updateTable(isMap, years);
+    updateTable(isMap, years);
   }
 
   function roundObservation(value) {
@@ -902,7 +907,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
           state.highlight = state.highlight === item.id ? null : item.id;
           state.pinnedYear = activeYear;
           render();
-          if (withTable) Array.from(rows.querySelectorAll("button")).find(b => b.dataset.series === String(item.id))?.focus();
+          Array.from(rows.querySelectorAll("button")).find(b => b.dataset.series === String(item.id))?.focus();
         }
       }, "series-button");
       choice.dataset.series = item.id;
@@ -922,12 +927,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function exportData() {
-    downloadCsv(selectedRecords(), id, culture ? `${config.title} - valda data.csv` : undefined);
+    downloadCsv(selectedRecords(), id, filename(config.title,"valda data","csv"));
   }
 
-  function selectedRecords(all = false) {
+  function selectedRecords() {
     const isMap = state.view === "map";
-    const indexed = !all && !isGrouped && trend.baseYear !== undefined && !isMap;
+    const indexed = !isGrouped && trend.baseYear !== undefined && !isMap;
     const csvUnit = unitFor(config, state.values).replaceAll("₂", "2");
     const roundedAmounts = rounding?.step > 1;
     const roundedIndex = indexed && rounding?.indexStep !== undefined;
@@ -940,16 +945,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (config.ranking) header.push("Källa", "Källänk");
     const records = [header];
 
-    if (all) {
-      for (const year of observations.years) {
-        for (const [code] of geoOptions) {
-          for (const part of dimensions[0].parts) {
-            const value = get(year, code, [part]);
-            if (Number.isFinite(value)) addRecord(year, code, [part], value);
-          }
-        }
-      }
-    } else if (isGrouped) {
+    if (isGrouped) {
       for (const group of groups) {
         group.parts.forEach((part, i) => addRecord(activeYear, state.region, part, group.values[i]));
       }
@@ -994,12 +990,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
     ctx.fillRect(0, 0, 800, 500);
     ctx.fillStyle = profile.black;
     ctx.font = "700 24px " + profile.headingFont;
-    ctx.fillText(config.title, 14, 30);
+    ctx.fillText(config.title, 14, 30, 770);
     ctx.fillStyle = profile.ink;
     ctx.font = "300 18px " + profile.bodyFont;
-    ctx.fillText(subtitle, 14, 54);
+    ctx.fillText(subtitle, 14, 54, 770);
     ctx.font = "300 14px " + profile.bodyFont;
-    ctx.fillText(source, 14, 486);
+    ctx.fillText(source, 14, 486, 770);
 
     const [x, y, width, height] = geometry.viewBox;
     const scale = Math.min(425 / width, 392 / height);
@@ -1019,9 +1015,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
     const left = 490, right = 675;
     ctx.font = "700 17px " + profile.headingFont;
-    ctx.fillText(config.unit, left, 88);
+    ctx.fillText(unitFor(config,state.values), left, 88, 286);
     const gradient = ctx.createLinearGradient(left, 0, right, 0);
-    [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(i / 2, color));
+    [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(config.ranking ? 1-i/2 : i/2, color));
     ctx.fillStyle = gradient;
     ctx.fillRect(left, 117, right - left, 11);
     ctx.fillStyle = profile.ink;
@@ -1036,15 +1032,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
       ctx.textAlign = "left";
       ctx.fillText(regions[entry.code], left, baseline);
       ctx.textAlign = "right";
-      ctx.fillText(formatObservation(entry.value), right, baseline);
+      ctx.fillText(Number.isFinite(entry.value) ? formatObservation(entry.value) : "Saknas", right, baseline);
     });
   }
 
   async function exportChart() {
     const isMap = state.view === "map";
-    const original = isMap ? mapSvg : svg;
-    const plotWidth = Math.round(original.getBoundingClientRect().width);
-    if (culture) {
+    {
       const model = trend;
       const subtitle = plotTitle.textContent + (isMap ? " · " + activeYear : "");
       const limits = isMap && [minimum.textContent, maximum.textContent];
@@ -1053,84 +1047,23 @@ function parsePage(root, config, data, geometry, id, section = false) {
         code, value: get(activeYear, code, parts),
         color: mapSvg.querySelector('path[data-region="' + code + '"]').getAttribute("fill")
       })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
-      const source = `Källa: SCB${updated ? `. Senast uppdaterad ${updated}` : ""}`;
+      const source = `Källa: ${config.source.split(",")[0]}${updated ? `. Senast uppdaterad ${updated}` : ""}`;
       exportStatus.textContent = "";
       try {
         await document.fonts.ready;
         const canvas = document.createElement("canvas");
         if (isMap) drawMapPng(canvas, entries, subtitle, source, limits);
-        else annualChartPng(canvas, model, config.title, subtitle, source);
+        else if (culture) annualChartPng(canvas, model, config.title, subtitle, source);
+        else await chartPng(canvas,[svg],config.title,subtitle,source,isGrouped ? [] : model.series,profile);
         const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!png) throw new Error("PNG saknas");
-        download(png, "image/png", `${config.title} - ${isMap ? "karta" : "diagram"}.png`);
+        download(png, "image/png", filename(config.title,isMap ? "karta" : "diagram","png"));
       } catch (error) {
         console.error(error);
         exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";
       }
       return;
     }
-    const w = Math.max(790, plotWidth);
-    const h = Math.round(original.getBoundingClientRect().height);
-    const exported = document.createElementNS(svg.namespaceURI, "svg");
-    const headerHeight = 65;
-    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : isGrouped || isColumnChart ? 0 : trend.series.length * 24);
-    exported.setAttribute("font-family", profile.bodyFont);
-    exported.setAttribute("font-weight", 300);
-    exported.setAttribute("fill", profile.ink);
-    exported.setAttribute("viewBox", `0 0 ${w} ${exportHeight}`);
-    exported.setAttribute("width", w);
-    exported.setAttribute("height", exportHeight);
-    svgNode(exported, "rect", { width: w, height: exportHeight, fill: profile.white });
-    svgNode(exported, "text", {
-      x: 16, y: 27, "font-family": profile.headingFont, "font-size": 24,
-      "font-weight": 700, fill: profile.black
-    }, config.title);
-    svgNode(exported, "text", { x: 16, y: 52, "font-size": 19 }, plotTitle.textContent);
-    const figure = original.cloneNode(true);
-    figure.setAttribute("x", 0);
-    figure.setAttribute("y", headerHeight);
-    figure.setAttribute("width", w);
-    figure.setAttribute("height", h);
-    exported.append(figure);
-    if (isMap) {
-      svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
-        `${activeYear} · ${unitFor(config, state.values)} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
-    } else if (!isGrouped && !isColumnChart) {
-      trend.series.forEach((line, i) => {
-        const y = h + headerHeight + 16 + i * 24;
-        svgNode(exported, "line", {
-          x1: 16, y1: y - 4, x2: 36, y2: y - 4, stroke: line.color, "stroke-width": 3,
-          "stroke-dasharray": line.dash
-        });
-        svgNode(exported, "text", { x: 44, y, "font-size": 16 }, line.name);
-      });
-    }
-    const snapshot = data.snapshots?.[isMap ? activeYear : trend.years.at(-1)];
-    svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 14 },
-      `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}` +
-      (snapshot ? ` · ${snapshot.date} via ${snapshot.via}` : ""));
-    const fonts = [
-      { family: "Roboto", filename: "roboto.woff2", weight: "300 600", license: "Roboto-OFL.txt" },
-      { family: "Titillium Web", filename: "titillium-web-bold.woff2", weight: "700", license: "Titillium-Web-OFL.txt" }
-    ];
-    // Bädda in typsnitten så att en fristående SVG kan visas med webbprofilen.
-    const embedded = await Promise.allSettled(fonts.map(async font => {
-      const [asset, license] = await Promise.all([font.filename, font.license].map(filename =>
-        fetch(new URL(`fonts/${filename}`, import.meta.url))));
-      if (!asset.ok || !license.ok) throw new Error("Typsnittet eller dess licens kunde inte laddas.");
-      const encoded = btoa(String.fromCharCode(...new Uint8Array(await asset.arrayBuffer())));
-      return {
-        rule: `@font-face{font-family:"${font.family}";font-weight:${font.weight};src:url(data:font/woff2;base64,${encoded}) format("woff2")}`,
-        license: await license.text()
-      };
-    }));
-    for (const result of embedded) {
-      if (result.status !== "fulfilled") continue;
-      svgNode(exported, "style", {}, result.value.rule);
-      svgNode(exported, "metadata", {}, result.value.license);
-    }
-    const xml = new XMLSerializer().serializeToString(exported);
-    download(xml, "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
   }
 
   render();
@@ -1163,7 +1096,7 @@ function renderCharts(root, config, data, geometry, id) {
     const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
     const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
     const container = selected ? root : add(root, "section", "", "indicator-section");
-    parsePage(container, { ...config, ...chart, dimensions, description: selected ? config.chartDescription : undefined },
+    parsePage(container, { ...config, ...chart, full: {config,data}, dimensions, description: selected ? config.chartDescription : undefined },
       { ...data, series }, geometry, `${id}-${chart.slug}`, !selected);
     if (!selected) {
       const chartUrl = new URL(overviewUrl);
@@ -1184,7 +1117,7 @@ try {
     maxYears: Number(root.dataset.maxYears),
     seriesSwitch: root.hasAttribute("data-series-switch"),
     geographyComparison: root.hasAttribute("data-geography-comparison"),
-    mapYearSlider: root.hasAttribute("data-map-year-slider")
+    mapYearSlider: true
   };
   const response = await fetch(new URL("data.json", document.baseURI));
   if (config.awaitingFirstData && response.status === 404) {
@@ -1196,7 +1129,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=5");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=6");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

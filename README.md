@@ -176,3 +176,13 @@ Målbild **2.3**: Utbildningsandelarna beräknas inom samma geografi, ålder och
 [Brås årsvisa kommuntabell](https://statistik.bra.se/solwebb/action/start) ger antal och brott per 100 000 invånare för grupperna 11086 och 11087. Startfilen för 1996–2025 bygger på [Luleå-statistiks Brå-uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all). Riket hämtas direkt från Brås årsvisa landstabell. Norrbotten summerar de 14 kommunerna för hela serien från 1996. Brott utan känd kommun faller utanför länssumman. För länstalet per 100 000 används medelvärdet av SCB:s folkmängd vid årets början och slut från den gemensamma folkmängdstabellen.
 
 Arbetsflödet Brå kontrollerar på söndagar de två senaste sparade åren och alla nya år direkt hos Brå. Välj full historik vid äldre revideringar. För lokal körning med Python 3.12, installera `bra-scraper==0.2.4` och kör `python python/hamta_bra.py --full` från repots rot.
+
+## Gemensam standard för visualiseringar
+
+Kulturkostnad är referens för verktygsrad, kartor och tabeller. Använd samma versionsangivelse för indikator.css och indikator.js som på 1.1/1 när nya sidor skapas. Registrera sidan i assets/indikatorer.json och behåll befintliga adresser och diagramparametrar vid uppdateringar.
+
+- Filter öppnar de val som har minst två användbara alternativ. En karta visar kommunerna tillsammans. Därför döljs geografivalet och jämförelser på kartor. Årsreglaget ligger separat.
+- Jämförelse med riket och länet kräver tillgänglig statistik. Index kräver ett gemensamt positivt basvärde. Specialvyer behåller sina egna geografival.
+- Visa som tabell följer urvalet. Valda data avser visade serier och tidsperioder. Alla data omfattar hela indikatorns datafil, inklusive övriga deldiagram på rekryteringssidan.
+- PNG använder 1 600 × 1 000 pixlar. Använd indikatorns namn i filnamn och ange källa i bilden.
+- Kontrollera tangentbord, mobilbredd, tabell, bild, båda datafilerna och kartans årsbyte. Kör tests/rus.mjs med Playwright och en lokal webbserver på port 8080.

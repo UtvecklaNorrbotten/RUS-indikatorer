@@ -985,33 +985,97 @@ function parsePage(root, config, data, geometry, id, section = false) {
     return records;
   }
 
+  function drawMapPng(canvas, entries, subtitle, source, limits) {
+    canvas.width = 1600;
+    canvas.height = 1000;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(2, 2);
+    ctx.fillStyle = profile.white;
+    ctx.fillRect(0, 0, 800, 500);
+    ctx.fillStyle = profile.black;
+    ctx.font = "700 24px " + profile.headingFont;
+    ctx.fillText(config.title, 14, 30);
+    ctx.fillStyle = profile.ink;
+    ctx.font = "300 18px " + profile.bodyFont;
+    ctx.fillText(subtitle, 14, 54);
+    ctx.font = "300 14px " + profile.bodyFont;
+    ctx.fillText(source, 14, 486);
+
+    const [x, y, width, height] = geometry.viewBox;
+    const scale = Math.min(425 / width, 392 / height);
+    ctx.save();
+    ctx.translate(232 - (x + width / 2) * scale, 267 - (y + height / 2) * scale);
+    ctx.scale(scale, scale);
+    ctx.lineWidth = 1.15 / scale;
+    ctx.strokeStyle = profile.white;
+    ctx.lineJoin = "round";
+    for (const entry of entries) {
+      const path = new Path2D(geometry.features[entry.code]);
+      ctx.fillStyle = entry.color;
+      ctx.fill(path, "evenodd");
+      ctx.stroke(path);
+    }
+    ctx.restore();
+
+    const left = 467, right = 762;
+    ctx.font = "700 17px " + profile.headingFont;
+    ctx.fillText(config.unit, left, 88);
+    const gradient = ctx.createLinearGradient(left, 0, right, 0);
+    [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(i / 2, color));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(left, 98, right - left, 11);
+    ctx.fillStyle = profile.ink;
+    ctx.font = "300 14px " + profile.bodyFont;
+    ctx.fillText(limits[0], left, 126);
+    ctx.textAlign = "right";
+    ctx.fillText(limits[1], right, 126);
+    ctx.font = "400 15px " + profile.bodyFont;
+    entries.forEach((entry, i) => {
+      const baseline = 152 + i * 23.5;
+      ctx.fillStyle = entry.color;
+      ctx.fillRect(left, baseline - 12, 14, 14);
+      ctx.fillStyle = profile.ink;
+      ctx.textAlign = "left";
+      ctx.fillText(regions[entry.code], left + 24, baseline);
+      ctx.textAlign = "right";
+      ctx.fillText(formatObservation(entry.value), right, baseline);
+    });
+  }
+
   async function exportChart() {
     const isMap = state.view === "map";
     const original = isMap ? mapSvg : svg;
     const plotWidth = Math.round(original.getBoundingClientRect().width);
-    if (culture && !isMap) {
+    if (culture) {
       const model = trend;
-      const subtitle = plotTitle.textContent;
+      const subtitle = plotTitle.textContent + (isMap ? " · " + activeYear : "");
+      const limits = isMap && [minimum.textContent, maximum.textContent];
+      const parts = isMap && coordinatesForMap();
+      const entries = isMap && municipalityCodes.map(code => ({
+        code, value: get(activeYear, code, parts),
+        color: mapSvg.querySelector('path[data-region="' + code + '"]').getAttribute("fill")
+      })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
       const source = `Källa: SCB${updated ? `. Senast uppdaterad ${updated}` : ""}`;
       exportStatus.textContent = "";
       try {
         await document.fonts.ready;
         const canvas = document.createElement("canvas");
-        annualChartPng(canvas, model, config.title, subtitle, source);
+        if (isMap) drawMapPng(canvas, entries, subtitle, source, limits);
+        else annualChartPng(canvas, model, config.title, subtitle, source);
         const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!png) throw new Error("PNG saknas");
-        download(png, "image/png", `${config.title} - diagram.png`);
+        download(png, "image/png", `${config.title} - ${isMap ? "karta" : "diagram"}.png`);
       } catch (error) {
         console.error(error);
         exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";
       }
       return;
     }
-    const w = culture ? Math.max(1050, plotWidth + 335) : Math.max(790, plotWidth);
+    const w = Math.max(790, plotWidth);
     const h = Math.round(original.getBoundingClientRect().height);
     const exported = document.createElementNS(svg.namespaceURI, "svg");
     const headerHeight = 65;
-    const exportHeight = h + headerHeight + 26 + (culture ? 0 : isMap ? 22 : isGrouped || isColumnChart ? 0 : trend.series.length * 24);
+    const exportHeight = h + headerHeight + 26 + (isMap ? 22 : isGrouped || isColumnChart ? 0 : trend.series.length * 24);
     exported.setAttribute("font-family", profile.bodyFont);
     exported.setAttribute("font-weight", 300);
     exported.setAttribute("fill", profile.ink);
@@ -1027,22 +1091,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const figure = original.cloneNode(true);
     figure.setAttribute("x", 0);
     figure.setAttribute("y", headerHeight);
-    figure.setAttribute("width", culture ? w - 335 : w);
+    figure.setAttribute("width", w);
     figure.setAttribute("height", h);
     exported.append(figure);
-    if (culture) {
-      exportStatus.textContent = "";
-      figure.querySelectorAll("[data-touch-outline], [data-map-outline]").forEach(node => node.remove());
-      const x = w - 315;
-      const middle = headerHeight + h / 2;
-      svgNode(exported, "text", { x, y: middle - 34, "font-size": 18 }, activeYear + " · " + config.unit);
-      const gradient = svgNode(svgNode(exported, "defs"), "linearGradient", { id: "scale" });
-      [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) =>
-        svgNode(gradient, "stop", { offset: i / 2, "stop-color": color }));
-      svgNode(exported, "rect", { x, y: middle - 15, width: 250, height: 20, fill: "url(#scale)" });
-      svgNode(exported, "text", { x, y: middle + 28, "font-size": 16 }, minimum.textContent);
-      svgNode(exported, "text", { x: x + 250, y: middle + 28, "font-size": 16, "text-anchor": "end" }, maximum.textContent);
-    } else if (isMap) {
+    if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${unitFor(config, state.values)} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);
     } else if (!isGrouped && !isColumnChart) {
@@ -1057,7 +1109,6 @@ function parsePage(root, config, data, geometry, id, section = false) {
     }
     const snapshot = data.snapshots?.[isMap ? activeYear : trend.years.at(-1)];
     svgNode(exported, "text", { x: 16, y: exportHeight - 8, "font-size": 14 },
-      culture ? `Källa: SCB${updated ? `. Senast uppdaterad ${updated}` : ""}` :
       `Källa: ${config.source}${updated ? ` · Senast uppdaterad ${updated}` : ""}` +
       (snapshot ? ` · ${snapshot.date} via ${snapshot.via}` : ""));
     const fonts = [
@@ -1081,25 +1132,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       svgNode(exported, "metadata", {}, result.value.license);
     }
     const xml = new XMLSerializer().serializeToString(exported);
-    if (!culture) return download(xml, "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
-    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
-    try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = w * 2;
-      canvas.height = exportHeight * 2;
-      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-      const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-      if (!png) throw new Error("PNG saknas");
-      download(png, "image/png", `${config.title} - karta.png`);
-    } catch (error) {
-      console.error(error);
-      exportStatus.textContent = "Bilden kunde inte sparas. Försök igen.";
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    download(xml, "image/svg+xml;charset=utf-8", `RUS-${id}.svg`);
   }
 
   render();

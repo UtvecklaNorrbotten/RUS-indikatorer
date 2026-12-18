@@ -1042,7 +1042,6 @@ function parsePage(root, config, data, geometry, id, section = false) {
       svgNode(exported, "rect", { x, y: middle - 15, width: 250, height: 20, fill: "url(#scale)" });
       svgNode(exported, "text", { x, y: middle + 28, "font-size": 16 }, minimum.textContent);
       svgNode(exported, "text", { x: x + 250, y: middle + 28, "font-size": 16, "text-anchor": "end" }, maximum.textContent);
-      svgNode(exported, "text", { x, y: middle + 68, "font-size": 14 }, "Kartunderlag SCB, RegSO 2025");
     } else if (isMap) {
       svgNode(exported, "text", { x: 16, y: h + headerHeight + 16, "font-size": 16 },
         `${activeYear} · ${unitFor(config, state.values)} · Skala ${minimum.textContent}–${maximum.textContent} · Kartunderlag SCB, RegSO 2025`);

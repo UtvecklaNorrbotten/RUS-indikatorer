@@ -7,14 +7,15 @@
       "TAB6776": "2026-02-24T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "c7dcabe28e41519741e48636ed775ed9"
     ],
     "urval": {
@@ -65,14 +66,15 @@
       "TAB4193": "2026-05-11T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "da8cb0e95814aaa84a0133f2b682918e"
     ],
     "urval": {
@@ -100,13 +102,15 @@
           "field": "Hustyp",
           "label": "Hustyp",
           "total": "Totalt",
-          "totalLabel": "Samtliga hustyper"
+          "totalLabel": "Samtliga hustyper",
+          "compare": "Jämför hustyper"
         },
         {
           "field": "Upplatelseform",
           "label": "Upplåtelseform",
           "total": "Totalt",
-          "totalLabel": "Samtliga upplåtelseformer"
+          "totalLabel": "Samtliga upplåtelseformer",
+          "compare": "Jämför upplåtelseformer"
         }
       ],
       "tableId": "TAB4193"
@@ -120,14 +124,15 @@
       "TAB824": "2026-04-17T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "da8cb0e95814aaa84a0133f2b682918e"
     ],
     "urval": {
@@ -155,13 +160,15 @@
           "field": "Hustyp",
           "label": "Hustyp",
           "total": "Totalt",
-          "totalLabel": "Samtliga hustyper"
+          "totalLabel": "Samtliga hustyper",
+          "compare": "Jämför hustyper"
         },
         {
           "field": "Upplatelseform",
           "label": "Upplåtelseform",
           "total": "Totalt",
-          "totalLabel": "Samtliga upplåtelseformer"
+          "totalLabel": "Samtliga upplåtelseformer",
+          "compare": "Jämför upplåtelseformer"
         }
       ],
       "tableId": "TAB824"
@@ -175,14 +182,15 @@
       "TAB4394": "2026-03-24T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "b5cec78e370ad25b69e16f41de69d9ab"
     ],
     "urval": {
@@ -230,14 +238,15 @@
       "TAB1768": "2025-05-14T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "580e26f48fa03fa2872d2e2b2079fecd"
     ],
     "urval": {
@@ -306,14 +315,15 @@
       "TAB6533": "2026-11-27T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "7d7294081b792bb96e3c246ecb0d947f"
     ],
     "urval": {
@@ -346,14 +356,15 @@
       "TAB6776": "2026-02-24T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "a70c6963087b0b99cb72c79167cf97cc"
     ],
     "urval": {
@@ -426,14 +437,15 @@
       "TAB1813": "2024-12-23T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "c19da4ad4ae56267ca14a96a7f37227a"
     ],
     "urval": {
@@ -482,14 +494,15 @@
       "TAB1813": "2024-12-23T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "c19da4ad4ae56267ca14a96a7f37227a"
     ],
     "urval": {
@@ -537,14 +550,15 @@
       "TAB6776": "2026-02-24T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "58cca3a5fca7dbdb5d4d0e445f541e3f"
     ],
     "urval": {
@@ -578,14 +592,15 @@
       "TAB1786": "2026-11-30T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "aa517a113b2b0f42c22d1deb6eae918b"
     ],
     "urval": {
@@ -683,14 +698,15 @@
       "TAB4436": "2026-01-16T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "f495ada2c9b727f451096338544e7f9e"
     ],
     "urval": {
@@ -743,14 +759,15 @@
       "TAB4436": "2026-01-16T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "673ea0db36d145bc8fb1e9e70bb652d0"
     ],
     "urval": {
@@ -803,14 +820,15 @@
       "TAB3176": "2026-11-30T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "9c662875e51b58cc68e4780505ae548a"
     ],
     "urval": {
@@ -890,14 +908,15 @@
       "TAB354": "2026-01-20T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "bf766135f5b32d70b7a695dab31db1a2"
     ],
     "urval": {
@@ -981,14 +1000,15 @@
       "TAB2921": "2026-11-30T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "0a4ff73da85b91b152dc1e6bd0a5425c"
     ],
     "urval": {
@@ -1073,14 +1093,15 @@
       "TAB2921": "2026-11-30T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "0a4ff73da85b91b152dc1e6bd0a5425c"
     ],
     "urval": {
@@ -1165,14 +1186,15 @@
       "TAB3981": "2026-04-27T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "4107a031da27ff0bae840435aef8cbb4"
     ],
     "urval": {
@@ -1241,15 +1263,16 @@
       "TAB6614": "2026-05-26T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
-      "85ae4af9dd45db98bfcb1944e220e347"
+      "a6466a6a544d9e93d33ca25b044a2af3",
+      "768f69bd8d79acff7525f79c4a458948"
     ],
     "urval": {
       "dataset": "Overgang_eftergymnasial",
@@ -1307,12 +1330,18 @@
           "label": "Behörighet",
           "total": "Totalt",
           "totalLabel": "Alla examinerade"
+        },
+        {
+          "field": "Betygspoang",
+          "label": "Genomsnittlig betygspoäng",
+          "total": "Alla betygspoäng",
+          "totalLabel": "Alla betygspoäng"
         }
       ],
       "tableId": "TAB6614"
     },
     "data": [
-      "99f12d4486593564a121d7463f603519"
+      "03b65406a65842ec7f289e0f905e5508"
     ]
   },
   "2.3/4": {
@@ -1320,14 +1349,15 @@
       "TAB4474": "2026-04-30T06:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "ca1eb2799d014f20aba897c72856630d"
     ],
     "urval": {
@@ -1396,14 +1426,15 @@
       "TAB6657": "2026-03-24T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "ccedb488c7acb39c5ef3baedb6fcdbe9"
     ],
     "urval": {
@@ -1458,14 +1489,15 @@
       "TAB3166": "2026-11-30T07:00:00Z"
     },
     "kod": [
-      "d7896947cf106def82d74656b9c8be12",
+      "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "2974f0d957918820fd5340d857540b47",
+      "e0579ce86eae0ed31661df4652e8957d",
       "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
-      "a23f160ceaad820ab795851a0c25e30b",
+      "a6466a6a544d9e93d33ca25b044a2af3",
       "4a39230321649d61a8e2837d8b5c7a13"
     ],
     "urval": {

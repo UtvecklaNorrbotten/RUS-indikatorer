@@ -345,7 +345,12 @@ export function lineChart(svg, onYear, onLeave) {
     const y = value => model.ranking
       ? top + (value - axis.min) / (axis.max - axis.min) * (bottom - top)
       : bottom - (value - axis.min) / (axis.max - axis.min) * (bottom - top);
-    scales = { x, y, top, bottom, left, right };
+    // Separera sammanfallande punkter för kategoriska värden (bostadsmarknadsläge).
+    const spacing = valueLabels && series.length > 1
+      ? Math.min(7, (right-left)/Math.max(1,last-first)/series.length*0.8) : 0;
+    const offsets = new Map(series.map((line,i)=>[line.id,(i-(series.length-1)/2)*spacing]));
+    const pointX = (year,id)=>x(year)+offsets.get(id);
+    scales = { x, pointX, y, top, bottom, left, right };
 
     if (!hideUnit) {
       svgNode(labels, "text", {
@@ -388,7 +393,7 @@ export function lineChart(svg, onYear, onLeave) {
             stroke: line.color, "stroke-width": 1.4, "stroke-opacity": 0.75, fill: "none"
           });
         }
-        const px = x(year);
+        const px = pointX(year,line.id);
         const py = y(value);
         if (line.triangle) {
           svgNode(group, "path", { d: `M${px},${py - 4}l3.5,6h-7z`, fill: line.color });
@@ -409,7 +414,7 @@ export function lineChart(svg, onYear, onLeave) {
   function focus(year) {
     model.year = year;
     if (!focusLayer || !scales) return;
-    const { x, y, top, bottom } = scales;
+    const { x, pointX, y, top, bottom } = scales;
     focusLayer.replaceChildren();
     if (!model.years.includes(year)) return;
     svgNode(focusLayer, "line", {
@@ -420,7 +425,7 @@ export function lineChart(svg, onYear, onLeave) {
       const value = line.values.get(year);
       if (Number.isFinite(value)) {
         svgNode(focusLayer, "circle", {
-          cx: x(year), cy: y(value), r: 5, fill: line.color,
+          cx: pointX(year,line.id), cy: y(value), r: 5, fill: line.color,
           stroke: profile.white, "stroke-width": 1.6,
           opacity: model.selected && model.selected !== line.id ? 0.28 : 1
         });

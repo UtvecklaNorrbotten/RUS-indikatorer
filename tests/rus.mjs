@@ -83,6 +83,14 @@ for (const [id, config] of pages) {
       await button("Visa tidsserie").click();
       await page.locator("svg.chart:visible").first().waitFor();
     }
+    await page.reload();
+    await button("Visa som tabell").waitFor();
+    await page.waitForFunction(()=>document.querySelector(".data-grid") && !document.querySelector(".download-option").disabled);
+    assert.equal(await page.locator("table:visible").count(),0,"Synlig tabell vid mobilstart");
+    assert.equal(await page.locator(".controls:visible").count(),0);
+    assert(await page.locator("svg.chart:visible,svg.map:visible,.powerbi-plots svg:visible").count()>0);
+    await button("Visa som tabell").click();
+    assert(await page.locator(".data-grid:visible tbody tr").count()>0);
     console.log("OK",id);
   } catch(e) { failures.push([id,e.message.slice(0,320)]); }
   await page.close();

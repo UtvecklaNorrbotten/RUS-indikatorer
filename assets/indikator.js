@@ -1,6 +1,6 @@
 import { downloadControls, drawMapPng } from "./export.js?v=1";
 import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=2";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=15";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";

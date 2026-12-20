@@ -237,7 +237,7 @@ Länkar till nya sidor blir tillgängliga när etappen har sammanfogats och GitH
 
 Källflödena `miljobarometern`, `flyg` och `sjotrafik` körs veckovis via samma validering och publiceringskö som övriga källor. Sjöfartsflödet hittar automatiskt den senaste årsarbetsboken på Trafikanalys publiceringssida, läser om senaste och föregående år och behåller äldre sparad historik. Ingen årlig ändring av filadress behövs. Vid ändrad tabellstruktur avbryts hämtningen och senast validerade data behålls. Full hämtning görs varje gång eftersom något tillförlitligt versionsdatum inte har verifierats. Inga nya secrets krävs.
 
-1.4/5 Anmälda brott återstår: Brås angivna SOL-tjänst kunde inte nås (HTTP 503). Ingen ersättningskälla eller egen beräkning av befolkningsrelaterade brottstal används.
+[Anmälda brott](1.4/5/) hanteras separat i Brå-flödet som beskrivs ovan.
 
 [Källgranskning och kvarstående verifiering](docs/transportindikatorer.md).
 

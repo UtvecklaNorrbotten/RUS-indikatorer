@@ -8,7 +8,7 @@ Utgår från main 4a5a066 och Excel Blad1 rader 29, 76, 78, 80, inklusive kommen
 | 4.2/2 | EntryScape 4742f5c5-e877-4baa-b45c-4e3ab39a629e, passagerare i Linjefart och Charter | Arvidsjaur, Gällivare, Kiruna, Luleå, Pajala | 2005–2025 |
 | 4.2/3 | Sjötrafik årsarbetsbok tabell 20, godshantering över kaj, lastat/lossat i 1 000 ton | Luleå, Piteå | 2024–2025 |
 | Fartygsdel | Samma årsarbetsbok tabell 19, antal anlöp (ankommande fartyg) | Luleå, Piteå | 2024–2025 |
-| 1.4/5 | Brå SOL, angivet kommunurval, båda publicerade måtten | Ej hämtat | Blockerad |
+| 1.4/5 | Brå | [Separat dataflöde](../1.4/5/) | Publicerad |
 
 ## Källkontroller
 
@@ -25,4 +25,4 @@ Samtliga fyra datavarianter har hämtats med verkliga data genom det gemensamma 
 
 Flygets Luleåtotal för 2025 har också kontrollerats mot Transportstyrelsens publicerade arbetsbok 260115-passagerarfrekvens-per-flygplats.xlsx: 1 104 972.
 
-Brå SOL gav fortsatt HTTP 503. Brottsindikatorn är inte byggd; annan källa kräver separat beslut.
+Se avsnittet om anmälda brott i [projektets README](../README.md) för källor och beräkningen av länsvärden.

@@ -1,0 +1,29 @@
+name: RUS webbdata · Riksidrottsförbundet
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-rf.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'r/uppdatera_webbdata.R'
+      - 'r/exportera_webbdata.R'
+      - 'r/webbkallor.R'
+      - 'r/regionnamn.json'
+      - 'r/hamta_arsfiler.R'
+      - 'assets/indikatorer.json'
+      - 'r/malbilder/RUS_malbild_1.1.5.R'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata.yml
+    with:
+      kalla: rf

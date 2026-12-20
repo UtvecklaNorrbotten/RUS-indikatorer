@@ -1,0 +1,53 @@
+{
+  "1.1/5": {
+    "version": {
+      "2024": "https://www.rf.se/download/18.4dbfdfcf19b3565b7dda3db/1766151738644/Antal%20LOK-deltagare%20per%20100%20inv%C3%A5nare,%20%C3%A5r%202024.xlsx Last-Modified Fri, 19 Dec 2025 13:42:18 GMT Content-Length 212569",
+      "2023": "https://www.rf.se/download/18.4afcc0341938c87d7c920714/1733320490970/Antal%20LOK-deltagare%20per%20100%20inv%C3%A5nare,%20%C3%A5r%202023.xlsx Last-Modified Wed, 04 Dec 2024 13:54:50 GMT Content-Length 212322",
+      "2022": "https://www.rf.se/download/18.5370896818ea7bbbbba588ea/1712732150869/Antal%20LOK-deltagare%20per%20100%20inv%C3%A5nare,%20%C3%A5r%202022.xlsx Last-Modified Wed, 10 Apr 2024 06:55:50 GMT Content-Length 211631",
+      "2021": "https://www.rf.se/download/18.5370896818ea7bbbbba588eb/1712732150922/Antal%20LOK-deltagare%20per%20100%20inv%C3%A5nare,%20%C3%A5r%202021.xlsx Last-Modified Wed, 10 Apr 2024 06:55:50 GMT Content-Length 200846"
+    },
+    "kod": [
+      "19286bfc0e8018e2931b64a8eb5de8f2",
+      "c67b2843e00219ef746087db0f3c383e",
+      "1b5ed1ace1b558521cff6522f5b69192",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
+      "01e0b0defae74a1a4b49150ebab2582f"
+    ],
+    "urval": {
+      "dataset": "LOK_deltagare",
+      "regionCodes": [
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Kon",
+          "label": "Kön",
+          "total": "Totalt",
+          "totalLabel": "Alla",
+          "compare": "Jämför kvinnor och män",
+          "order": [
+            "Kvinnor",
+            "Män"
+          ]
+        }
+      ]
+    },
+    "data": [
+      "ffbcef7fc39bddbd2132f561052289d1"
+    ]
+  }
+}

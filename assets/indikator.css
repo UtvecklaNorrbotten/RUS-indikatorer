@@ -495,3 +495,12 @@ body:has([data-indikator="1.2/6"]) .vg-tooltip td.key { white-space: pre-line; m
       .touch-series .panel.mobile-open .series-button { min-height: 0; padding: 3px; }
       .touch-series .panel.mobile-open .values-scroll { max-height: none; overflow: visible; }
     }
+
+.export-status:empty {display:none}
+@media (max-width:700px) {
+  .visual > .panel:not(.mobile-open) .values-scroll,
+  .grouped-bars .visual > .panel, .visual > .powerbi-history-table { display:none; }
+  .visual > .panel:not(.mobile-open):not(:has(.field:not([hidden]),.map-scale:not([hidden]),details)) { display:none; }
+  .energy-values:not(.table-open) {display:none}
+}
+.energy-values.table-open {margin:8px 0}

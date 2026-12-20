@@ -2,6 +2,8 @@ import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const configs = JSON.parse(await readFile("assets/indikatorer.json"));
+for(const [id,c] of Object.entries(JSON.parse(await readFile("assets/dokumentindikatorer.json"))))
+  configs[id]={...c,defaultView:c.map?"map":"trend"};
 const browser = await chromium.launch({channel:"chrome"});
 const failures = [];
 const pages = Object.entries(configs).flatMap(([path,config])=>{
@@ -54,7 +56,7 @@ for (const [id, config] of pages) {
         await button("Tidsserie").click();
         await save("Diagram (PNG)");
       }
-      await button("Karta").click();
+      await button(config.mapLabel??"Karta").click();
       const slider=page.locator(".map-year-control input:visible");
       if (await slider.count()) {
         await slider.press("Home");
@@ -64,6 +66,10 @@ for (const [id, config] of pages) {
       await save("Karta (PNG)");
       assert.equal(await page.locator("svg.map:visible path[data-region]").count(),14);
     }
+    await page.setViewportSize({width:360,height:740});
+    await page.mouse.move(0,0);
+    assert.equal(await page.locator("table:visible").count(),0,"Tabell synlig före val");
+    assert(await page.locator("svg:visible").count()>0,"Figuren saknas");
     await button("Visa som tabell").click();
     assert(await page.locator(".data-grid:visible tbody tr").count()>0);
     await page.setViewportSize({width:360,height:740});

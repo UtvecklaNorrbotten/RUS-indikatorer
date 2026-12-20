@@ -1,6 +1,9 @@
 # ---- Indikatorernas källor och skript ----
 
 webbkallor <- list(
+  flyg = list("4.2/2" = "RUS_malbild_4_2_2.R"),
+  miljobarometern = list("4.1/3" = "RUS_malbild_4_1_3.R"),
+  sjotrafik = list("4.2/3" = "RUS_malbild_4_2_3.R", "4.2/3/fartyg" = "RUS_malbild_4_2_3_fartyg.R"),
   tillvaxtanalys = list(
     "3.1/3" = "RUS_malbild_3.1.3.R",
     "3.1/3/konkurser" = "RUS_malbild_3.1.3_konkurser.R"
@@ -38,8 +41,11 @@ webbkallor <- list(
     "1.4/4" = "RUS_malbild_1.4_kolada.R",
     "2.2/5" = "RUS_malbild_2_kolada.R",
     "2.3/2" = "RUS_malbild_2_kolada.R",
+    "4.2/1" = "RUS_malbild_4.2.1.R",
     "3.2/1" = "RUS_malbild_1.2.6_3.2.1.R"
   ),
+  rf = list("1.1/5" = "RUS_malbild_1.1.5.R"),
+  energi = list("4.4/3" = "RUS_malbild_4.4.3.R"),
   ngp = list("1.2/5" = "RUS_malbild_1.2_5.R"),
   smhi = list("4.3/2" = "RUS_malbild_4.3_2.R"),
   strada = list("4.3/3" = "RUS_malbild_4.3_3.R")
@@ -95,6 +101,9 @@ las_kallversion <- function(kalla, skriptinfo, installningar) {
     if (anyNA(versioner)) return(NULL)
     return(as.list(versioner))
   }
+
+  if (kalla == "rf") return(arsfiler_version(rf_arsfiler()))
+  if (kalla == "energi") return(arsfiler_version(unlist(installningar$files)))
 
   NULL
 }

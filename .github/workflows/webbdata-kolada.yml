@@ -19,6 +19,7 @@ on:
       - 'r/malbilder/RUS_malbild_1.4_kolada.R'
       - 'r/malbilder/RUS_malbild_2_kolada.R'
       - 'r/malbilder/RUS_malbild_1.2.6_3.2.1.R'
+      - 'r/malbilder/RUS_malbild_4.2.1.R'
 
 permissions:
   contents: write

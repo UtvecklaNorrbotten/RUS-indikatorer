@@ -1,3 +1,4 @@
+import { downloadControls, drawMapPng } from "./export.js?v=1";
 import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=2";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
 import { municipalityMap } from "./kommunkarta.js?v=5";
@@ -267,64 +268,6 @@ function setupEmbed(root, footer) {
   }).observe(root);
 }
 
-function downloadControls(parent, exportChart, exportData, exportAll) {
-  const useButton = parent.classList.contains("plot-actions");
-  const downloadMenu = add(parent, useButton ? "div" : "details", "", "download-menu");
-  const downloadToggle = useButton
-    ? button(downloadMenu, "Ladda ned", () => setOpen(downloadOptions.hidden), "toggle download-toggle")
-    : add(downloadMenu, "summary", "Ladda ned");
-  const downloadOptions = add(downloadMenu, "div", "", "download-options");
-  function setOpen(open) {
-    if (!useButton) {
-      downloadMenu.open = open;
-      return;
-    }
-    downloadToggle.setAttribute("aria-expanded", String(open));
-    downloadOptions.hidden = !open;
-  }
-  if (useButton) {
-    downloadOptions.id = "downloads-" + document.querySelectorAll(".download-menu").length;
-    downloadToggle.setAttribute("aria-controls", downloadOptions.id);
-    setOpen(false);
-  }
-  const isOpen = () => useButton ? !downloadOptions.hidden : downloadMenu.open;
-  const svgButton = button(downloadOptions, "Diagram (SVG)", () => {
-    closeDownloads();
-    exportChart();
-  }, "download-option");
-  button(downloadOptions, "Valda data (CSV)", () => {
-    closeDownloads();
-    exportData();
-  }, "download-option");
-
-  if (typeof exportAll === "function") {
-    button(downloadOptions, "Alla data (CSV)", () => {
-      closeDownloads();
-      exportAll();
-    }, "download-option");
-  }
-
-  function closeDownloads() {
-    setOpen(false);
-    downloadToggle.focus({ preventScroll: true });
-  }
-
-  downloadMenu.addEventListener("keydown", event => {
-    if (event.key === "Escape" && isOpen()) {
-      event.preventDefault();
-      closeDownloads();
-    }
-  });
-  downloadMenu.addEventListener("focusout", event => {
-    if (event.relatedTarget && !downloadMenu.contains(event.relatedTarget)) setOpen(false);
-  });
-  document.addEventListener("pointerdown", event => {
-    if (isOpen() && !downloadMenu.contains(event.target)) setOpen(false);
-  });
-
-  return svgButton;
-}
-
 function downloadCsv(records, id, filename = `RUS-${id}.csv`) {
   const csv = records.map(record => record.map(value => {
     const str = typeof value === "number" ? String(value).replace(".", ",") : String(value ?? "");
@@ -454,7 +397,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const toolbar = add(root, "div", "", "toolbar");
   const views = add(toolbar, "div", "", "view-switch");
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
-  const mapButton = geometry && button(views, "Karta", () => changeView("map"), "toggle");
+  const mapButton = geometry && button(views, config.mapLabel ?? "Karta", () => changeView("map"), "toggle");
   if (!config.hideReset) {
     button(toolbar, "Återställ urval", () => {
       state.region = defaultRegion;
@@ -998,61 +941,6 @@ function parsePage(root, config, data, geometry, id, section = false) {
     return records;
   }
 
-  function drawMapPng(canvas, entries, subtitle, source, limits) {
-    canvas.width = 1600;
-    canvas.height = 1000;
-    const ctx = canvas.getContext("2d", {willReadFrequently:true});
-    ctx.scale(2, 2);
-    ctx.fillStyle = profile.white;
-    ctx.fillRect(0, 0, 800, 500);
-    ctx.fillStyle = profile.black;
-    ctx.font = "700 24px " + profile.headingFont;
-    ctx.fillText(config.title, 14, 30, 770);
-    ctx.fillStyle = profile.ink;
-    ctx.font = "300 18px " + profile.bodyFont;
-    ctx.fillText(subtitle, 14, 54, 770);
-    ctx.font = "300 14px " + profile.bodyFont;
-    ctx.fillText(source, 14, 486, 770);
-
-    const [x, y, width, height] = geometry.viewBox;
-    const scale = Math.min(425 / width, 392 / height);
-    ctx.save();
-    ctx.translate(256 - (x + width / 2) * scale, 267 - (y + height / 2) * scale);
-    ctx.scale(scale, scale);
-    ctx.lineWidth = 1.15 / scale;
-    ctx.strokeStyle = profile.white;
-    ctx.lineJoin = "round";
-    for (const entry of entries) {
-      const path = new Path2D(geometry.features[entry.code]);
-      ctx.fillStyle = entry.color;
-      ctx.fill(path, "evenodd");
-      ctx.stroke(path);
-    }
-    ctx.restore();
-
-    const left = 490, right = 675;
-    ctx.font = "700 17px " + profile.headingFont;
-    ctx.fillText(unitFor(config,state.values), left, 88, 286);
-    const gradient = ctx.createLinearGradient(left, 0, right, 0);
-    [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(config.ranking ? 1-i/2 : i/2, color));
-    ctx.fillStyle = gradient;
-    ctx.fillRect(left, 117, right - left, 11);
-    ctx.fillStyle = profile.ink;
-    ctx.font = "300 14px " + profile.bodyFont;
-    ctx.fillText(limits[0], left, 111);
-    ctx.textAlign = "right";
-    ctx.fillText(limits[1], right, 111);
-    ctx.font = "400 15px " + profile.bodyFont;
-    entries.forEach((entry, i) => {
-      const baseline = 152 + i * 23.5;
-      ctx.fillStyle = profile.ink;
-      ctx.textAlign = "left";
-      ctx.fillText(regions[entry.code], left, baseline);
-      ctx.textAlign = "right";
-      ctx.fillText(Number.isFinite(entry.value) ? formatObservation(entry.value) : "Saknas", right, baseline);
-    });
-  }
-
   async function exportChart() {
     const isMap = state.view === "map";
     {
@@ -1069,7 +957,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       try {
         await document.fonts.ready;
         const canvas = document.createElement("canvas");
-        if (isMap) drawMapPng(canvas, entries, subtitle, source, limits);
+        if (isMap) drawMapPng(canvas, entries, subtitle, source, limits, {config,geometry,regions,unit:unitFor(config,state.values),formatObservation});
         else if (culture) annualChartPng(canvas, model, config.title, subtitle, source);
         else if (isGrouped || isColumnChart) {
           const bars = svg.cloneNode(true);

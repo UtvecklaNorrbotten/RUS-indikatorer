@@ -1,0 +1,35 @@
+name: RUS webbdata · Vinnova Horisont Europa
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      tvinga:
+        description: Bearbeta källfiler även om filversionerna är oförändrade
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/webbdata-vinnova.yml'
+      - '.github/workflows/webbdata-dokument.yml'
+      - '.github/workflows/webbdata.yml'
+      - 'scripts/uppdatera_dokumentdata.py'
+      - 'scripts/dokumentkallor.json'
+      - 'scripts/lan.json'
+      - 'scripts/requirements-dokument.txt'
+      - 'assets/dokumentindikatorer.json'
+      - 'r/regionnamn.json'
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata-dokument.yml
+    with:
+      kalla: vinnova
+      tvinga: ${{ inputs.tvinga || false }}

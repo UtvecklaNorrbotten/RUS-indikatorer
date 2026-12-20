@@ -1,4 +1,4 @@
-import { filterPanel, filename, chartPng } from "./standard.js?v=1";
+import { filterPanel, filename, chartPng } from "./standard.js?v=2";
 import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
 
 const background = "#F8F9F6";

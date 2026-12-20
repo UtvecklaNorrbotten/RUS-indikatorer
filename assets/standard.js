@@ -81,40 +81,19 @@ export function outlineMap(map) {
 
 // Behåll originalets skalor, kategorier och osäkerhetsintervall i specialdiagram.
 export async function chartPng(canvas, charts, title, subtitle, source, legend, profile) {
-  canvas.width=1600;
-  canvas.height=1000;
-  const ctx=canvas.getContext("2d");
-  ctx.scale(2,2);
-  ctx.fillStyle="#fff"; ctx.fillRect(0,0,800,500);
-  ctx.fillStyle=profile.ink;
-  ctx.font="700 23px "+profile.headingFont;
-  ctx.fillText(title,14,28,772);
-  ctx.font="300 17px "+profile.bodyFont;
-  ctx.fillText(subtitle,14,53,772);
-  ctx.font="300 14px "+profile.bodyFont;
-  ctx.fillText(source,14,486,772);
   const width = legend.length ? 583 : 778;
-  const height = 404 / charts.length;
-  let scale = 1;
-  for (const [i,el] of charts.entries()) {
-    const svg=el.cloneNode(true);
-    svg.querySelectorAll('g[aria-hidden="true"][pointer-events="none"],.vega-bindings').forEach(n=>n.remove());
-    svg.querySelectorAll("path[stroke-dasharray]").forEach(n=>n.setAttribute("stroke-linecap","butt"));
-    svg.querySelectorAll("g[opacity]").forEach(n=>n.setAttribute("opacity","1"));
-    svg.removeAttribute("class");
-    svg.style.removeProperty("height");
-    const box = svg.viewBox.baseVal;
-    if (box.width && box.height) scale = Math.min(width/box.width,height/box.height);
-    svg.setAttribute("width",width*2);
-    svg.setAttribute("height",height*2);
-    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
-    try {
-      const image=new Image();
-      image.src=url;
-      await image.decode();
-      ctx.drawImage(image,8,62+i*height,width,height);
-    } finally { URL.revokeObjectURL(url); }
-  }
+  const gap = 10;
+  const top = subtitle ? 66 : 41;
+  // Behåll skalan för varje figur men ta bort tomrummet som SVG annars
+  // lägger ovanför och nedanför när bredden begränsar storleken.
+  const limit = (404 - gap*(charts.length-1)) / charts.length;
+  const heights = charts.map(chart => {
+    const box = chart.viewBox.baseVal;
+    return box.width && box.height ? Math.min(limit, width*box.height/box.width) : limit;
+  });
+  const plotsHeight = heights.reduce((sum,h)=>sum+h,0) + gap*(charts.length-1);
+  const ctx=canvas.getContext("2d");
+  ctx.font="300 14px "+profile.bodyFont;
   const lines=legend.map(item=>{
     const rows=[""];
     for(const word of item.name.split(/\s+/)){
@@ -126,7 +105,43 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
   });
   const count=lines.reduce((n,r)=>n+r.length+0.65,0);
   const dy=Math.min(18,390/Math.max(1,count));
-  let y=265-count*dy/2+dy;
+  const contentHeight = Math.ceil(Math.max(plotsHeight, count*dy));
+  const bottom = top + contentHeight;
+  canvas.width=1600;
+  canvas.height=2*(bottom+30);
+  ctx.scale(2,2);
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,800,bottom+30);
+  ctx.fillStyle=profile.ink;
+  ctx.font="700 23px "+profile.headingFont;
+  ctx.fillText(title,14,28,772);
+  ctx.font="300 17px "+profile.bodyFont;
+  if (subtitle) ctx.fillText(subtitle,14,53,772);
+  ctx.font="300 14px "+profile.bodyFont;
+  ctx.fillText(source,14,bottom+18,772);
+  let plotY = top + (contentHeight-plotsHeight)/2;
+  let scale = 1;
+  for (const [i,el] of charts.entries()) {
+    const height=heights[i];
+    const svg=el.cloneNode(true);
+    svg.querySelectorAll('g[aria-hidden="true"][pointer-events="none"],.vega-bindings').forEach(n=>n.remove());
+    svg.querySelectorAll("path[stroke-dasharray]").forEach(n=>n.setAttribute("stroke-linecap","butt"));
+    svg.querySelectorAll("g[opacity]").forEach(n=>n.setAttribute("opacity","1"));
+    svg.removeAttribute("class");
+    svg.style.removeProperty("height");
+    const box = svg.viewBox.baseVal;
+    if (box.width && box.height) scale = Math.min(width/box.width,height/box.height);
+    svg.setAttribute("width",width*2);
+    svg.setAttribute("height",Math.ceil(height*2));
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
+    try {
+      const image=new Image();
+      image.src=url;
+      await image.decode();
+      ctx.drawImage(image,8,plotY,width,height);
+      plotY += height+gap;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  let y=top+(contentHeight-count*dy)/2+dy;
   ctx.font="400 "+Math.min(14,dy*0.9)+"px "+profile.bodyFont;
   legend.forEach(({color,dash,bar},i)=>{
     ctx.strokeStyle=color; ctx.lineWidth=bar ? 10 : 2.8*scale;

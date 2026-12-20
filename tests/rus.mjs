@@ -34,12 +34,21 @@ for (const [id, config] of pages) {
       const data = await readFile(await d.path());
       if(name.includes("PNG")) {
         assert.equal(data.readUInt32BE(16),1600);
-        assert.equal(data.readUInt32BE(20),1000);
+        const height = data.readUInt32BE(20);
+        console.log("PNG",id,height);
+        if (name.startsWith("Karta")) assert.equal(height,1000);
+        else assert(height>200 && height<=1000);
+        if(id==="2.2/5/" && page.viewportSize().width===1600) assert(height<900);
       } else assert(data.length>50);
     };
     await save(config.defaultView==="map"?"Karta (PNG)":"Diagram (PNG)");
     await save("Valda data (CSV)");
     await save("Alla data (CSV)");
+    if(id==="2.2/5/"){
+      await page.setViewportSize({width:1600,height:950});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+      await save("Diagram (PNG)");
+    }
     if(config.map){
       if(config.defaultView==="map"){
         await button("Tidsserie").click();

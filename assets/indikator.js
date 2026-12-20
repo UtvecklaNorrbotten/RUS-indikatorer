@@ -1,4 +1,4 @@
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=1";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=2";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=14";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
@@ -1157,7 +1157,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=6");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=7");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

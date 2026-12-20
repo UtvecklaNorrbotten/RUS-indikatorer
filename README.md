@@ -184,5 +184,5 @@ Kulturkostnad är referens för verktygsrad, kartor och tabeller. Använd samma 
 - Filter öppnar de val som har minst två användbara alternativ. En karta visar kommunerna tillsammans. Därför döljs geografivalet och jämförelser på kartor. Årsreglaget ligger separat.
 - Jämförelse med riket och länet kräver tillgänglig statistik. Index kräver ett gemensamt positivt basvärde. Specialvyer behåller sina egna geografival.
 - Visa som tabell följer urvalet. Valda data avser visade serier och tidsperioder. Alla data omfattar hela indikatorns datafil, inklusive övriga deldiagram på rekryteringssidan.
-- PNG använder 1 600 × 1 000 pixlar. Använd indikatorns namn i filnamn och ange källa i bilden.
+- PNG har bredden 1 600 pixlar. Diagrammens höjd följer figur och legend. Kartor och kulturkostnadens särskilda tidsserie behåller höjden 1 000 pixlar. Använd indikatorns namn i filnamn och ange källa i bilden.
 - Kontrollera tangentbord, mobilbredd, tabell, bild, båda datafilerna och kartans årsbyte. Kör tests/rus.mjs med Playwright och en lokal webbserver på port 8080.

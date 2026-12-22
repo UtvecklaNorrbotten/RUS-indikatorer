@@ -61,7 +61,7 @@ try:
 
             def open_indicator(indicator):
                 iframe.evaluate("(node, url) => { node.src = url; }", f"{origin}/{indicator}/")
-                frame.get_by_role("table").wait_for()
+                frame.locator(".panel table").wait_for(state="attached")
                 check_page(frame, indicator, width)
 
             open_indicator("1.4/1")
@@ -71,15 +71,16 @@ try:
             first_tick = chart.get_by_text("2002", exact=True)
             chart.hover(position={"x": float(first_tick.get_attribute("x")), "y": 70})
             expect(frame.locator("caption")).to_contain_text("1998–2002")
-            frame.get_by_label("Femårsperiod").select_option("2023")
+            frame.get_by_label("Femårsperiod").select_option("2023", force=width < 600)
             assert frame.locator("tbody th").all_text_contents() == names
             expect(frame.locator("caption")).to_have_text("2019–2023")
             expect(chart.get_by_text("Ålder i år", exact=True)).to_have_count(0)
             csv_rows = download_rows(page, frame)
             assert csv_rows[0][0] == "Femårsperiod"
             assert ["2019–2023", "25", "Norrbottens län", "Kvinnor", "83,52"] in csv_rows
-            frame.get_by_role("button", name="Norrbottens län · Kvinnor").click()
-            expect(frame.get_by_role("button", name="Norrbottens län · Kvinnor")).to_have_attribute("aria-pressed", "true")
+            if width >= 600:
+                frame.get_by_role("button", name="Norrbottens län · Kvinnor").click()
+                expect(frame.get_by_role("button", name="Norrbottens län · Kvinnor")).to_have_attribute("aria-pressed", "true")
             page.wait_for_function("window.rusHeight >= 373")
 
             open_indicator("1.4/2")
@@ -97,23 +98,29 @@ try:
             open_indicator("1.4/3")
             expect(frame.get_by_text("Kolada (N00957), Försäkringskassan", exact=False)).to_be_visible()
             ohalsa = json.loads((root / "1.4/3/data.json").read_text(encoding="utf-8"))
-            expect(frame.get_by_label("År")).to_have_value(str(ohalsa["years"][-1]))
-            frame.get_by_label("År").select_option("2025")
+            # Mobilens sidopanel är dold. Kontrollera årsurval och export även där.
+            year = frame.locator(".panel select")
+            if width < 600:
+                expect(frame.locator(".panel table")).to_be_hidden()
+            expect(year).to_have_value(str(ohalsa["years"][-1]))
+            year.select_option("2025", force=width < 600)
             assert dict(zip(frame.locator("tbody th").all_text_contents(),
                             frame.locator("tbody td").all_text_contents(), strict=True)) == {
                 "Totalt": "25,5", "Män": "20,3", "Kvinnor": "31,3",
             }
             expect(frame.locator("tbody tr")).to_have_count(3)
-            frame.get_by_label("År").select_option("2023")
+            year.select_option("2023", force=width < 600)
             assert dict(zip(frame.locator("tbody th").all_text_contents(),
                             frame.locator("tbody td").all_text_contents(), strict=True)) == {
                 "Totalt": "25,1", "Män": "20", "Kvinnor": "30,7",
             }
             expect(frame.get_by_label("Jämförelse med riket")).to_be_hidden()
+            frame.get_by_role("button", name="Filter", exact=True).click()
             comparison = frame.get_by_label("Jämför med")
             comparison.select_option("24")
             expect(frame.locator("tbody tr")).to_have_count(6)
-            expect(frame.get_by_role("button", name="Västerbottens län · Totalt")).to_be_visible()
+            if width >= 600:
+                expect(frame.get_by_role("button", name="Västerbottens län · Totalt")).to_be_visible()
             assert {row[1] for row in download_rows(page, frame)[1:]} == {"24", "25"}
             frame.get_by_label("Geografi").select_option("24")
             expect(comparison).to_have_value("")
@@ -121,11 +128,12 @@ try:
 
             frame.get_by_label("Geografi").select_option("2506")
             frame.get_by_label("Kön").select_option("Kvinnor")
-            frame.get_by_label("År").select_option("2023")
+            year.select_option("2023", force=width < 600)
             expect(frame.locator("tbody td")).to_have_text("29,6")
             comparison.select_option("2580")
             expect(frame.locator("tbody tr")).to_have_count(2)
-            expect(frame.get_by_role("button", name="Luleå", exact=True)).to_be_visible()
+            if width >= 600:
+                expect(frame.get_by_role("button", name="Luleå", exact=True)).to_be_visible()
             rows = download_rows(page, frame)
             assert ["2023", "2506", "Arjeplog", "Kvinnor", "29,6"] in rows
             assert {row[1] for row in rows[1:]} == {"2506", "2580"}
@@ -135,11 +143,12 @@ try:
             expect(frame.locator("tbody tr")).to_have_count(3)
 
             open_indicator("1.4/4")
+            frame.get_by_role("button", name="Filter", exact=True).click()
             expect(frame.locator("tbody tr")).to_have_count(4)
             frame.get_by_label("Geografi").select_option("2506")
             frame.get_by_label("Kön").select_option("Kvinnor")
-            frame.get_by_label("Jämförelse med riket").select_option("none")
-            frame.get_by_label("År").select_option("2024")
+            frame.get_by_label("Jämförelse", exact=False).filter(visible=True).select_option("none")
+            frame.locator(".panel select").select_option("2024", force=width < 600)
             expect(frame.locator("tbody td")).to_have_text("Saknas")
             assert ["2024", "2506", "Arjeplog", "Kvinnor", ""] in download_rows(page, frame)
             assert not errors, errors

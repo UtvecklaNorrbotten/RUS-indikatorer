@@ -11,6 +11,8 @@ Här kan du följa utvecklingen i Norrbotten utifrån den regionala utvecklingss
 
 Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera vyer med egna datafiler. Klicka på **JSON** för att öppna den statistik som sidan läser in. Där det finns en sparad CSV-fil kan du också öppna den direkt.
 
+<!-- indikatorer:start -->
+
 | Nummer | Öppna indikatorsidan | Källa | Data på GitHub |
 | --- | --- | --- | --- |
 | 1.1/1 | [Kulturkostnad per invånare](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/1/) | SCB, TAB4199 (tkr), TAB4242 (mnkr) och folkmängd den 31 december | [JSON](1.1/1/data.json) |
@@ -49,7 +51,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 3.2/1 | [Branschbredd](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/1/) | SCB via Kolada, N45702 | [JSON](3.2/1/data.json) |
 | 3.2/2 | [Chefer efter kön och bransch](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/2/) | SCB, TAB4436 | [JSON](3.2/2/data.json) |
 | 3.4/3 | [Yrken med krav på högskolekompetens](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/3/) | SCB, TAB4436 | [JSON](3.4/3/data.json) |
-| 3.4/4 | [Beviljade medel till deltagare i Norrbotten inom Horisont Europa](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
+| 3.4/4 | [Beviljade medel inom Horisont Europa till deltagare i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
 | 3.4/5 | [Nationella varumärkesansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/5/) | PRV | [JSON](3.4/5/data.json) · [CSV](3.4/5/data.csv) |
 | 3.4/6 | [Nationella designansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/6/) | PRV | [JSON](3.4/6/data.json) · [CSV](3.4/6/data.csv) |
 | 3.4/7 | [Svenska patentansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/7/) | PRV | [JSON](3.4/7/data.json) · [CSV](3.4/7/data.csv) |
@@ -63,6 +65,8 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 4.4/3 | [Energi för uppvärmning och varmvatten i flerbostadshus](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/3/) | Energimyndigheten, Energistatistik för flerbostadshus, T3.9 | [JSON](4.4/3/data.json) |
 | 4.4/5 | [Närhet till bredband med 1 Gbit/s](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/5/) | PTS | [JSON](4.4/5/data.json) · [CSV](4.4/5/data.csv) |
 | 4.4/6 | [Mobiltäckning för tal](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/6/) | PTS | [JSON](4.4/6/data.json) · [CSV](4.4/6/data.csv) |
+
+<!-- indikatorer:slut -->
 
 </details>
 
@@ -81,8 +85,6 @@ Varje indikatorsida med statistik har en fil som heter `data.json` i samma mapp 
 | [Inställningar för indikatorsidorna](assets/indikatorer.json) | Rubriker, enheter, källor och val i diagrammen. För [PRV, PTS och Vinnova](scripts/dokumentkallor.json) finns också en lista över de dokument som används. |
 
 GitHub innehåller inte alla originalfiler. När statistiken hämtas från PRV, PTS och Vinnova sparas till exempel de bearbetade värdena i JSON och CSV. Originalrapporterna och arbetsböckerna finns hos respektive myndighet.
-
-[Elproduktion per energislag](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/2/) väntar på ett [uttag från Energiluppen](indata/energiluppen/4.4-2/) och saknar därför en datafil.
 
 **Alla uppladdade filer blir offentliga.** Följ [guiden för uppladdning](indata/README.md) och kontrollera att innehållet får publiceras.
 
@@ -156,7 +158,24 @@ Lägg till `--force` i R-kommandona eller kommandot för PTS för att bearbeta u
 
 ## Bädda in en indikator i Umbraco
 
-Kopiera länken till indikatorsidan från listan ovan. Använd adressen som `src` i en `iframe` och ange en titel som beskriver innehållet. På skärmar som är högst 700 pixlar breda visas tabellen först när besökaren väljer **Visa som tabell**.
+### Exempel med bostadsbestånd
+
+1. Öppna [Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/) och kontrollera att det är rätt figur.
+2. Öppna sidan i Umbraco och välj den del av sidan där figuren ska visas.
+3. Om inbäddningsblocket frågar efter en **webbadress**, klistra in enbart `https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/`. Ange **Bostadsbestånd i Norrbottens län och kommuner** som titel. Om blocket i stället tar emot **HTML**, klistra in hela koden nedan.
+4. Förhandsgranska sidan i dator- och mobilbredd. Kontrollera att tidsserien för Norrbottens län och källan syns. Välj **Karta** och prova att klicka på en kommun. Justera höjden vid behov innan du publicerar. På skärmar som är högst 700 pixlar breda visas tabellen först när besökaren väljer **Visa som tabell**.
+
+```html
+<iframe
+  src="https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/"
+  title="Bostadsbestånd i Norrbottens län och kommuner"
+  style="display: block; width: 100%; height: 800px; border: 0;">
+</iframe>
+```
+
+För en annan indikator byter du ut adressen i `src` och beskrivningen i `title`. Kopiera adressen från indikatorns namn i listan ovan. JSON-länken går till själva datafilen.
+
+### Länka till en viss vy
 
 [Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/) visar tre diagram. För att bädda in ett enda diagram kan du använda någon av följande länkar.
 
@@ -171,7 +190,9 @@ För branschbredd kan du länka direkt till [utvecklingen över tid](https://utv
 
 För automatisk höjd kan Umbraco använda meddelandet `{ type: "rus:height", height }`. Kontrollera först att `event.origin` matchar webbplatsens ursprung och att `event.source` är den aktuella ramens `contentWindow`. Prova gärna [grundprototypen](https://utvecklanorrbotten.github.io/RUS-indikatorer/) eller [inbäddningstestet](https://utvecklanorrbotten.github.io/RUS-indikatorer/test/).
 
-Utgå från [Kulturkostnad per invånare](1.1/1/) när du bygger en ny sida. Använd samma versioner av `indikator.css` och `indikator.js`. Registrera sidan i [indikatorlistan](assets/indikatorer.json) och behåll befintliga adresser och diagramval vid ändringar.
+Utgå från [Kulturkostnad per invånare](1.1/1/) när du bygger en ny sida. Använd samma versioner av `indikator.css` och `indikator.js`. Behåll befintliga adresser och diagramval vid ändringar.
+
+Registrera en ny sida i [indikatorlistan](assets/indikatorer.json) eller [listan för dokumentbaserade indikatorer](assets/dokumentindikatorer.json). När mappen innehåller både `index.html` och `data.json` tar [GitHub Actions](.github/workflows/readme-indikatorer.yml) med sidan i tabellen. Finns även `data.csv` får den en egen länk. Tabellen uppdateras vid ändringar på `main` och kontrolleras även dagligen. Ändra titeln och källan i registret. Direkta ändringar i tabellen skrivs över. [Fördjupade källhänvisningar](scripts/readme_kallor.json) är frivilliga. Kör `python scripts/uppdatera_readme.py` för att förhandsgranska tabellen lokalt.
 
 - Visa bara filter som har minst två användbara alternativ. Dölj geografival och jämförelser på kartor. Håll årsreglaget separat.
 - Visa jämförelser med länet eller riket när det finns data. Index kräver ett gemensamt positivt basvärde.

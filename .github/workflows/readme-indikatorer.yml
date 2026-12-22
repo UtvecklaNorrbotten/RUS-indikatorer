@@ -1,0 +1,50 @@
+name: Uppdatera indikatortabellen i README
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/indikatorer.json'
+      - 'assets/dokumentindikatorer.json'
+      - '**/index.html'
+      - '**/data.json'
+      - '**/data.csv'
+      - 'scripts/uppdatera_readme.py'
+      - 'scripts/readme_kallor.json'
+      - '.github/workflows/readme-indikatorer.yml'
+      - 'README.md'
+  # Fångar även filer som sparats av andra arbetsflöden med GITHUB_TOKEN.
+  schedule:
+    - cron: '27 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-indikatorer
+  cancel-in-progress: false
+
+jobs:
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Bygg tabellen och spara bara om den ändrats
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git switch --detach FETCH_HEAD
+            python3 scripts/uppdatera_readme.py
+            git diff --quiet -- README.md && exit 0
+            git add README.md
+            git commit -m "Uppdatera indikatortabellen i README"
+            git push origin HEAD:main && exit 0
+          done
+          exit 1

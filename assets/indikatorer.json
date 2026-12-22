@@ -258,19 +258,14 @@
       "2584"
     ],
     "fixedLegend": true,
-    "dataset": "Ohalsotalet",
+    "dataset": "OhalsotaletKolada",
+    "tableId": "N00957",
     "comparison": "none",
     "title": "Ohälsotalet",
-    "description": "Antal nettodagar per person och år, 20–64 år.",
-    "source": "SCB, kommuner (TAB1767)",
-    "sourceUrl": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__AA__AA0003__AA0003I/IntGr10Kom/",
-    "sources": [
-      {
-        "label": "SCB, län (TAB1768)",
-        "url": "https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__AA__AA0003__AA0003I/IntGr10LanKon/"
-      }
-    ],
-    "unit": "Nettodagar per person",
+    "description": "Antal nettodagar per försäkrad och år, 16–64 år.",
+    "source": "Kolada (N00957), Försäkringskassan",
+    "sourceUrl": "https://www.kolada.se/verktyg/fri-sokning/?kpis=N00957",
+    "unit": "Nettodagar per försäkrad",
     "dimensions": [
       {
         "field": "Kon",
@@ -286,7 +281,7 @@
         "totalLabel": "Totalt"
       }
     ],
-    "note": "Ersättningsdagar från Försäkringskassan i förhållande till den folkbokförda befolkningen 20–64 år den 31 december. De första 14 dagarna som betalas av arbetsgivaren ingår inte."
+    "note": "Utbetalda nettodagar med sjukpenning, arbetsskadesjukpenning, rehabiliteringspenning, aktivitetsersättning eller sjukersättning per försäkrad i åldern 16–64 år. Dagar med sjuklön från arbetsgivaren ingår inte."
   },
   "1.4/4": {
     "region": "25",

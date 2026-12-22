@@ -1,5 +1,6 @@
 """Kontrollera målbild 1.4 i en iframe med publicerbara data."""
 import csv
+import json
 import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -94,11 +95,19 @@ try:
             expect(frame.get_by_role("heading", name="Kvinnors andel av föräldrapenning")).to_be_visible()
 
             open_indicator("1.4/3")
+            expect(frame.get_by_text("Kolada (N00957), Försäkringskassan", exact=False)).to_be_visible()
+            ohalsa = json.loads((root / "1.4/3/data.json").read_text(encoding="utf-8"))
+            expect(frame.get_by_label("År")).to_have_value(str(ohalsa["years"][-1]))
+            frame.get_by_label("År").select_option("2025")
+            assert dict(zip(frame.locator("tbody th").all_text_contents(),
+                            frame.locator("tbody td").all_text_contents(), strict=True)) == {
+                "Totalt": "25,5", "Män": "20,3", "Kvinnor": "31,3",
+            }
             expect(frame.locator("tbody tr")).to_have_count(3)
             frame.get_by_label("År").select_option("2023")
             assert dict(zip(frame.locator("tbody th").all_text_contents(),
                             frame.locator("tbody td").all_text_contents(), strict=True)) == {
-                "Totalt": "25,6", "Män": "20,4", "Kvinnor": "31,4",
+                "Totalt": "25,1", "Män": "20", "Kvinnor": "30,7",
             }
             expect(frame.get_by_label("Jämförelse med riket")).to_be_hidden()
             comparison = frame.get_by_label("Jämför med")
@@ -113,12 +122,12 @@ try:
             frame.get_by_label("Geografi").select_option("2506")
             frame.get_by_label("Kön").select_option("Kvinnor")
             frame.get_by_label("År").select_option("2023")
-            expect(frame.locator("tbody td")).to_have_text("30,2")
+            expect(frame.locator("tbody td")).to_have_text("29,6")
             comparison.select_option("2580")
             expect(frame.locator("tbody tr")).to_have_count(2)
             expect(frame.get_by_role("button", name="Luleå", exact=True)).to_be_visible()
             rows = download_rows(page, frame)
-            assert ["2023", "2506", "Arjeplog", "Kvinnor", "30,2"] in rows
+            assert ["2023", "2506", "Arjeplog", "Kvinnor", "29,6"] in rows
             assert {row[1] for row in rows[1:]} == {"2506", "2580"}
             frame.get_by_role("button", name="Återställ urval").click()
             expect(frame.get_by_label("Geografi")).to_have_value("25")

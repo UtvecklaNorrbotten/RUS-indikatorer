@@ -23,7 +23,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 1.4/1 | [Återstående medellivslängd vid födseln](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/1/) | SCB, TAB4394 | [JSON](1.4/1/data.json) |
 | 1.4/2 | [Kvinnors andel av föräldrapenning](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/) | Försäkringskassan via Kolada, N00942 | [JSON](1.4/2/data.json) |
 | 1.4/2 | [Kvinnors andel av VAB](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/2/vab/) | Försäkringskassan via Kolada, N00944 | [JSON](1.4/2/vab/data.json) |
-| 1.4/3 | [Ohälsotalet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/3/) | SCB, TAB1767 för kommun och TAB1768 för län | [JSON](1.4/3/data.json) |
+| 1.4/3 | [Ohälsotalet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/3/) | [Kolada N00957](https://www.kolada.se/verktyg/fri-sokning/?kpis=N00957), Försäkringskassan | [JSON](1.4/3/data.json) |
 | 1.4/4 | [Invånare 16–24 år som varken arbetar eller studerar](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/4/) | Kolada, N02797 | [JSON](1.4/4/data.json) |
 | 1.4/5 | [Anmälda brott mot person och förmögenhet](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.4/5/) | Brå, brottsgrupperna 11086 och 11087 samt folkmängd från SCB | [JSON](1.4/5/data.json) |
 | 2.1/1 | [Rekryteringsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/1/) | SCB LOR, TAB2527, TAB6056 och TAB6533 | [JSON](2.1/1/data.json) |

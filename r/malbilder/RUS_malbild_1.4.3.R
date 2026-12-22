@@ -1,36 +1,22 @@
-# ---- Ohälsotalet efter geografi och kön, 20–64 år ----
+# ---- Ohälsotalet efter geografi och kön, 16–64 år ----
 
-# De två tabellerna motsvarar originalets sparade SCB-uttag.
-kon <- c("1+2" = "Totalt", "1" = "Män", "2" = "Kvinnor")
-koder <- unlist(installningar$regionCodes)
-kommuner <- koder[nchar(koder) == 4L]
-lan <- setdiff(koder, kommuner)
-
-ohalsa_kommun <- pxweb2_hamta_data("TAB1767", list(
-  Region = kommuner, Bakgrund = names(kon), ContentsCode = "AA00038G", Tid = "*"
-)) |>
-  transmute(
-    Ar = as.integer(Tid), Regionkod = Region,
-    Kon = unname(kon[Bakgrund]), Varde = value
-  )
-
-ohalsa_lan <- pxweb2_hamta_data("TAB1768", list(
-  Region = lan, Kon = names(kon), Bakgrund = "tot20-64",
-  ContentsCode = "AA0003CO", Tid = "*"
-)) |>
-  transmute(
-    Ar = as.integer(Tid), Regionkod = Region,
-    Kon = unname(kon[Kon]), Varde = value
-  )
+kpi <- installningar$tableId
+kon <- c(T = "Totalt", K = "Kvinnor", M = "Män")
+geografier <- filter(region_tabell, Regionkod %in% unlist(installningar$regionCodes))
+ohalsa <- kolada_hamta_data(kpi, geografier, kon)
 
 # Behåll de publicerade könsraderna och totalraden var för sig.
-ohalsa <- bind_rows(ohalsa_kommun, ohalsa_lan) |>
-  left_join(select(region_tabell, Regionkod, Region), by = "Regionkod")
+stopifnot(
+  all(is.na(ohalsa$Varde) | between(ohalsa$Varde, 0, 366)),
+  nrow(distinct(filter(ohalsa, is.finite(Varde)), Regionkod, Kon)) ==
+    nrow(geografier) * length(kon)
+)
 
-stopifnot(all(is.na(ohalsa$Varde) | between(ohalsa$Varde, 0, 366)))
+# Koladas KPI-metadata beskriver nästa planerade publicering, inte aktuella värden.
+attr(ohalsa, "dataset_metadata") <- tibble(
+  Kalla_id = kpi, Kalla_uppdaterad_datum = as.Date(NA_character_)
+)
+attr(ohalsa, "styrande_kalla") <- kpi
+attr(ohalsa, "tillganglighetsdatum") <- as.Date(NA_character_)
 
-ohalsa <- ohalsa |>
-  lagg_till_pxweb2_metadata(c("TAB1767", "TAB1768")) |>
-  lagg_till_styrande_metadata(c("TAB1767", "TAB1768"))
-
-list(Ohalsotalet = ohalsa)
+setNames(list(ohalsa), installningar$dataset)

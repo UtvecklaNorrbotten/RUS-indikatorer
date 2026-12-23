@@ -11,7 +11,17 @@ export function seriesSelection(onChange) {
     hide();
     selected.clear();
   }
+  // Serien kan ritas om under klicket. Identifiera därför händelsen, inte DOM-noden.
+  const seriesClicks = new WeakSet();
+  function clearOutside(event) {
+    if (!selected.size || seriesClicks.has(event)) return;
+    clear();
+    onChange(null, event);
+  }
+  document.addEventListener("click", clearOutside);
+
   function choose(id, event) {
+    seriesClicks.add(event);
     hide();
     const wasSelected = selected.has(id);
     if (event.ctrlKey || event.metaKey) {
@@ -82,12 +92,7 @@ export function seriesSelection(onChange) {
     plot.addEventListener("pointerleave", hide);
     plot.addEventListener("click", event => {
       const id = hit(event);
-      if (id != null) {
-        choose(id, event);
-      } else if (selected.size && event.target.closest("svg")) {
-        clear();
-        onChange(null, event);
-      }
+      if (id != null) choose(id, event);
     });
   }
   return { selected, clear, choose, legend, bind };

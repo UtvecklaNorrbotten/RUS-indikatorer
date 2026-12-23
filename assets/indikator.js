@@ -1,4 +1,4 @@
-import { seriesSelection } from "./markering.js?v=2";
+import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
 import { downloadControls, drawMapPng } from "./export.js?v=rus32";
@@ -500,8 +500,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     displayYear(year);
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
-  const selection = seriesSelection(() => {
-    state.pinnedYear = activeYear;
+  const selection = seriesSelection(id => {
+    if (id != null) state.pinnedYear = activeYear;
     chart.render({ ...trend, year: activeYear, selected: selection.selected });
     displayYear(activeYear, true);
   });
@@ -1044,7 +1044,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus34");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus35");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

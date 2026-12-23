@@ -1,8 +1,9 @@
+import { seriesSelection } from "./markering.js?v=1";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
 import {specialControls,drawMapPng} from "./export.js?v=rus24";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus29";
-import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=20';
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus33";
+import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=21';
 import { municipalityMap } from './kommunkarta.js?v=4';
 
 const add = (parent, tag, text = '', className = '') => {
@@ -149,6 +150,16 @@ async function start(root) {
     if (pin) state.pin = y;
     showYear(y);
   }, () => showYear(state.pin ?? years.at(-1)));
+  const selection = seriesSelection((id, event) => {
+    const restore = legend.contains(event.currentTarget);
+    render();
+    if (restore) legend.querySelector(`[data-series="${id}"]`)?.focus({preventScroll:true});
+  });
+  if (!config.snapshot) selection.bind(chartSvg, path => path.dataset.line);
+  controls.addEventListener("change", selection.clear, true);
+  controls.addEventListener("click", event => {
+    if (event.target.closest("button")) selection.clear();
+  }, true);
   const updateMap = geometry && municipalityMap(mapSvg, geometry, code => {
     state.region = code;
     state.view = 'trend';
@@ -235,6 +246,7 @@ async function start(root) {
   function render() {
     geo.select.value = state.region;
     const isMap = state.view === 'map';
+    if (isMap) selection.clear();
     geo.wrapper.hidden=isMap || Boolean(config.snapshot);
     baseYear = undefined;
     if (comparison) {
@@ -277,7 +289,10 @@ async function start(root) {
       chart.render({ groups: [{ name: 'Norrbotten', values: [row.Varde] }], legend: ['Beviljade medel'], unit: 'Euro' });
     } else if (!isMap) {
       const series = codes().map((code, i) => {
-        const span = add(legend, 'span');
+        const span = button(legend, "", event => selection.choose(code, event), "series-button");
+        span.style.width = "auto";
+        span.dataset.series = code;
+        selection.legend(span, code);
         const color = geographyColor(code, state.compare, profile);
         const dash = lineDash(i);
         const swatch = svgNode(span, "svg", { width: 34, height: 9, "aria-hidden": true });
@@ -289,7 +304,7 @@ async function start(root) {
       });
       keys=series;
       const valuesInView = orderedCodes.flatMap(code => periods.map(y => amount(get(y,code))));
-      chart.render({ years: periods, series, unit: unit(), year: state.year, integerTicks: config.integerTicks,
+      chart.render({ years: periods, series, selected: selection.selected, unit: unit(), year: state.year, integerTicks: config.integerTicks,
         fixedAxis: datasetValueAxis(valuesInView,6,false),
         seriesBreaks: (config.breaks ?? []).map(b => b.year) });
     }

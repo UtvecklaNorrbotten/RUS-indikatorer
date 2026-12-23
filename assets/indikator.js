@@ -1,8 +1,9 @@
+import { seriesSelection } from "./markering.js?v=1";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
 import { downloadControls, drawMapPng } from "./export.js?v=rus32";
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus29";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=20";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus33";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=21";
 import { municipalityMap } from "./kommunkarta.js?v=6";
 
 const compareDimension = "__compare";
@@ -355,7 +356,6 @@ function parsePage(root, config, data, geometry, id, section = false) {
     comparisonRegion: defaultReference,
     values: [...defaultValues],
     pinnedYear: null,
-    highlight: null,
     view: defaultView
   };
   let trend;
@@ -500,6 +500,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
     displayYear(year);
   }, () => displayYear(state.pinnedYear ?? trend.years.at(-1)));
 
+  const selection = seriesSelection(() => {
+    state.pinnedYear = activeYear;
+    chart.render({ ...trend, year: activeYear, selected: selection.selected });
+    displayYear(activeYear, true);
+  });
+  if (!isColumnChart && !isGrouped) selection.bind(svg, path => path.dataset.line);
+
   const footer = add(root, "footer");
   const actions = add(toolbar, "div", "", "plot-actions");
   const toggle = button(actions, "Visa som tabell", () => {
@@ -606,13 +613,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function showMunicipalityTrend(code) {
     state.region = code;
     if (state.comparisonRegion === code) state.comparisonRegion = "";
-    state.highlight = null;
+    selection.clear();
     changeView("trend");
     plotTitle.focus({ preventScroll: true });
     plotTitle.scrollIntoView({ block: "nearest" });
   }
 
   function changeView(view) {
+    selection.clear();
     const enteringMap = view === "map" && state.view !== "map";
     if (view === "map") state.values = coordinatesForMap();
     state.view = view;
@@ -621,7 +629,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   }
 
   function filterChanged(keepYear = false) {
-    state.highlight = null;
+    selection.clear();
     if (!keepYear) state.pinnedYear = null;
     render();
   }
@@ -789,7 +797,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
       selectionNote.textContent = model.hasMissingBase
         ? "Index saknar gemensamt startår med positiva värden. Diagrammet visar nivåer."
         : model.baseYear !== undefined ? `Alla serier sätts till 100 för ${formatPeriod(model.baseYear)}.` : "";
-      if (years.length) chart.render({ ...trend, year: activeYear, selected: state.highlight });
+      if (years.length) chart.render({ ...trend, year: activeYear, selected: selection.selected });
     }
     selectionNote.hidden = !selectionNote.textContent;
     displayYear(activeYear, true);
@@ -858,17 +866,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
       const row = add(rows, "tr");
       const heading = add(row, "th");
       heading.scope = "row";
-      const choice = button(heading, "", () => {
+      const choice = button(heading, "", event => {
         if (isMap) showMunicipalityTrend(item.id);
-        else {
-          state.highlight = state.highlight === item.id ? null : item.id;
-          state.pinnedYear = activeYear;
-          render();
-          Array.from(rows.querySelectorAll("button")).find(b => b.dataset.series === String(item.id))?.focus();
-        }
+        else selection.choose(item.id, event);
       }, "series-button");
       choice.dataset.series = item.id;
-      choice.setAttribute("aria-pressed", String(item.id === (isMap ? (config.mapYearSlider ? null : state.region) : state.highlight)));
+      if (isMap) choice.setAttribute("aria-pressed", String(!config.mapYearSlider && state.region === item.id));
+      else selection.legend(choice, item.id);
       if (item.color && !isColumnChart) {
         const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 44 10", style: "flex-basis:44px;width:44px;height:10px", "aria-hidden": "true" });
         svgNode(swatch, "line", {
@@ -1040,7 +1044,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus30");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus33");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

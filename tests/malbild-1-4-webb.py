@@ -88,6 +88,27 @@ try:
             if width >= 600:
                 frame.get_by_role("button", name="Norrbottens län · Kvinnor").click()
                 expect(frame.get_by_role("button", name="Norrbottens län · Kvinnor")).to_have_attribute("aria-pressed", "true")
+                men = frame.get_by_role("button", name="Norrbottens län · Män", exact=True)
+                men.hover()
+                expect(frame.get_by_role("tooltip").filter(has_text="Ctrl + klick")).to_be_visible()
+                men.click(modifiers=["Control"])
+                chosen = frame.locator('.series-button[aria-pressed="true"]')
+                expect(chosen).to_have_count(2)
+                expect(chart.locator('path[stroke-width="3.8"]')).to_have_count(2)
+                men.click(modifiers=["Control"])
+                expect(chosen).to_have_count(1)
+                point = chart.locator('path[data-line]').first.evaluate("""line => {
+                  const p = line.getPointAtLength(line.getTotalLength() * .63);
+                  return {x:p.x, y:p.y};
+                }""")
+                chart.hover(position=point)
+                expect(frame.get_by_role("tooltip").filter(has_text="Ctrl + klick")).to_be_visible()
+                chart.click(position=point, modifiers=["Control"])
+                expect(chosen).to_have_count(2)
+                chart.click(position=point)
+                expect(chosen).to_have_count(1)
+                chart.click(position=point)
+                expect(chosen).to_have_count(0)
             page.wait_for_function("window.rusHeight >= 373")
             ticks = chart.locator('text[text-anchor="end"]')
             scale = ticks.all_text_contents()

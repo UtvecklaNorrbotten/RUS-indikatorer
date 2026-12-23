@@ -242,7 +242,7 @@ export function groupedColumnChart(svg, onYear, onLeave) {
       if (line.category) svgNode(labels, "text", {
         x: center, y: bottom + fontSize + 3, "text-anchor": "middle"
       }, line.category);
-      const marks = svgNode(svg, "g", { opacity: selected && selected !== line.id ? 0.23 : 1 });
+      const marks = svgNode(svg, "g", { opacity: selected?.size && !selected.has(line.id) ? 0.23 : 1 });
       for (const [i, year] of years.entries()) {
         const value = line.values.get(year);
         if (!Number.isFinite(value)) continue;
@@ -388,9 +388,9 @@ export function lineChart(svg, onYear, onLeave) {
       svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, periodLabel(year));
     }
 
-    const ordered = [...series].sort((a, b) => Number(a.id === selected) - Number(b.id === selected));
+    const ordered = [...series].sort((a, b) => Number(selected?.has(a.id)) - Number(selected?.has(b.id)));
     for (const line of ordered) {
-      const group = svgNode(svg, "g", { opacity: selected && selected !== line.id ? 0.18 : 1 });
+      const group = svgNode(svg, "g", { opacity: selected?.size && !selected.has(line.id) ? 0.18 : 1 });
       const segments = [];
       let penDown = false;
       for (const year of years) {
@@ -414,11 +414,11 @@ export function lineChart(svg, onYear, onLeave) {
         }
         const px = pointX(year,line.id);
         const py = y(value);
-        svgNode(group, "circle", { cx: px, cy: py, r: 2.7, fill: line.color });
+        svgNode(group, "circle", { "data-line": line.id, cx: px, cy: py, r: 2.7, fill: line.color });
       }
       if (!valueLabels) svgNode(group, "path", {
-        d: segments.join(" "), fill: "none", stroke: line.color,
-        "stroke-width": selected === line.id ? 3.8 : 2.8,
+        "data-line": line.id, d: segments.join(" "), fill: "none", stroke: line.color,
+        "stroke-width": selected?.has(line.id) ? 3.8 : 2.8,
         "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": line.dash
       });
     }
@@ -442,7 +442,7 @@ export function lineChart(svg, onYear, onLeave) {
         svgNode(focusLayer, "circle", {
           cx: pointX(year,line.id), cy: y(value), r: 5, fill: line.color,
           stroke: profile.white, "stroke-width": 1.6,
-          opacity: model.selected && model.selected !== line.id ? 0.28 : 1
+          opacity: model.selected?.size && !model.selected.has(line.id) ? 0.28 : 1
         });
       }
     }

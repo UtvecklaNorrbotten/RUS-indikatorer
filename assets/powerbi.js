@@ -1,7 +1,8 @@
+import { seriesSelection } from "./markering.js?v=1";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash, vegaDash } from "./linjer.js?v=3";
-import { filterPanel, filename, chartPng } from "./standard.js?v=rus29";
-import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=20";
+import { filterPanel, filename, chartPng } from "./standard.js?v=rus33";
+import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=21";
 
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";
@@ -18,7 +19,7 @@ const byName = (a, b) => a.localeCompare(b, "sv");
 const historyLegendStrokeWidth = 4;
 const breadthFormat = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function selection(fields, name) {
+function barSelection(fields, name) {
   return { name, select: { type: "point", fields, toggle: "true", clear: "dblclick, keydown[event.key === 'Escape']" } };
 }
 
@@ -34,7 +35,7 @@ function wasteSpec(rows, years, unit, patterns) {
   const names = [...sums.keys()].sort((a, b) => sums.get(b) - sums.get(a) || byName(a, b));
   return {
     height: 427,
-    params: [selection(["Region_kort", "Ar"], "stapel")],
+    params: [barSelection(["Region_kort", "Ar"], "stapel")],
     mark: { type: "bar", cursor: "pointer", stroke: "#333333", strokeWidth: 0.6 },
     encoding: {
       x: { field: "Region_kort", type: "nominal", sort: names,
@@ -240,7 +241,6 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       dash: vegaDash(index + 1) };
   }) : [];
   let shownRegions = new Set(codes);
-  let shownTypes = new Set(types);
   let region = migration || history ? config.region : "";
   let reference = "";
   let charts = [];
@@ -322,25 +322,42 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       if (selected) anchor.setAttribute("aria-current", "page");
     }
   }
+  const selection = seriesSelection(id => {
+    if (history && !region && !shownRegions.has(id)) {
+      shownRegions = new Set(codes);
+      update().catch(showError);
+    }
+    paintSelection();
+  });
+  function paintSelection() {
+    if (!history && !migration) return;
+    const ids = selection.selected;
+    for (const item of (legend || historyLegend).children) {
+      const id = item.dataset.type ?? item.dataset.region;
+      item.setAttribute("aria-pressed", String(ids.has(id)));
+      item.style.textDecoration = "none";
+      item.style.opacity = ids.size && !ids.has(id) ? "0.65" : "1";
+      item.style.backgroundColor = ids.has(id) ? profile.paleGreen : "";
+    }
+    for (const path of plots.querySelectorAll(".mark-line path, .mark-symbol path, .mark-area path")) {
+      const id = seriesId(path);
+      if (id != null) path.style.filter = ids.size && !ids.has(id) ? "opacity(18%)" : "";
+    }
+  }
+  function seriesId(path) {
+    // Vega binder samma datarad till linjen som till dess punkter.
+    const row = path.__data__?.datum;
+    return history ? row?.Regionkod : row?.Variabel;
+  }
+  control.addEventListener("change", selection.clear, true);
   const legend = migration && add(root, "div", "", "powerbi-legend");
   if (legend) {
     legend.setAttribute("aria-label", "Typ av inflyttning");
     legend.setAttribute("role", "group");
     for (const [i, type] of types.entries()) {
-      const item = button(legend, "", () => {
-        if (shownTypes.size === 1 && shownTypes.has(type)) {
-          shownTypes = new Set(types);
-        } else {
-          if (shownTypes.has(type)) shownTypes.delete(type);
-          else shownTypes.add(type);
-        }
-        for (const item of legend.children) {
-          item.setAttribute("aria-pressed", String(shownTypes.has(item.dataset.type)));
-        }
-        update().catch(showError);
-      }, "powerbi-legend-item");
+      const item = button(legend, "", event => selection.choose(type,event), "powerbi-legend-item");
       item.dataset.type = type;
-      item.setAttribute("aria-pressed", "true");
+      selection.legend(item, type);
       const swatch = svgNode(item, "svg", { width: 34, height: 9, "aria-hidden": true });
       svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
         stroke: powerBiColors[i], "stroke-width": 3, "stroke-dasharray": lineDash(i) });
@@ -356,16 +373,14 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       let wasIsolated = false;
       const item = button(historyLegend, "", event => {
         if (event.detail > 1) return;
-        // Första klicket i ett dubbelklick ändrar också urvalet.
         wasIsolated = shownRegions.size === 1 && shownRegions.has(code);
-        if (shownRegions.has(code)) shownRegions.delete(code);
-        else shownRegions.add(code);
-        refreshHistoryLegend();
-        update().catch(showError);
+        selection.choose(code,event);
       }, "powerbi-legend-item");
       item.dataset.region = code;
-      item.title = "Klicka för att visa eller dölja. Dubbelklicka för att visa bara denna geografi eller visa alla igen.";
+      selection.legend(item, code);
       item.addEventListener("dblclick", () => {
+        if (region) return;
+        selection.clear();
         shownRegions = new Set(wasIsolated ? codes : [code]);
         refreshHistoryLegend();
         update().catch(showError);
@@ -383,15 +398,16 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     for (const item of historyLegend.children) {
       const code = item.dataset.region;
       item.hidden = Boolean(region) && code !== region && code !== reference;
-      item.disabled = Boolean(region);
+
       const color = region ? geographyColor(code,reference,profile) : historySeries.find(s => s.code === code).color;
       item.querySelector("line").setAttribute("stroke",color);
-      item.setAttribute("aria-pressed", String(shownRegions.has(code)));
+      item.setAttribute("aria-pressed", String(selection.selected.has(code)));
     }
   }
 
   const visual = history ? add(root, "div", "", "visual") : root;
   const plots = add(visual, "div", "", "powerbi-plots");
+  if (history || migration) selection.bind(plots, seriesId);
   const status = add(plots, "p", "Laddar diagram …");
   status.setAttribute("role", "status");
   const sidePanel = history && add(visual, "section", "", "panel powerbi-history-table");
@@ -447,7 +463,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
   const selectedCodes = () => [region, reference].filter(Boolean);
   const migrationRows = () => sexes.flatMap(sex => selectedCodes().map(code => years.flatMap(year =>
-    types.map(type => row(year, code, [sex, type])).filter(item => shownTypes.has(item.Variabel)))));
+    types.map(type => row(year, code, [sex, type])))));
   const historyKeys = () => historySeries.filter(item => region ? selectedCodes().includes(item.code) : shownRegions.has(item.code))
     .map(item => region ? {...item, color:geographyColor(item.code,reference,profile)} : item);
   const selectionKey = () => JSON.stringify([region,reference,baseYear]);
@@ -538,11 +554,13 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       emptyHistory.hidden = hasValues;
       svgButton.disabled = !hasValues;
       if (hasValues) await charts[0].show(downloadRows);
+      paintSelection();
     } else if (migration) {
       const rows = migrationRows();
       downloadRows = rows.flat();
       refreshTable();
       await Promise.all(charts.map((chart, i) => chart.show(rows[i])));
+      paintSelection();
     } else {
       downloadRows = latestRows.filter(item => !region || selectedCodes().includes(item.Regionkod))
         .map(item => ({...item, barColor: region ? geographyColor(item.Regionkod,reference,profile)
@@ -598,7 +616,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   async function exportCharts() {
     try {
       const documents = await Promise.all(charts.map(chart => chart.svg()));
-      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i],dash:lineDash(i)})).filter(item=>shownTypes.has(item.name))
+      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i],dash:lineDash(i)}))
         : history && (!region || reference) ? historyKeys() : [];
       const canvas = document.createElement("canvas");
       const sub = migration || history ? selectedCodes().map(code => regions[code]).join(" och ") || (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
@@ -623,7 +641,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       subtitle.textContent = `År ${shownYears[0]}`;
       const bars = spec.layer[0];
       bars.encoding.color = {field:"barColor",type:"nominal",scale:null,legend:null};
-      bars.params = [selection(["Region_kort"], "stapel")];
+      bars.params = [barSelection(["Region_kort"], "stapel")];
       bars.encoding.opacity = selectedOpacity("stapel");
       bars.mark.cursor = "pointer";
       Object.assign(bars.encoding.x.axis, {

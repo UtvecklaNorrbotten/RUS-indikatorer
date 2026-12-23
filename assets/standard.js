@@ -313,8 +313,12 @@ export function mobileInspection(root, chart, map, panel) {
     panel.classList.add('mobile-open');
     place();
   };
+  let startX, startY, dragged;
   chart.addEventListener('pointerdown', e => {
     if (!mobile.matches || !e.isPrimary || active !== null || e.button !== 0) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    dragged = false;
     e.preventDefault();
     active = e.pointerId;
     chart.setPointerCapture(active);
@@ -322,6 +326,7 @@ export function mobileInspection(root, chart, map, panel) {
   });
   chart.addEventListener('pointermove', e => {
     if (active !== e.pointerId) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) dragged = true;
     e.preventDefault();
     show(e);
   });
@@ -337,7 +342,7 @@ export function mobileInspection(root, chart, map, panel) {
     if (active === e.pointerId) active = null;
   });
   chart.addEventListener('click', e => {
-    if (!mobile.matches) return;
+    if (!mobile.matches || (!dragged && chart.querySelector('path[data-line]'))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);

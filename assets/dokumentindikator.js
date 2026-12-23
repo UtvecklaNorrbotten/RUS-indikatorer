@@ -1,4 +1,4 @@
-import { seriesSelection } from "./markering.js?v=1";
+import { seriesSelection } from "./markering.js?v=2";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
 import {specialControls,drawMapPng} from "./export.js?v=rus24";

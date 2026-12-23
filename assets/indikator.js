@@ -1,4 +1,4 @@
-import { seriesSelection } from "./markering.js?v=1";
+import { seriesSelection } from "./markering.js?v=2";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
 import { downloadControls, drawMapPng } from "./export.js?v=rus32";
@@ -1044,7 +1044,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus33");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus34");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

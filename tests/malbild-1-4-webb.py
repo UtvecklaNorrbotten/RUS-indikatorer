@@ -95,7 +95,10 @@ try:
                 chosen = frame.locator('.series-button[aria-pressed="true"]')
                 expect(chosen).to_have_count(2)
                 expect(chart.locator('path[stroke-width="3.8"]')).to_have_count(2)
-                men.click(modifiers=["Control"])
+                chart.click(position={"x": 80, "y": 45})
+                expect(chosen).to_have_count(0)
+                expect(chart.locator('path[stroke-width="3.8"]')).to_have_count(0)
+                frame.get_by_role("button", name="Norrbottens län · Kvinnor").click()
                 expect(chosen).to_have_count(1)
                 point = chart.locator('path[data-line]').first.evaluate("""line => {
                   const p = line.getPointAtLength(line.getTotalLength() * .63);

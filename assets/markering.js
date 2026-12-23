@@ -82,7 +82,12 @@ export function seriesSelection(onChange) {
     plot.addEventListener("pointerleave", hide);
     plot.addEventListener("click", event => {
       const id = hit(event);
-      if (id != null) choose(id,event);
+      if (id != null) {
+        choose(id, event);
+      } else if (selected.size && event.target.closest("svg")) {
+        clear();
+        onChange(null, event);
+      }
     });
   }
   return { selected, clear, choose, legend, bind };

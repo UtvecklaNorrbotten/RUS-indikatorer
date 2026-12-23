@@ -208,7 +208,7 @@ Starta en lokal webbserver med `python -m http.server 8080` i projektets rotmapp
 
 ## Linjer och tidsaxlar i diagram
 
-Klicka på en linje eller dess namn i teckenförklaringen för att markera serien. Håll ned **Ctrl** (⌘ på Mac) och klicka för att lägga till eller ta bort serier. Ett vanligt klick på den enda markerade serien tar bort markeringen. Klicka på en tom del av tidsserien för att välja år.
+Klicka på en linje eller dess namn i teckenförklaringen för att markera serien. Håll ned **Ctrl** (⌘ på Mac) och klicka för att lägga till eller ta bort serier. Ett vanligt klick på den enda markerade serien tar bort markeringen. Klicka på en tom yta i diagrammet för att avmarkera alla serier. I tidsserier med årsväljare väljer klicket även år.
 
 Varje linje i samma diagram ska ha ett eget streckmönster så att serierna går att skilja åt även i svartvitt. Använd `lineDash` eller `vegaDash` i [assets/linjer.js](assets/linjer.js). Tilldela mönstret innan serier döljs så att det ligger kvar när urvalet ändras.
 

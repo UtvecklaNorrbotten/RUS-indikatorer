@@ -1,4 +1,4 @@
-import { seriesSelection } from "./markering.js?v=1";
+import { seriesSelection } from "./markering.js?v=2";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash, vegaDash } from "./linjer.js?v=3";
 import { filterPanel, filename, chartPng } from "./standard.js?v=rus33";
@@ -323,7 +323,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     }
   }
   const selection = seriesSelection(id => {
-    if (history && !region && !shownRegions.has(id)) {
+    if (id != null && history && !region && !shownRegions.has(id)) {
       shownRegions = new Set(codes);
       update().catch(showError);
     }

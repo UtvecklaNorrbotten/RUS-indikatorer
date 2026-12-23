@@ -1,6 +1,6 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
-import { downloadControls, drawMapPng } from "./export.js?v=rus31";
+import { downloadControls, drawMapPng } from "./export.js?v=rus32";
 import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus29";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=20";
 import { municipalityMap } from "./kommunkarta.js?v=6";

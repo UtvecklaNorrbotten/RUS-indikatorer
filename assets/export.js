@@ -106,18 +106,20 @@ export function drawMapPng(canvas, entries, subtitle, source, limits, {config, g
     }
     ctx.restore();
 
-    const left = 490, right = 675;
+    const left = 490, right = config.mapColors ? 770 : 675;
     ctx.font = "700 17px " + profile.headingFont;
     ctx.fillText(unit, left, 88, 286);
     if (config.mapColors) {
-      ctx.font = "400 14px " + profile.bodyFont;
-      [...config.mapColors, profile.lightGray].forEach((color, i) => {
-        const x = left + (i % 2) * 112;
-        const y = 98 + Math.floor(i / 2) * 19;
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, 13, 13);
+      const colors = [...config.mapColors, profile.lightGray];
+      const step = (right - left) / colors.length;
+      ctx.font = "300 14px " + profile.bodyFont;
+      ctx.textAlign = "center";
+      colors.forEach((color, i) => {
+        const x = left + i * step;
         ctx.fillStyle = profile.ink;
-        ctx.fillText(config.valueLabels[i] ?? "Saknas", x + 18, y + 12);
+        ctx.fillText(config.valueLabels[i] ?? "Saknas", x + step / 2, 111);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, 117, step, 11);
       });
     } else {
       const gradient = ctx.createLinearGradient(left, 0, right, 0);

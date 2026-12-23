@@ -185,13 +185,23 @@ tr + tr { border-top: 1px solid var(--light-gray); }
   background: linear-gradient(90deg, var(--pale-green), var(--light-green), var(--green));
   height: 7px;
 }
-.map-scale.categorical { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.map-scale.categorical::before { display: none; }
-.map-scale.categorical span { display: flex; align-items: center; gap: 5px; }
-.map-scale.categorical span::before {
-  content: ""; width: 1em; height: 1em; background: var(--swatch);
-  box-shadow: inset 0 0 0 1px #0002;
+.map-scale.categorical {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  column-gap: 0;
+  text-align: center;
 }
+.map-scale.categorical::before { display: none; }
+.map-scale.categorical span::after {
+  content: "";
+  display: block;
+  margin-top: 3px;
+  height: 7px;
+  background: var(--swatch);
+}
+.map-scale.categorical span:first-child::after { border-radius: 3px 0 0 3px; }
+.map-scale.categorical span:last-child::after { border-radius: 0 3px 3px 0; }
 .map-scale[data-reversed]::before { background: linear-gradient(90deg, var(--green), var(--light-green), var(--pale-green)); }
 .selection-note, .metadata { font-size: var(--small-size); }
 .selection-note { margin: 0 0 9px; }

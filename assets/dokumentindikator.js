@@ -1,5 +1,5 @@
-import {specialControls,drawMapPng} from "./export.js?v=1";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=2";
+import {specialControls,drawMapPng} from "./export.js?v=rus24";
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus24";
 import { lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=14';
 import { municipalityMap } from './kommunkarta.js?v=4';
 

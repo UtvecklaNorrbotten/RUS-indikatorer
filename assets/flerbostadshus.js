@@ -1,5 +1,5 @@
-import {specialControls} from "./export.js?v=1";
-import {filename,chartPng} from "./standard.js?v=2";
+import {specialControls} from "./export.js?v=rus24";
+import {filename,chartPng} from "./standard.js?v=rus24";
 import { download, formatValue, profile, svgNode } from "./diagram.js?v=14";
 
 const root = document.querySelector("[data-indikator]");

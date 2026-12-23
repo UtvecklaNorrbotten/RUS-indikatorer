@@ -1,6 +1,6 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash, marker, vegaDash } from "./linjer.js?v=1";
-import { filterPanel, filename, chartPng } from "./standard.js?v=rus25";
+import { lineDash, marker, vegaDash } from "./linjer.js?v=2";
+import { filterPanel, filename, chartPng } from "./standard.js?v=rus28";
 import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
 
 const background = "#F8F9F6";
@@ -109,6 +109,9 @@ function configureBreadthTrend(spec, years, series) {
   encoding.color.legend = null;
   spec.encoding = encoding;
   const { point, ...line } = spec.mark;
+  const shape = { field: "Region_kort", type: "nominal", legend: null,
+    scale: { domain: series.map(item => item.name),
+      range: series.map(item => item.shape === "triangle" ? "triangle-up" : item.shape) } };
   spec.layer = [
     {
       mark: line,
@@ -118,15 +121,13 @@ function configureBreadthTrend(spec, years, series) {
       }
     },
     { mark: { type: "point", ...point },
-      encoding: { shape: { field: "Region_kort", type: "nominal", legend: null,
-        scale: { domain: series.map(item => item.name),
-          range: series.map(item => item.shape === "triangle" ? "triangle-up" : item.shape) } } } },
+      encoding: { shape } },
     {
       params: [{ name: "narmaste", select: { type: "point", nearest: true,
         fields: ["Ar", "Region_kort"], on: "pointermove", clear: "pointerout", toggle: false } }],
-      mark: { type: "point", filled: true, size: 125 },
+      mark: { type: "point", filled: true, size: 180, stroke: "white", strokeWidth: 1.4 },
       encoding: {
-        tooltip,
+        shape, tooltip,
         opacity: { condition: { param: "narmaste", empty: false, value: 1 }, value: 0 }
       }
     }
@@ -364,10 +365,10 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         refreshHistoryLegend();
         update().catch(showError);
       });
-      const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 32 6", "aria-hidden": "true" });
-      svgNode(swatch, "line", { x1: 0, x2: 32, y1: 3, y2: 3, stroke: color,
+      const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 40 20", style: "flex-basis:40px;width:40px;height:20px", "aria-hidden": "true" });
+      svgNode(swatch, "line", { x1: 0, x2: 40, y1: 10, y2: 10, stroke: color,
         "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
-      marker(swatch, shape, color, 16, 3);
+      marker(swatch, shape, color, 20, 10, 2);
       swatch.style.overflow = "visible";
       add(item, "span", name);
     }

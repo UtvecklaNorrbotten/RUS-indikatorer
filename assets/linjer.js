@@ -20,10 +20,19 @@ export const symbols = {
   diamond: "M0 -4L3.5 0L0 4L-3.5 0Z"
 };
 
-export function marker(parent, shape, color, x, y) {
+export function marker(parent, shape, color, x, y, scale = 1) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
   node.setAttribute("d", symbols[shape]);
   node.setAttribute("transform", `translate(${x} ${y})`);
   node.setAttribute("fill", color);
+  if (scale > 1) {
+    node.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+    node.setAttribute("stroke", "white");
+    node.setAttribute("stroke-width", "1.6");
+    node.setAttribute("stroke-linejoin", "round");
+    node.setAttribute("vector-effect", "non-scaling-stroke");
+    node.setAttribute("paint-order", "stroke fill");
+  }
   parent.append(node);
+  return node;
 }

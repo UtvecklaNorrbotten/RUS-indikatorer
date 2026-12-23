@@ -71,6 +71,10 @@ try:
             first_tick = chart.get_by_text("2002", exact=True)
             chart.hover(position={"x": float(first_tick.get_attribute("x")), "y": 70})
             expect(frame.locator("caption")).to_contain_text("1998–2002")
+            paths = "nodes => nodes.map(n => n.getAttribute('d'))"
+            symbols = frame.locator(".swatch path").evaluate_all(paths)
+            assert len(symbols) == 4 and len(set(symbols)) == 2
+            assert chart.locator("g[pointer-events=none] path").evaluate_all(paths) == symbols
             frame.get_by_label("Femårsperiod").select_option("2023", force=width < 600)
             assert frame.locator("tbody th").all_text_contents() == names
             expect(frame.locator("caption")).to_have_text("2019–2023")

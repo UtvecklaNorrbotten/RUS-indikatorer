@@ -1,8 +1,8 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash, marker } from "./linjer.js?v=1";
+import { lineDash, marker } from "./linjer.js?v=2";
 import { downloadControls, drawMapPng } from "./export.js?v=rus24";
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus25";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=17";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus28";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=18";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
@@ -866,12 +866,12 @@ function parsePage(root, config, data, geometry, id, section = false) {
       choice.dataset.series = item.id;
       choice.setAttribute("aria-pressed", String(item.id === (isMap ? (config.mapYearSlider ? null : state.region) : state.highlight)));
       if (item.color && !isColumnChart) {
-        const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 34 9", "aria-hidden": "true" });
+        const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 44 20", style: "flex-basis:44px;width:44px;height:20px", "aria-hidden": "true" });
         svgNode(swatch, "line", {
-          x1: 0, x2: 34, y1: 4.5, y2: 4.5, stroke: item.color,
+          x1: 0, x2: 44, y1: 10, y2: 10, stroke: item.color,
           "stroke-width": 3, "stroke-dasharray": item.dash
         });
-        if (item.shape) marker(swatch, item.shape, item.color, 17, 4.5);
+        if (item.shape) marker(swatch, item.shape, item.color, 22, 10, 2.1);
       }
       add(choice, "span", item.name);
       const label = indexed ? formatValue(roundValue(item.value, rounding?.indexStep)) : formatObservation(item.value);
@@ -1037,7 +1037,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus27");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus28");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

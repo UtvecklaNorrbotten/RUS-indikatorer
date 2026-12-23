@@ -1,4 +1,4 @@
-import { symbols } from "./linjer.js?v=1";
+import { symbols } from "./linjer.js?v=2";
 // Gemensamma funktioner för indikatorer, även för separata diagram i samma sida.
 export function filename(title, kind, extension) {
   return title.replace(/[\\/:*?"<>|]/g, "-") + " - " + kind + "." + extension;
@@ -198,7 +198,15 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
       ctx.save();
       ctx.translate(614, y-4);
       ctx.fillStyle = color;
-      ctx.fill(new Path2D(symbols[shape]));
+      const symbol = new Path2D(symbols[shape]);
+      const size = Math.min(2, dy / 6);
+      ctx.scale(size, size);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 1.6 / size;
+      ctx.lineJoin = "round";
+      ctx.stroke(symbol);
+      ctx.fill(symbol);
       ctx.restore();
     }
     for(const row of lines[i]) { ctx.fillText(row,637,y,150); y+=dy; }

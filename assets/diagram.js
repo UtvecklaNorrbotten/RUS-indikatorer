@@ -1,4 +1,4 @@
-import { marker } from "./linjer.js?v=1";
+import { marker } from "./linjer.js?v=2";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 
@@ -426,11 +426,9 @@ export function lineChart(svg, onYear, onLeave) {
     for (const line of model.series) {
       const value = line.values.get(year);
       if (Number.isFinite(value)) {
-        svgNode(focusLayer, "circle", {
-          cx: pointX(year,line.id), cy: y(value), r: 5, fill: line.color,
-          stroke: profile.white, "stroke-width": 1.6,
-          opacity: model.selected && model.selected !== line.id ? 0.28 : 1
-        });
+        const point = marker(focusLayer, line.shape ?? "circle", line.color,
+          pointX(year,line.id), y(value), 1.9);
+        point.setAttribute("opacity", model.selected && model.selected !== line.id ? 0.28 : 1);
       }
     }
   }

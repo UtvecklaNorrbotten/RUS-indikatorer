@@ -1,7 +1,8 @@
+import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=1";
 import {specialControls,drawMapPng} from "./export.js?v=rus24";
 import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus25";
-import { lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=14';
+import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=17';
 import { municipalityMap } from './kommunkarta.js?v=4';
 
 const add = (parent, tag, text = '', className = '') => {
@@ -54,7 +55,7 @@ async function start(root) {
   const regions = data.regions;
   const years = [...new Set(data.rows.map(row => row.Ar))].sort((a, b) => a - b);
   const orderedCodes = Object.keys(regions).sort((a, b) => regions[a].localeCompare(regions[b], 'sv'));
-  const state = { region: config.region, compare: config.countyComparison ? '24' : 'none',
+  const state = { region: config.region, compare: config.countyComparison ? '24' : '',
     view: geometry ? 'map' : 'trend', year: years.at(-1), pin: null,
     parts: config.dimensions.map(dim => dim.default) };
   const key = (year, code, parts) => JSON.stringify([year, code, ...parts]);
@@ -85,19 +86,28 @@ async function start(root) {
       state.pin = null;
       render();
     }));
-  const comparison = !config.snapshot && field(controls, config.countyComparison ? 'Jämför med län' : 'Jämför med riket',
-    config.countyComparison ? [['none', 'Ingen jämförelse'], ...orderedCodes.map(code => [code, regions[code]])]
-      : [['none', 'Ingen jämförelse'], ['00', 'Riket']], state.compare, value => {
-        state.compare = value;
-        render();
-      });
+  const comparison = !config.snapshot && field(controls, 'Jämför med', [], '', value => {
+    state.compare = value;
+    render();
+  });
+  const mode = !config.snapshot && field(controls, 'Visning',
+    [['level','Nivå'], ['index','Utveckling (index)']], 'level', render);
+  let baseYear;
+  const unit = () => baseYear == null ? config.unit : 'Index, ' + baseYear + ' = 100';
+  function amount(row) {
+    if (baseYear == null || !Number.isFinite(row?.Varde)) return row?.Varde;
+    const base = get(baseYear, row.Regionkod)?.Varde;
+    return row.Ar >= baseYear && base > 0 ? 100 * row.Varde / base : null;
+  }
+  const shownValue = row => baseYear == null ? labelValue(row) : formatValue(amount(row));
   const toolbar = add(root, 'div', '', 'toolbar');
   const views = add(toolbar, 'div', '', 'view-switch');
   const trendButton = geometry && button(views, 'Tidsserie', () => { state.view = 'trend'; render(); }, 'toggle');
   const mapButton = geometry && button(views, 'Karta', () => { state.view = 'map'; render(); }, 'toggle');
   button(controls, 'Återställ urval', () => {
     state.region = config.region;
-    state.compare = config.countyComparison ? '24' : 'none';
+    if (mode) mode.select.value = "level";
+    state.compare = config.countyComparison ? '24' : '';
     state.view = geometry ? 'map' : 'trend';
     state.parts = config.dimensions.map(dim => dim.default);
     state.pin = null;
@@ -164,7 +174,7 @@ async function start(root) {
   }
   link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
   let shownRows = [];
-  const codes = () => state.compare !== 'none' && state.compare !== state.region
+  const codes = () => state.compare && state.compare !== state.region
     ? [state.region, state.compare] : [state.region];
   const mapCodes = geometry ? Object.keys(geometry.features).sort((a, b) => regions[a].localeCompare(regions[b], 'sv')) : [];
 
@@ -191,7 +201,7 @@ async function start(root) {
     year.select.value = String(y);
     if (!config.snapshot && state.view !== 'map') chart.focus(y);
     shownRows = (state.view === 'map' ? mapCodes : codes()).map(code => get(y, code)).filter(Boolean);
-    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y} · ${config.unit}`;
+    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y} · ${unit()}`;
     tbody.replaceChildren();
     references.replaceChildren();
     for (const row of shownRows) {
@@ -202,7 +212,7 @@ async function start(root) {
         state.region = row.Regionkod; state.view = 'trend'; render();
       }, 'series-button');
       else th.textContent = row.Region;
-      const value = add(tr, 'td', labelValue(row));
+      const value = add(tr, 'td', shownValue(row));
       if (row.Kvalificering && row.Kvalificering !== '>') value.title = row.Kvalificering;
       const li = add(references, 'li');
       const page = /PDF-sida (\d+)|^Sida (\d+)/.exec(row.Position);
@@ -224,15 +234,22 @@ async function start(root) {
 
   function render() {
     geo.select.value = state.region;
-    if (comparison) comparison.select.value = state.compare;
     const isMap = state.view === 'map';
     geo.wrapper.hidden=isMap || Boolean(config.snapshot);
+    baseYear = undefined;
     if (comparison) {
-      for (const option of comparison.select.options)
-        option.disabled=option.value===state.region || (option.value!=="none" && !years.some(y=>Number.isFinite(get(y,option.value)?.Varde)));
-      if (comparison.select.selectedOptions[0]?.disabled) state.compare=comparison.select.value="none";
-      comparison.wrapper.hidden=isMap;
+      state.compare = comparisonMenu(comparison.select,regions,state.region,state.compare,code =>
+        years.some(y => [state.region,code].every(c => Number.isFinite(get(y,c)?.Varde))));
+      comparison.wrapper.hidden = isMap || comparison.select.options.length < 2;
+      const start = years.find(y => codes().every(c => get(y,c)?.Varde > 0));
+      const qualified = codes().some(c => years.some(y => get(y,c)?.Kvalificering === '>'));
+      mode.wrapper.hidden = isMap || !state.compare || start == null || start === years.at(-1) || qualified;
+      if (mode.wrapper.hidden && !isMap) mode.select.value = 'level';
+      if (!mode.wrapper.hidden && mode.select.value === 'index') baseYear = start;
     }
+    const periods = years.filter(y => baseYear == null || y >= baseYear);
+    if (!periods.includes(state.pin)) state.pin = null;
+    for (const option of year.select.options) option.disabled = !periods.includes(Number(option.value));
     year.wrapper.hidden=isMap || years.length<2;
     if (slider) sliderBox.hidden=!isMap || years.length<2;
     refresh(isMap);
@@ -246,9 +263,9 @@ async function start(root) {
       trendButton.setAttribute('aria-pressed', String(!isMap));
       mapButton.setAttribute('aria-pressed', String(isMap));
     }
-    if (comparison) comparison.wrapper.hidden = isMap;
     chartSvg.toggleAttribute('hidden', isMap);
     heading.textContent = (isMap ? 'Kommuner i Norrbottens län' : codes().map(c => regions[c]).join(' och '))
+      + (baseYear == null ? '' : ' · ' + unit())
       + (state.parts.length ? ' · ' + state.parts.join(' · ') : '');
     legend.replaceChildren();
     const selectedRows = data.rows.filter(row => codes().includes(row.Regionkod)
@@ -261,17 +278,19 @@ async function start(root) {
     } else if (!isMap) {
       const series = codes().map((code, i) => {
         const span = add(legend, 'span');
-        const color = i ? profile.orange : profile.green;
+        const color = geographyColor(code, state.compare, profile);
         const dash = lineDash(i);
         const swatch = svgNode(span, "svg", { width: 34, height: 9, "aria-hidden": true });
         svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
           stroke: color, "stroke-width": 3, "stroke-dasharray": dash });
         span.append(regions[code]);
-        return { id: code, name: regions[code], values: new Map(years.map(y => [y, get(y, code)?.Varde])),
+        return { id: code, name: regions[code], values: new Map(periods.map(y => [y, amount(get(y, code))])),
           color, dash };
       });
       keys=series;
-      chart.render({ years, series, unit: config.unit, year: state.year, integerTicks: config.integerTicks,
+      const valuesInView = orderedCodes.flatMap(code => periods.map(y => amount(get(y,code))));
+      chart.render({ years: periods, series, unit: unit(), year: state.year, integerTicks: config.integerTicks,
+        fixedAxis: datasetValueAxis(valuesInView,6,false),
         seriesBreaks: (config.breaks ?? []).map(b => b.year) });
     }
     showYear(state.pin ?? years.at(-1));
@@ -289,13 +308,13 @@ async function start(root) {
       const result=add(grid,"table");
       add(result,"caption",config.title+" · "+heading.textContent);
       const head=add(add(result,"thead"),"tr");
-      for(const name of ["År","Geografi",config.unit]) add(head,"th",name).scope="col";
+      for(const name of ["År","Geografi",unit()]) add(head,"th",name).scope="col";
       const body=add(result,"tbody");
       for (const row of isMap ? shownRows : selectedRows) {
         const tr=add(body,"tr");
         add(tr,"th",row.Ar).scope="row";
         add(tr,"td",row.Region);
-        add(tr,"td",labelValue(row),"amount");
+        add(tr,"td",shownValue(row),"amount");
       }
     }
   }
@@ -303,9 +322,10 @@ async function start(root) {
   function exportCsv(all) {
     const rows = all ? data.rows : state.view === 'map' ? shownRows : data.rows.filter(row => codes().includes(row.Regionkod)
       && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
-    const fields = data.csvFields;
+    const indexed = !all && baseYear != null;
+    const fields = indexed ? [...data.csvFields,unit()] : data.csvFields;
     const quote = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
-    const csv = [fields, ...rows.map(row => fields.map(name => typeof row[name] === 'number'
+    const csv = [fields, ...rows.map(row => fields.map(name => indexed && name === unit() ? String(amount(row) ?? '').replace('.', ',') : typeof row[name] === 'number'
       ? String(row[name]).replace('.', ',') : row[name]))].map(row => row.map(quote).join(';')).join('\r\n');
     download('\ufeff' + csv, 'text/csv;charset=utf-8', filename(config.title,all?"alla data":"valda data","csv"));
   }

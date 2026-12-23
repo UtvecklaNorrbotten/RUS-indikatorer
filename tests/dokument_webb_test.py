@@ -90,11 +90,11 @@ def main():
                     assert page.get_by_label('Geografi', exact=True).input_value() == '2580'
                     assert page.get_by_role('button', name='Tidsserie', exact=True).get_attribute('aria-pressed') == 'true'
                     page.get_by_label('Geografi', exact=True).select_option('25')
-                    page.get_by_label('Jämför med riket', exact=True).select_option('00')
+                    page.get_by_label('Jämför med', exact=True).select_option('00')
                 elif config.get('countyComparison'):
                     page.get_by_role('button',name='Filter',exact=True).click()
-                    assert page.get_by_label('Jämför med län', exact=True).input_value() == '24'
-                    page.get_by_label('Jämför med län', exact=True).select_option('01')
+                    assert page.get_by_label('Jämför med', exact=True).input_value() == '24'
+                    page.get_by_label('Jämför med', exact=True).select_option('01')
                     assert 'Stockholms län' in page.locator('.plot-header h2').inner_text()
                 rows = selected_csv(page)
                 year, expected = ANCHORS[id]
@@ -104,11 +104,13 @@ def main():
                 if id == '4.4/5':
                     assert anchor[0]['Namnare'] == '125960'
                     assert anchor[0]['Position'] == 'O116'
+                    page.get_by_role('button', name='Filter', exact=True).click()
                     page.get_by_label('Hushåll eller företag', exact=True).select_option('Företag')
                     page.get_by_label('Områdestyp', exact=True).select_option('Glesbebyggt')
                     selected = selected_csv(page)
                     assert all(r['Bas'] == 'Företag' and r['Omradestyp'] == 'Glesbebyggt' for r in selected)
                 if id == '4.4/6':
+                    page.get_by_role('button', name='Filter', exact=True).click()
                     page.get_by_label('Dämpning', exact=True).select_option('+16 dB')
                     selected = selected_csv(page)
                     assert {r['Dampning'] for r in selected} == {'+16 dB'}
@@ -116,6 +118,7 @@ def main():
                     # Every line path starts a second segment at the method break.
                     paths = page.locator('.chart path[stroke-width="2.8"]').evaluate_all('(items) => items.map(n => n.getAttribute("d"))')
                     assert paths and all(d.count('M') >= 2 for d in paths), paths
+                    page.get_by_role('button', name='Filter', exact=True).click()
                     page.get_by_label('Geografi', exact=True).select_option('2580')
                     page.get_by_label('Dämpning', exact=True).select_option('Grund (0 dB)')
                     assert '>99,99' in page.locator('tbody').inner_text()
@@ -137,7 +140,10 @@ def main():
                 first = year_select.locator('option').first.get_attribute('value')
                 year_select.evaluate('(el,v)=>{el.value=v;el.dispatchEvent(new Event("change"))}',first)
                 assert first in page.locator('caption').inner_text()
-                if not config.get('snapshot'): page.get_by_role('button', name='Återställ urval', exact=True).click()
+                if not config.get('snapshot'):
+                    if not page.locator('.controls').is_visible():
+                        page.get_by_role('button', name='Filter', exact=True).click()
+                    page.get_by_role('button', name='Återställ urval', exact=True).click()
                 assert year_select.input_value() == str(year)
                 no_overflow(page)
                 print(f'{id} {width}px: diagram/karta, kontroller, originalankare, CSV och layout OK')

@@ -195,7 +195,10 @@ Utgå från [Kulturkostnad per invånare](1.1/1/) när du bygger en ny sida. Anv
 Registrera en ny sida i [indikatorlistan](assets/indikatorer.json) eller [listan för dokumentbaserade indikatorer](assets/dokumentindikatorer.json). När mappen innehåller både `index.html` och `data.json` tar [GitHub Actions](.github/workflows/readme-indikatorer.yml) med sidan i tabellen. Finns även `data.csv` får den en egen länk. Tabellen uppdateras vid ändringar på `main` och kontrolleras även dagligen. Ändra titeln och källan i registret. Direkta ändringar i tabellen skrivs över. [Fördjupade källhänvisningar](scripts/readme_kallor.json) är frivilliga. Kör `python scripts/uppdatera_readme.py` för att förhandsgranska tabellen lokalt.
 
 - Visa bara filter som har minst två användbara alternativ. Dölj geografival och jämförelser på kartor. Håll årsreglaget separat.
-- Visa jämförelser med länet eller riket när det finns data. Index kräver ett gemensamt positivt basvärde.
+- Använd **Geografi** och **Jämför med**. Visa först **Ingen jämförelse**, sedan Riket, län och kommuner i bokstavsordning inom respektive grupp. Utelämna den valda geografin och alternativ som saknar jämförbara värden. Använd [den gemensamma menyn](assets/jamforelse.js).
+- I tidsserier ska varje mått ha samma y-skala för alla geografier och kön. Beräkna skalan för hela måttet före filtrering. Behåll fasta skalor för rangordning och kategorier. Vid stora skillnader i antal kan användaren jämföra utvecklingen med index.
+- Under **Visning** kan användaren välja **Nivå** eller **Utveckling (index)** när måttet lämpar sig för det. Sätt alla valda serier till 100 under den första gemensamma perioden med positiva värden. Visa basperioden i diagrammet. Index har en egen skala.
+- När färgen anger geografi är Riket orange, Norrbottens län grönt, vald kommun mörkblå och jämförelsekommun korallröd (`#db6962`). Behåll färger för år, kön eller kategorier när de är diagrammets färgindelning.
 - Kontrollera att tabellen och **Valda data** följer urvalet. **Alla data** ska omfatta hela datafilen, även när sidan har flera diagram.
 - Spara PNG-bilder med 1 600 pixlars bredd, indikatorns namn i filnamnet och källan i bilden. Anpassa höjden efter diagram och teckenförklaring. Kartor och kulturkostnadens särskilda tidsserie har höjden 1 000 pixlar.
 

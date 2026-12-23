@@ -82,6 +82,25 @@ try:
                 frame.get_by_role("button", name="Norrbottens län · Kvinnor").click()
                 expect(frame.get_by_role("button", name="Norrbottens län · Kvinnor")).to_have_attribute("aria-pressed", "true")
             page.wait_for_function("window.rusHeight >= 373")
+            ticks = chart.locator('text[text-anchor="end"]')
+            scale = ticks.all_text_contents()
+            assert scale and "0" not in scale
+            frame.get_by_role("button", name="Filter", exact=True).click()
+            primary = frame.get_by_label("Geografi", exact=True)
+            reference = frame.get_by_label("Jämför med", exact=True)
+            assert reference.locator("optgroup").evaluate_all("groups=>groups.map(g=>g.label)") == ["Kommuner i Norrbotten"]
+            for code, other in [("00","25"),("00","2580"),("25","2581"),("2580","2581")]:
+                primary.select_option(code)
+                expect(reference.locator(f'option[value="{code}"]')).to_have_count(0)
+                reference.select_option(other)
+                expect(frame.locator("tbody tr")).to_have_count(4)
+                assert ticks.all_text_contents() == scale
+            frame.get_by_label("Kön", exact=True).select_option("Kvinnor")
+            assert ticks.all_text_contents() == scale
+            frame.get_by_label("Visning", exact=True).select_option("index")
+            assert "Index" in frame.locator("caption").text_content()
+            frame.get_by_label("Visning", exact=True).select_option("level")
+            assert ticks.all_text_contents() == scale
 
             open_indicator("1.4/2")
             assert download_rows(page, frame)[1][0] == "2010"
@@ -114,7 +133,7 @@ try:
                             frame.locator("tbody td").all_text_contents(), strict=True)) == {
                 "Totalt": "25,1", "Män": "20", "Kvinnor": "30,7",
             }
-            expect(frame.get_by_label("Jämförelse med riket")).to_be_hidden()
+
             frame.get_by_role("button", name="Filter", exact=True).click()
             comparison = frame.get_by_label("Jämför med")
             comparison.select_option("24")
@@ -122,6 +141,7 @@ try:
             if width >= 600:
                 expect(frame.get_by_role("button", name="Västerbottens län · Totalt")).to_be_visible()
             assert {row[1] for row in download_rows(page, frame)[1:]} == {"24", "25"}
+            frame.get_by_role("button", name="Filter", exact=True).click()
             frame.get_by_label("Geografi").select_option("24")
             expect(comparison).to_have_value("")
             expect(frame.locator("tbody tr")).to_have_count(3)
@@ -130,6 +150,8 @@ try:
             frame.get_by_label("Kön").select_option("Kvinnor")
             year.select_option("2023", force=width < 600)
             expect(frame.locator("tbody td")).to_have_text("29,6")
+            if not comparison.is_visible():
+                frame.get_by_role("button", name="Filter", exact=True).click()
             comparison.select_option("2580")
             expect(frame.locator("tbody tr")).to_have_count(2)
             if width >= 600:
@@ -137,6 +159,7 @@ try:
             rows = download_rows(page, frame)
             assert ["2023", "2506", "Arjeplog", "Kvinnor", "29,6"] in rows
             assert {row[1] for row in rows[1:]} == {"2506", "2580"}
+            frame.get_by_role("button", name="Filter", exact=True).click()
             frame.get_by_role("button", name="Återställ urval").click()
             expect(frame.get_by_label("Geografi")).to_have_value("25")
             expect(comparison).to_have_value("")
@@ -147,7 +170,7 @@ try:
             expect(frame.locator("tbody tr")).to_have_count(4)
             frame.get_by_label("Geografi").select_option("2506")
             frame.get_by_label("Kön").select_option("Kvinnor")
-            frame.get_by_label("Jämförelse", exact=False).filter(visible=True).select_option("none")
+            frame.get_by_label("Jämför med", exact=True).select_option("")
             frame.locator(".panel select").select_option("2024", force=width < 600)
             expect(frame.locator("tbody td")).to_have_text("Saknas")
             assert ["2024", "2506", "Arjeplog", "Kvinnor", ""] in download_rows(page, frame)

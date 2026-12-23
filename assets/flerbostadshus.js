@@ -1,3 +1,4 @@
+import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import {specialControls} from "./export.js?v=rus24";
 import {filename,chartPng} from "./standard.js?v=rus24";
 import { download, formatValue, profile, svgNode } from "./diagram.js?v=14";
@@ -24,7 +25,7 @@ try {
   const measures = data.dimensions.Matt;
   const values = new Map(data.series.map(([code, measure, values]) => [`${code}:${measure}`, values]));
   const get = (code, measure, year) => values.get(`${code}:${measures.indexOf(measure)}`)?.[data.years.indexOf(year)];
-  const state = { year: 2023, measure: "kWh per kvadratmeter" };
+  const state = { region: "", reference: "", year: 2023, measure: "kWh per kvadratmeter" };
   const unit = () => config.dimensions[0].units[state.measure];
   root.replaceChildren();
   const header = add(root, "header");
@@ -42,6 +43,9 @@ try {
   };
   field("År", data.years.map(y => [y, y]), state.year, y => { state.year = Number(y); });
   field("Mått", measures.map(m => [m, m]), state.measure, m => { state.measure = m; });
+  const regions = Object.entries(data.regions).sort((a,b) => a[1].localeCompare(b[1],"sv"));
+  field("Geografi", [["","Alla geografier"], ...regions], "", code => { state.region = code; });
+  const comparison = field("Jämför med", [], "", code => { state.reference = code; });
   const note = add(root, "p", "", "selection-note");
   const plot = add(root, "section", "", "plot-card");
   const plotHeader = add(plot, "div", "", "plot-header");
@@ -58,7 +62,7 @@ try {
     const right = width - 70;
     const top = 35;
     const height = top + spacing * bars.length + 38;
-    const maxValue = Math.max(1, ...bars.map(row => row.value).filter(Number.isFinite));
+    const maxValue = Math.max(1, ...data.years.flatMap(year => regions.map(([code]) => get(code,state.measure,year))).filter(Number.isFinite));
     const rough = maxValue / 4;
     const magnitude = 10 ** Math.floor(Math.log10(rough));
     const step = [1, 2, 2.5, 5, 10].map(x => x * magnitude).find(x => x >= rough);
@@ -83,7 +87,7 @@ try {
       svgNode(group, "text", { x: mobile ? left : left - 9, y: y + (mobile ? 13 : 18), "text-anchor": mobile ? "start" : "end", fill: profile.ink, "font-weight": item.code === "25" ? 600 : 300 }, item.name);
       if (Number.isFinite(item.value)) {
         svgNode(group, "rect", { x: left, y: y + (mobile ? 20 : 5), width: x(item.value) - left, height: 13,
-          fill: item.code === "00" ? profile.orange : item.code === "25" ? profile.green : profile.lightGreen });
+          fill: state.region ? geographyColor(item.code,state.reference,profile) : item.code === "00" ? profile.orange : item.code === "25" ? profile.green : profile.lightGreen });
       }
       svgNode(group, "text", { x: Number.isFinite(item.value) ? x(item.value) + 5 : left + 5, y: y + (mobile ? 31 : 17), fill: profile.ink }, formatValue(item.value));
     });
@@ -112,11 +116,14 @@ try {
   link.rel = "noopener";
   let items;
   function render() {
+    state.reference = comparisonMenu(comparison,data.regions,state.region,state.reference,code =>
+      Boolean(state.region) && Number.isFinite(get(code,state.measure,state.year)));
+    comparison.parentElement.hidden = !state.region || comparison.options.length < 2;
     refresh();
     plot.hidden=!panel.hidden;
-    items = Object.entries(data.regions).map(([code, name]) => ({ code, name, value: get(code, state.measure, state.year) }))
+    items = regions.filter(([code]) => !state.region || [state.region,state.reference].includes(code)).map(([code, name]) => ({ code, name, value: get(code, state.measure, state.year) }))
       .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity) || a.name.localeCompare(b.name, "sv"));
-    title.textContent = `Län och riket · ${state.year} · ${unit()}`;
+    title.textContent = `${state.region ? items.map(i => i.name).join(" och ") : "Län och riket"} · ${state.year} · ${unit()}`;
     note.textContent = state.year === 2023
       ? "2023 är en modellskattning utifrån 2022 års undersökning."
       : "2024 bygger på en ny undersökning med ändrat urval. Skillnader mot 2023 påverkas även av metodändringen.";
@@ -138,7 +145,7 @@ try {
     const records=[["År","Regionkod","Region","Mått","Enhet","Värde","Underlag"]];
     for (const y of all ? data.years : [state.year])
       for (const m of all ? measures : [state.measure])
-        for (const item of items) records.push([y,item.code,item.name,m,config.dimensions[0].units[m],get(item.code,m,y),
+        for (const item of all ? regions.map(([code,name]) => ({code,name})) : items) records.push([y,item.code,item.name,m,config.dimensions[0].units[m],get(item.code,m,y),
           y===2023?"Modellskattning från 2022":"Enkätundersökning, ändrat urval"]);
     const csv=records.map(row=>row.map(value=>'"'+String(typeof value==="number"?String(value).replace(".",","):value??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
     download("\uFEFF"+csv,"text/csv;charset=utf-8",filename(config.title,all?"alla data":"valda data","csv"));

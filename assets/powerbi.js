@@ -1,3 +1,4 @@
+import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash, marker, vegaDash } from "./linjer.js?v=1";
 import { filterPanel, filename, chartPng } from "./standard.js?v=rus25";
 import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
@@ -36,7 +37,7 @@ function wasteSpec(rows, years, unit, patterns) {
     params: [selection(["Region_kort", "Ar"], "stapel")],
     mark: { type: "bar", cursor: "pointer", stroke: "#333333", strokeWidth: 0.6 },
     encoding: {
-      x: { field: "Region_kort", type: "nominal", sort: names, scale: { domain: names },
+      x: { field: "Region_kort", type: "nominal", sort: names,
         axis: { title: "Kommun", labelAngle: -35, labelPadding: 8, labelLimit: 135 } },
       xOffset: { field: "Ar", sort: years, scale: { domain: years } },
       y: { field: "Varde", type: "quantitative", axis: { title: unit, tickCount: 6 }, scale: { zero: true } },
@@ -185,15 +186,17 @@ async function makeChart(scroller, spec, rows, { minimumWidth = 0, patterns = []
   if (onHoverYear) view.addSignalListener("narmaste", (_, value) => onHoverYear(value?.Ar?.[0]));
   addBarPatterns(anchor.querySelector("svg"), patterns);
   let currentWidth = width;
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const nextWidth = Math.floor(anchor.getBoundingClientRect().width);
     if (nextWidth > 0 && nextWidth !== currentWidth) {
       currentWidth = nextWidth;
       view.width(nextWidth).runAsync().then(() => addBarPatterns(anchor.querySelector("svg"), patterns));
     }
-  }).observe(anchor);
+  });
+  observer.observe(anchor);
 
   return {
+    dispose() { observer.disconnect(); view.finalize(); scroller.remove(); },
     show(values) {
       return view.change("dataset", vega.changeset().remove(() => true).insert(values)).runAsync();
     },
@@ -232,7 +235,8 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   }) : [];
   let shownRegions = new Set(codes);
   let shownTypes = new Set(types);
-  let region = config.region;
+  let region = migration || history ? config.region : "";
+  let reference = "";
   let charts = [];
   let downloadRows = [];
   let pinnedYear;
@@ -252,19 +256,43 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const views = add(toolbar,"div","","view-switch");
   const actions = add(toolbar,"div","","plot-actions");
   const control = add(header,"div","","controls");
-  if (history || migration) {
-    field(control, "Välj geografi", history ? [["", "Alla geografier"], ...options] : options,
-      region, code => {
-        region = code;
-        if (history) {
-          shownRegions = new Set(codes);
-          refreshHistoryLegend();
-        }
-        update().catch(showError);
-      });
-  }
+  field(control, "Geografi", migration ? options : [["", "Alla geografier"], ...options],
+    region, code => {
+      region = code;
+      refreshComparison();
+      if (history) {
+        shownRegions = new Set(codes);
+        refreshHistoryLegend();
+      }
+      update().catch(showError);
+    });
+  const comparison = field(control, "Jämför med", [], "", code => {
+    reference = code;
+    refreshComparison();
+    if (history) refreshHistoryLegend();
+    update().catch(showError);
+  });
+  let baseYear;
+  const mode = history && field(control, "Visning", [["level","Nivå"], ["index","Utveckling (index)"]], "level", () => {
+    refreshComparison();
+    update().catch(showError);
+  });
   const refresh = filterPanel(control,views,id,button);
-  refresh();
+  function refreshComparison() {
+    reference = comparisonMenu(comparison.input, regions, region, reference, code => Boolean(region) &&
+      years.some(year => migration
+        ? sexes.some(sex => types.some(type => Number.isFinite(get(year,code,[sex,type],true))))
+        : Number.isFinite(get(year,code,[])) && Number.isFinite(get(year,region,[]))));
+    comparison.wrapper.hidden = !region || comparison.input.options.length < 2;
+    if (history) {
+      const first = years.find(y => reference && get(y,region,[]) > 0 && get(y,reference,[]) > 0);
+      mode.wrapper.hidden = first == null || first === years.at(-1);
+      if (mode.wrapper.hidden) mode.input.value = "level";
+      baseYear = mode.input.value === "index" ? first : undefined;
+    }
+    refresh();
+  }
+  refreshComparison();
   const toggle = button(actions,"Visa som tabell",()=>{
     grid.hidden = !grid.hidden;
     (history ? visual : plots).hidden = !grid.hidden;
@@ -347,9 +375,15 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   }
 
   function refreshHistoryLegend() {
-    historyLegend.hidden = Boolean(region);
+    historyLegend.hidden = Boolean(region) && !reference;
     for (const item of historyLegend.children) {
-      item.setAttribute("aria-pressed", String(shownRegions.has(item.dataset.region)));
+      const code = item.dataset.region;
+      item.hidden = Boolean(region) && code !== region && code !== reference;
+      item.disabled = Boolean(region);
+      const color = region ? geographyColor(code,reference,profile) : historySeries.find(s => s.code === code).color;
+      item.querySelector("line").setAttribute("stroke",color);
+      item.querySelector("path").setAttribute("fill",color);
+      item.setAttribute("aria-pressed", String(shownRegions.has(code)));
     }
   }
 
@@ -408,11 +442,65 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const availableYears = years.filter(year => generalRows.some(item => item.Ar === year && Number.isFinite(item.Varde)));
   const shownYears = availableYears.slice(breadth ? -1 : -wastePatterns.length);
   const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
-  const migrationRows = () => sexes.map(sex => years.flatMap(year =>
-    types.map(type => row(year, region, [sex, type])).filter(item => shownTypes.has(item.Variabel))));
+  const selectedCodes = () => [region, reference].filter(Boolean);
+  const migrationRows = () => sexes.flatMap(sex => selectedCodes().map(code => years.flatMap(year =>
+    types.map(type => row(year, code, [sex, type])).filter(item => shownTypes.has(item.Variabel)))));
+  const historyKeys = () => historySeries.filter(item => region ? selectedCodes().includes(item.code) : shownRegions.has(item.code))
+    .map(item => region ? {...item, color:geographyColor(item.code,reference,profile)} : item);
+  const selectionKey = () => JSON.stringify([region,reference,baseYear]);
+  const historyUnit = () => baseYear == null ? "Andel (%)" : "Index, " + baseYear + " = 100";
+  const historyRows = () => baseYear == null ? generalRows : generalRows.filter(item => item.Ar >= baseYear).map(item => {
+    const base = get(baseYear,item.Regionkod,[]);
+    return {...item, original:item.Varde, Varde: base > 0 && Number.isFinite(item.Varde) ? 100*item.Varde/base : null};
+  });
+  let currentSelection;
+  let historySpec;
+  let revision = 0;
+  async function redraw() {
+    const version = ++revision;
+    const selection = selectionKey();
+    const next = [];
+    if (history) {
+      const spec = structuredClone(historySpec);
+      const periods = years.filter(y => baseYear == null || y >= baseYear);
+      configureBreadthTrend(spec, periods, region ? historyKeys() : historySeries);
+      if (baseYear != null) {
+        spec.encoding.y.axis.title = historyUnit();
+        spec.layer[2].encoding.tooltip.find(t => t.field === "Varde").title = historyUnit();
+      }
+      for (const option of yearSelect.options) option.disabled = !periods.includes(Number(option.value));
+      if (!periods.includes(pinnedYear)) pinnedYear = undefined;
+      table.querySelector("thead th:last-child").textContent = historyUnit();
+      const values = historyRows().map(row => row.Varde).filter(Number.isFinite);
+      spec.encoding.y.scale.domain = [Math.min(...values),Math.max(...values)];
+      next.push(makeChart(plot(), spec, selectedHistoryRows(), { onHoverYear: year => {
+        if (year === hoverYear) return;
+        hoverYear = year;
+        renderHistoryTable();
+      }}));
+    } else {
+      const rows = migrationRows();
+      const maximum = Math.max(...codes.flatMap(code => sexes.flatMap(sex => years.map(year =>
+        types.reduce((sum,type) => sum + (get(year,code,[sex,type],true) ?? 0),0)))));
+      for (const sex of sexes) for (const code of selectedCodes()) {
+        const spec = migrationSpec(sex, types, config.unit, years);
+        spec.title.text += " · " + regions[code];
+        spec.encoding.y.scale.domain = [0,maximum];
+        next.push(makeChart(plot(),spec,rows[next.length]));
+      }
+    }
+    const ready = await Promise.all(next);
+    if (revision !== version) {
+      ready.forEach(chart => chart.dispose());
+      return;
+    }
+    charts.forEach(chart => chart.dispose());
+    charts = ready;
+    currentSelection = selection;
+  }
 
-  const selectedHistoryRows = () => generalRows.filter(item =>
-    region ? item.Regionkod === region : shownRegions.has(item.Regionkod));
+  const selectedHistoryRows = () => historyRows().filter(item =>
+    region ? selectedCodes().includes(item.Regionkod) : shownRegions.has(item.Regionkod));
 
   function renderHistoryTable() {
     const year = hoverYear ?? pinnedYear ??
@@ -430,6 +518,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   }
 
   async function update() {
+    if (history || migration) {
+      const selection = selectionKey();
+      if (currentSelection !== selection) await redraw();
+      else ++revision;
+      if (selection !== selectionKey()) return;
+    }
     if (!charts.length) return;
     if (history) {
       downloadRows = selectedHistoryRows();
@@ -446,6 +540,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       downloadRows = rows.flat();
       refreshTable();
       await Promise.all(charts.map((chart, i) => chart.show(rows[i])));
+    } else {
+      downloadRows = latestRows.filter(item => !region || selectedCodes().includes(item.Regionkod))
+        .map(item => ({...item, barColor: region ? geographyColor(item.Regionkod,reference,profile)
+          : item.Regionkod === "25" ? profile.green : profile.orange}));
+      refreshTable();
+      await charts[0].show(downloadRows);
     }
   }
 
@@ -461,9 +561,11 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       : generalRows;
     const labels = ["År","Regionkod","Region"];
     if (migration) labels.push("Kön","Typ av inflyttning","Antal inflyttningar");
+    const indexed = !all && baseYear != null;
     labels.push(config.unit);
+    if (indexed) labels.push(historyUnit());
     return [labels,...rows.map(item=>[item.Ar,item.Regionkod,item.Region,
-      ...(migration ? [item.Kon,item.Variabel,item.Antal] : []),item.Varde])];
+      ...(migration ? [item.Kon,item.Variabel,item.Antal] : []),...(indexed ? [item.original,item.Varde] : [item.Varde])])];
   }
 
   function exportData(all) {
@@ -494,9 +596,9 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     try {
       const documents = await Promise.all(charts.map(chart => chart.svg()));
       const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i],dash:lineDash(i)})).filter(item=>shownTypes.has(item.name))
-        : history && !region ? historySeries.filter(item=>shownRegions.has(item.code)) : [];
+        : history && (!region || reference) ? historyKeys() : [];
       const canvas = document.createElement("canvas");
-      const sub = migration || history ? regions[region] ?? (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
+      const sub = migration || history ? selectedCodes().map(code => regions[code]).join(" och ") || (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
       await chartPng(canvas,documents,title,sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
       const png = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
       if (!png) throw new Error("PNG saknas");
@@ -509,11 +611,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   }
 
   const plot = () => add(plots, "div", "", "powerbi-scroll");
-  if (migration) {
-    const rows = migrationRows();
-    charts = await Promise.all(sexes.map((sex, i) =>
-      makeChart(plot(), migrationSpec(sex, types, config.unit, years), rows[i])));
-  } else if (breadth) {
+  if (breadth) {
     const spec = await load(new URL(history ? "utveckling.vl.json" : "branschbredd.vl.json", document.baseURI));
     // Sidrubriken och datauppdateringen sköts av samma HTML-komponent som för övriga indikatorer.
     delete spec.title;
@@ -521,6 +619,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     if (!history) {
       subtitle.textContent = `År ${shownYears[0]}`;
       const bars = spec.layer[0];
+      bars.encoding.color = {field:"barColor",type:"nominal",scale:null,legend:null};
       bars.params = [selection(["Region_kort"], "stapel")];
       bars.encoding.opacity = selectedOpacity("stapel");
       bars.mark.cursor = "pointer";
@@ -535,21 +634,17 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       spec.layer[1].mark.fontSize = 14;
       spec.layer[1].encoding.opacity = selectedOpacity("stapel");
     } else {
-      configureBreadthTrend(spec, years, historySeries);
+      historySpec = spec;
     }
-    downloadRows = history ? selectedHistoryRows() : latestRows;
-    charts = [await makeChart(plot(), spec, downloadRows, {
-      minimumWidth: history ? 0 : 680,
-      onHoverYear: history ? year => {
-        if (year === hoverYear) return;
-        hoverYear = year;
-        renderHistoryTable();
-      } : undefined
-    })];
-  } else {
+    if (!history) {
+      downloadRows = latestRows;
+      charts = [await makeChart(plot(), spec, downloadRows, { minimumWidth: 680 })];
+    }
+  } else if (!migration) {
     downloadRows = latestRows;
     const patterns = shownYears.map((year, index) => ({ ...wastePatterns[index], id: `rus-avfall-${year}` }));
     const spec = wasteSpec(latestRows, shownYears, config.unit, patterns);
+    spec.encoding.y.scale.domain = [0,Math.max(1,...latestRows.map(item=>item.Varde).filter(Number.isFinite))];
     charts = [await makeChart(plot(), spec, latestRows, { minimumWidth: 780, patterns })];
   }
 

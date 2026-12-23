@@ -52,8 +52,9 @@ export function datasetValueAxis(values, intervals, zeroBaseline) {
   }
   if (minimum === Infinity) return undefined;
 
-  const padding = (maximum - minimum || Math.abs(maximum) || 1) * 0.04;
-  const min = zeroBaseline ? 0 : minimum - padding;
+  const padding = maximum === minimum ? Math.max(Math.abs(maximum) * 0.04, 0.5)
+    : (maximum - minimum) * 0.04;
+  const min = zeroBaseline ? 0 : minimum >= 0 ? Math.max(0, minimum - padding) : minimum - padding;
   const max = maximum + padding;
   const { ticks } = valueAxis(max, false, min, intervals);
   return { min, max, ticks: ticks.filter(tick => tick >= min && tick <= max) };
@@ -79,7 +80,7 @@ export function groupedBarChart(svg) {
     const { width } = svg.getBoundingClientRect();
     if (!model || width < 100) return;
     const { groups, legend, unit } = model;
-    const stackedLabels = width < 550;
+    const stackedLabels = width < 550 || groups.some(g => g.name.length * 8 > width / 2);
     const spacing = stackedLabels ? 53 : 36;
     const fontSize = Math.min(15, parseFloat(getComputedStyle(svg).fontSize));
     const top = 60;
@@ -235,7 +236,7 @@ export function groupedColumnChart(svg, onYear, onLeave) {
           x, y: barTop, width: slot - gap, height: bottom - barTop,
           fill: palette[i % palette.length], "data-year": year
         });
-        svgNode(bar, "title", {}, `${line.name}, ${year}: ${formatValue(value)} %`);
+        svgNode(bar, "title", {}, `${line.name}, ${year}: ${formatValue(value)}${model.baseYear == null ? " %" : ""}`);
         if (slot >= 16) svgNode(marks, "text", {
           x: x + (slot - gap) / 2, y: barTop - 5, "text-anchor": "middle",
           fill: profile.ink, "font-size": Math.min(fontSize, Math.max(9, slot / 1.9)), "pointer-events": "none"

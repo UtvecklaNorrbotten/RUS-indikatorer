@@ -502,3 +502,25 @@ body:has([data-indikator="1.2/6"]) .vg-tooltip td.key { white-space: pre-line; m
   .grouped-bars .visual > .panel, .visual > .powerbi-history-table { display:none; }
   .visual > .panel:not(.mobile-open):not(:has(.field:not([hidden]),.map-scale:not([hidden]),details)) { display:none; }
 }
+
+/* Filter för både diagram och kartor ligger utanför sidans höjdberäkning. */
+main .controls.floating-filters {
+  position: fixed;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--white);
+  border: 1px solid #ccd4c8;
+  border-radius: 9px;
+  box-shadow: 0 6px 22px #17291430;
+}
+.floating-filters > .field { flex: 1 1 138px; }
+.floating-filters > .button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 600px) {
+  .floating-filters > .field { flex-basis: 100%; }
+}

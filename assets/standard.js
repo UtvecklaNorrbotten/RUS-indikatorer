@@ -8,14 +8,59 @@ export function filterPanel(panel, views, id, button) {
   panel.hidden = true;
   const toggle = button(views, "Filter", () => show(panel.hidden), "toggle filters");
   toggle.setAttribute("aria-controls", panel.id);
+  panel.classList.add("floating-filters");
+  const toolbar = views.closest(".toolbar");
+  let listeners;
+
+  function place() {
+    if (panel.hidden) return;
+    const rect = toolbar.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom - 14;
+    const above = rect.top - 14;
+    const style = panel.style;
+    style.width = rect.width + "px";
+    style.left = rect.left + "px";
+    style.maxHeight = Math.max(0, above, below) + "px";
+    const up = below < panel.scrollHeight + 2 && above > below;
+    style.top = (up ? rect.top - 6 - panel.offsetHeight : rect.bottom + 6) + "px";
+  }
+
+  const observer = new ResizeObserver(place);
   function show(open) {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
+    listeners?.abort();
+    observer.disconnect();
+    if (!open) return;
+
+    place();
+    observer.observe(toolbar);
+    observer.observe(panel);
+    listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    window.addEventListener("resize", place, options);
+    window.addEventListener("scroll", place, options);
+    function closeOutside(event) {
+      if (!panel.contains(event.target) && !toggle.contains(event.target)) show(false);
+    }
+    document.addEventListener("click", closeOutside, options);
+    document.addEventListener("focusin", closeOutside, options);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Tab" && !event.shiftKey && event.target === toggle) {
+        const first = Array.from(panel.querySelectorAll("select, button"))
+          .find(field => !field.disabled && field.getClientRects().length);
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      if (event.key === "Escape") {
+        show(false);
+        toggle.focus();
+      }
+    }, options);
   }
   show(false);
-  panel.addEventListener("keydown", event => {
-    if (event.key === "Escape") { show(false); toggle.focus(); }
-  });
   return () => {
     let count = 0;
     for (const select of panel.querySelectorAll("select")) {

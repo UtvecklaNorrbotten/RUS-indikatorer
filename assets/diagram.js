@@ -59,6 +59,15 @@ export function datasetValueAxis(values, intervals, zeroBaseline) {
   return { min, max, ticks: ticks.filter(tick => tick >= min && tick <= max) };
 }
 
+// Kvartalsserier kan även ha ett eller två kvartal mellan etiketterna.
+export function timeSteps(span, quarterly = false) {
+  const steps = quarterly ? [1, 2] : [];
+  for (let unit = quarterly ? 4 : 1; steps.at(-1) == null || steps.at(-1) <= span; unit *= 10) {
+    steps.push(unit, 2 * unit, 5 * unit);
+  }
+  return steps;
+}
+
 // Förankra steget i sista perioden. Första datapunkten finns kvar även utan etikett.
 function yearTicks(years, scale, minimumGap, position = Number) {
   if (years.length < 2) return years;
@@ -66,12 +75,14 @@ function yearTicks(years, scale, minimumGap, position = Number) {
   const span = position(end) - position(years[0]);
   const width = scale(end) - scale(years[0]);
   if (width <= 0 || !span) return [end];
-  const step = Math.max(1, Math.ceil(minimumGap * span / width));
+  const quarterly = typeof end === "string" && end.includes("K");
+  const steps = timeSteps(span, quarterly);
+  const step = steps.find(n => n * width >= minimumGap * span) ?? steps.at(-1);
   // En tidsaxel kan omfatta år utan mätvärden, exempelvis utsläpp före 2020.
   const ticks = [];
   for (let offset = 0; offset <= span; offset += step) {
     const n = position(end) - offset;
-    ticks.push(typeof end === "string" && end.includes("K")
+    ticks.push(quarterly
       ? Math.floor((n - 1) / 4) + "K" + ((n - 1) % 4 + 1) : n);
   }
   return ticks.reverse();

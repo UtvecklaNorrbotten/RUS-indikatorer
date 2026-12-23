@@ -1,7 +1,7 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash, vegaDash } from "./linjer.js?v=3";
 import { filterPanel, filename, chartPng } from "./standard.js?v=rus29";
-import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
+import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=20";
 
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";
@@ -60,8 +60,10 @@ function wasteSpec(rows, years, unit, patterns) {
 function yearAxis(years) {
   const end = Number(years.at(-1));
   const span = end - Number(years[0]);
+  const step = timeSteps(span).reduceRight((fallback, n) =>
+    `(${n} * width >= ${52 * span} ? ${n} : ${fallback})`);
   return { values: years, labelOverlap: false, labelFlush: true,
-    labelExpr: `(${end} - datum.value) % max(1, ceil(52 * ${span} / max(width,1))) == 0 ? datum.label : ''` };
+    labelExpr: `(${end} - datum.value) % ${step} == 0 ? datum.label : ''` };
 }
 
 function migrationSpec(sex, types, unit, years) {

@@ -69,7 +69,9 @@ try:
             names = frame.locator("tbody th").all_text_contents()
             chart = frame.locator("svg.chart")
             years = [int(y) for y in chart.locator('text[text-anchor="middle"]').all_text_contents() if y.isdigit()]
-            assert years[-1] == 2025 and len(set(b - a for a,b in zip(years,years[1:]))) == 1
+            assert years[-1] == max(int(v) for v in frame.get_by_label("Femårsperiod").locator("option").evaluate_all("opts => opts.map(o => o.value)"))
+            steps = {b - a for a,b in zip(years, years[1:])}
+            assert len(steps) == 1 and steps <= {1, 2, 5, 10, 20, 50}
             first_point = chart.locator("circle").first
             chart.hover(position={"x": float(first_point.get_attribute("cx")), "y": 70})
             expect(frame.locator("caption")).to_contain_text("1998–2002")

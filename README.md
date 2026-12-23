@@ -212,4 +212,4 @@ Varje linje i samma diagram ska ha ett eget streckmönster så att serierna går
 
 När kvinnor och män jämförs för Norrbotten och riket är länets båda linjer gröna och rikets båda orange. Använd cirklar för datapunkter och vid hovring. Visa bara linjemönstret och färgen i teckenförklaringen, även i PNG.
 
-Utgå från den senaste perioden när du väljer etiketter för tidsaxeln. Räkna bakåt med jämna steg och visa den första etiketten bara om den passar in i steget. Behåll alla datapunkter.
+Utgå från den senaste perioden när du väljer etiketter för tidsaxeln. Välj det minsta steget som ger plats åt etiketterna bland 1, 2, 5, 10, 20, 50 år och så vidare. Räkna bakåt med det steget och visa den första etiketten bara om den passar in i steget. Behåll alla datapunkter.

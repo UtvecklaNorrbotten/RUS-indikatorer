@@ -108,6 +108,8 @@
     "seriesStyle": "region",
     "fixedLegend": true,
     "dataset": "Medellivslangd",
+    "fixedValueAxis": true,
+    "lineAxisIntervals": 6,
     "title": "Återstående medellivslängd vid födseln",
     "description": "Beräknat på femårsperioder.",
     "source": "SCB, Statistikdatabasen",

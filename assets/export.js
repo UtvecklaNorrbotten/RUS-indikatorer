@@ -109,15 +109,27 @@ export function drawMapPng(canvas, entries, subtitle, source, limits, {config, g
     const left = 490, right = 675;
     ctx.font = "700 17px " + profile.headingFont;
     ctx.fillText(unit, left, 88, 286);
-    const gradient = ctx.createLinearGradient(left, 0, right, 0);
-    [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(config.ranking ? 1-i/2 : i/2, color));
-    ctx.fillStyle = gradient;
-    ctx.fillRect(left, 117, right - left, 11);
-    ctx.fillStyle = profile.ink;
-    ctx.font = "300 14px " + profile.bodyFont;
-    ctx.fillText(limits[0], left, 111);
-    ctx.textAlign = "right";
-    ctx.fillText(limits[1], right, 111);
+    if (config.mapColors) {
+      ctx.font = "400 14px " + profile.bodyFont;
+      [...config.mapColors, profile.lightGray].forEach((color, i) => {
+        const x = left + (i % 2) * 112;
+        const y = 98 + Math.floor(i / 2) * 19;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, 13, 13);
+        ctx.fillStyle = profile.ink;
+        ctx.fillText(config.valueLabels[i] ?? "Saknas", x + 18, y + 12);
+      });
+    } else {
+      const gradient = ctx.createLinearGradient(left, 0, right, 0);
+      [profile.paleGreen, profile.lightGreen, profile.green].forEach((color, i) => gradient.addColorStop(config.ranking ? 1-i/2 : i/2, color));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(left, 117, right - left, 11);
+      ctx.fillStyle = profile.ink;
+      ctx.font = "300 14px " + profile.bodyFont;
+      ctx.fillText(limits[0], left, 111);
+      ctx.textAlign = "right";
+      ctx.fillText(limits[1], right, 111);
+    }
     ctx.font = "400 15px " + profile.bodyFont;
     entries.forEach((entry, i) => {
       const baseline = 152 + i * 23.5;

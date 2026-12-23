@@ -1,9 +1,9 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
 import { lineDash } from "./linjer.js?v=3";
-import { downloadControls, drawMapPng } from "./export.js?v=rus24";
+import { downloadControls, drawMapPng } from "./export.js?v=rus31";
 import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus29";
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=20";
-import { municipalityMap } from "./kommunkarta.js?v=5";
+import { municipalityMap } from "./kommunkarta.js?v=6";
 
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
@@ -462,6 +462,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
   mapScale.toggleAttribute("data-reversed", Boolean(config.ranking));
   const minimum = add(mapScale, "span", "0");
   const maximum = add(mapScale, "span");
+  if (config.mapColors) {
+    mapScale.classList.add("categorical");
+    mapScale.replaceChildren();
+    [...config.mapColors, profile.lightGray].forEach((color, i) => {
+      const item = add(mapScale, "span", config.valueLabels[i] ?? "Saknas");
+      item.style.setProperty("--swatch", color);
+    });
+  }
   const mapYearControl = config.mapYearSlider && geometry ? add(sidePanel, "label", "", "map-year-control") : null;
   let mapYearOptions = [];
   const mapYearLabel = mapYearControl && add(mapYearControl, "span", "År", "map-year-label");
@@ -837,7 +845,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (isMap) {
       minimum.textContent = formatObservation(mapRange?.[0] ?? 0);
       maximum.textContent = formatObservation(updateMap({
-        year, regions, values: mapValues, active: config.mapYearSlider ? null : state.region, unit: unitFor(config, state.values), range: mapRange, reverseColors: config.ranking
+        year, regions, colors: config.mapColors, values: mapValues, active: config.mapYearSlider ? null : state.region, unit: unitFor(config, state.values), range: mapRange, reverseColors: config.ranking
       }));
     } else {
       chart.focus?.(year);

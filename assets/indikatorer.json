@@ -764,6 +764,9 @@
   },
   "1.2/3": {
     "dataset": "Bostadsmarknadslage",
+    "map": "norrbotten-kommuner.json",
+    "defaultView": "map",
+    "mapColors": ["#DC6320", "#FFDF3D", "#55AF66"],
     "description": "Kommunernas egna bedömningar i Boverkets bostadsmarknadsenkät.",
     "title": "Bostadsmarknadsläget",
     "unit": "Kommunens bedömning",
@@ -771,7 +774,7 @@
     "sourceUrl": "https://www.boverket.se/sv/om-boverket/oppna-data/bostadsmarknadsenkaten/",
     "note": "Bedömningen avser vald grupp. Saknas betyder att en bedömning inte har publicerats för urvalet.",
     "valueLabels": {
-      "0": "Underskott",
+      "0": "Brist",
       "1": "Balans",
       "2": "Överskott"
     },

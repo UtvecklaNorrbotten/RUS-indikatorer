@@ -34,17 +34,17 @@ export function municipalityMap(svg, geometry, selectRegion, formatObservation) 
     return [code, { path, label: svgNode(path, "title") }];
   }));
 
-  return function render({ year, regions, values, active, unit, range, reverseColors = false }) {
+  return function render({ year, regions, values, active, unit, range, colors, reverseColors = false }) {
     title.textContent = `Kommuner i Norrbottens län, ${year}`;
     const [minimum, maximum] = range ?? [0, Math.max(0, ...Object.values(values).filter(Number.isFinite))];
     for (const [code, { path, label }] of paths) {
       const value = values[code];
       label.textContent = Number.isFinite(value)
-        ? `${regions[code]}, ${formatObservation(value)} ${unit.toLowerCase()}`
+        ? `${regions[code]}, ${formatObservation(value)}${colors ? "" : " " + unit.toLowerCase()}`
         : `${regions[code]}, värde saknas`;
       path.setAttribute("aria-label", label.textContent);
       path.setAttribute("aria-pressed", String(code === active));
-      path.setAttribute("fill", shade(reverseColors && Number.isFinite(value) ? maximum + minimum - value : value, minimum, maximum));
+      path.setAttribute("fill", colors ? (colors[value] ?? profile.lightGray) : shade(reverseColors && Number.isFinite(value) ? maximum + minimum - value : value, minimum, maximum));
       path.setAttribute("stroke", code === active ? profile.black : profile.white);
       path.setAttribute("stroke-width", code === active ? "3" : "1.2");
     }

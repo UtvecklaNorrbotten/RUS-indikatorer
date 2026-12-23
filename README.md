@@ -206,8 +206,10 @@ Starta en lokal webbserver med `python -m http.server 8080` i projektets rotmapp
 
 </details>
 
-## Linjer och symboler i diagram
+## Linjer och tidsaxlar i diagram
 
 Varje linje i samma diagram ska ha ett eget streckmönster så att serierna går att skilja åt även i svartvitt. Använd `lineDash` eller `vegaDash` i [assets/linjer.js](assets/linjer.js). Tilldela mönstret innan serier döljs så att det ligger kvar när urvalet ändras.
 
-När kvinnor och män jämförs för Norrbotten och riket är länets båda linjer gröna och rikets båda orange. I diagram med många serier kan cirklar, trianglar, kvadrater och romber komplettera linjetyperna. Visa samma linjemönster och symboler i diagrammet, teckenförklaringen och den nedladdade bilden.
+När kvinnor och män jämförs för Norrbotten och riket är länets båda linjer gröna och rikets båda orange. Använd cirklar för datapunkter och vid hovring. Visa bara linjemönstret och färgen i teckenförklaringen, även i PNG.
+
+Utgå från den senaste perioden när du väljer etiketter för tidsaxeln. Räkna bakåt med jämna steg och visa den första etiketten bara om den passar in i steget. Behåll alla datapunkter.

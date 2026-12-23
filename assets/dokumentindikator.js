@@ -1,8 +1,8 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash } from "./linjer.js?v=1";
+import { lineDash } from "./linjer.js?v=3";
 import {specialControls,drawMapPng} from "./export.js?v=rus24";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus25";
-import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=17';
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus29";
+import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=19';
 import { municipalityMap } from './kommunkarta.js?v=4';
 
 const add = (parent, tag, text = '', className = '') => {

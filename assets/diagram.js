@@ -1,4 +1,3 @@
-import { marker } from "./linjer.js?v=2";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 
@@ -60,15 +59,22 @@ export function datasetValueAxis(values, intervals, zeroBaseline) {
   return { min, max, ticks: ticks.filter(tick => tick >= min && tick <= max) };
 }
 
-function yearTicks(years, scale, minimumGap) {
-  const ticks = [years[0]];
+// Förankra steget i sista perioden. Första datapunkten finns kvar även utan etikett.
+function yearTicks(years, scale, minimumGap, position = Number) {
+  if (years.length < 2) return years;
   const end = years.at(-1);
-  for (const year of years.slice(1, -1)) {
-    if (scale(year) - scale(ticks.at(-1)) >= minimumGap &&
-        scale(end) - scale(year) >= minimumGap) ticks.push(year);
+  const span = position(end) - position(years[0]);
+  const width = scale(end) - scale(years[0]);
+  if (width <= 0 || !span) return [end];
+  const step = Math.max(1, Math.ceil(minimumGap * span / width));
+  // En tidsaxel kan omfatta år utan mätvärden, exempelvis utsläpp före 2020.
+  const ticks = [];
+  for (let offset = 0; offset <= span; offset += step) {
+    const n = position(end) - offset;
+    ticks.push(typeof end === "string" && end.includes("K")
+      ? Math.floor((n - 1) / 4) + "K" + ((n - 1) % 4 + 1) : n);
   }
-  if (end !== ticks[0]) ticks.push(end);
-  return ticks;
+  return ticks.reverse();
 }
 
 export function groupedBarChart(svg) {
@@ -367,7 +373,7 @@ export function lineChart(svg, onYear, onLeave) {
       });
       svgNode(labels, "text", { x: left - 9, y: row + fontSize / 3, "text-anchor": "end" }, tickLabel(tick));
     }
-    for (const year of yearTicks(years, x, Math.max(48, yearWidth + 12))) {
+    for (const year of yearTicks(years, x, Math.max(48, yearWidth + 12), position)) {
       svgNode(labels, "text", { x: x(year), y: height - 9, "text-anchor": "middle" }, periodLabel(year));
     }
 
@@ -397,11 +403,7 @@ export function lineChart(svg, onYear, onLeave) {
         }
         const px = pointX(year,line.id);
         const py = y(value);
-        if (line.shape) {
-          marker(group, line.shape, line.color, px, py);
-        } else {
-          svgNode(group, "circle", { cx: px, cy: py, r: 2.7, fill: line.color });
-        }
+        svgNode(group, "circle", { cx: px, cy: py, r: 2.7, fill: line.color });
       }
       if (!valueLabels) svgNode(group, "path", {
         d: segments.join(" "), fill: "none", stroke: line.color,
@@ -426,9 +428,11 @@ export function lineChart(svg, onYear, onLeave) {
     for (const line of model.series) {
       const value = line.values.get(year);
       if (Number.isFinite(value)) {
-        const point = marker(focusLayer, line.shape ?? "circle", line.color,
-          pointX(year,line.id), y(value), 1.9);
-        point.setAttribute("opacity", model.selected && model.selected !== line.id ? 0.28 : 1);
+        svgNode(focusLayer, "circle", {
+          cx: pointX(year,line.id), cy: y(value), r: 5, fill: line.color,
+          stroke: profile.white, "stroke-width": 1.6,
+          opacity: model.selected && model.selected !== line.id ? 0.28 : 1
+        });
       }
     }
   }

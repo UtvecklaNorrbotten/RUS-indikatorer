@@ -68,13 +68,14 @@ try:
             expect(frame.locator("tbody tr")).to_have_count(4)
             names = frame.locator("tbody th").all_text_contents()
             chart = frame.locator("svg.chart")
-            first_tick = chart.get_by_text("2002", exact=True)
-            chart.hover(position={"x": float(first_tick.get_attribute("x")), "y": 70})
+            years = [int(y) for y in chart.locator('text[text-anchor="middle"]').all_text_contents() if y.isdigit()]
+            assert years[-1] == 2025 and len(set(b - a for a,b in zip(years,years[1:]))) == 1
+            first_point = chart.locator("circle").first
+            chart.hover(position={"x": float(first_point.get_attribute("cx")), "y": 70})
             expect(frame.locator("caption")).to_contain_text("1998–2002")
-            paths = "nodes => nodes.map(n => n.getAttribute('d'))"
-            symbols = frame.locator(".swatch path").evaluate_all(paths)
-            assert len(symbols) == 4 and len(set(symbols)) == 2
-            assert chart.locator("g[pointer-events=none] path").evaluate_all(paths) == symbols
+            expect(frame.locator(".swatch line")).to_have_count(4)
+            expect(frame.locator(".swatch :is(path,circle)")).to_have_count(0)
+            expect(chart.locator("g[pointer-events=none] circle")).to_have_count(4)
             frame.get_by_label("Femårsperiod").select_option("2023", force=width < 600)
             assert frame.locator("tbody th").all_text_contents() == names
             expect(frame.locator("caption")).to_have_text("2019–2023")

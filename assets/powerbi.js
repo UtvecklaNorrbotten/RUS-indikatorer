@@ -1,6 +1,6 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash, marker, vegaDash } from "./linjer.js?v=2";
-import { filterPanel, filename, chartPng } from "./standard.js?v=rus28";
+import { lineDash, vegaDash } from "./linjer.js?v=3";
+import { filterPanel, filename, chartPng } from "./standard.js?v=rus29";
 import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
 
 const background = "#F8F9F6";
@@ -56,6 +56,14 @@ function wasteSpec(rows, years, unit, patterns) {
   };
 }
 
+// Vega räknar om steget när diagrammets bredd ändras.
+function yearAxis(years) {
+  const end = Number(years.at(-1));
+  const span = end - Number(years[0]);
+  return { values: years, labelOverlap: false, labelFlush: true,
+    labelExpr: `(${end} - datum.value) % max(1, ceil(52 * ${span} / max(width,1))) == 0 ? datum.label : ''` };
+}
+
 function migrationSpec(sex, types, unit, years) {
   return {
     height: 265,
@@ -63,8 +71,7 @@ function migrationSpec(sex, types, unit, years) {
     encoding: {
       x: { field: "Ar", type: "quantitative",
         scale: { zero: false, nice: false },
-        axis: { title: "År", format: "d", labelOverlap: "greedy",
-          values: years.filter(year => year % 5 === 0 || year === years.at(-1)) } },
+        axis: { title: "År", format: "d", ...yearAxis(years) } },
       y: { field: "Varde", type: "quantitative", stack: "zero", scale: { zero: true },
         axis: { title: unit, tickCount: 5 } },
       color: { field: "Variabel", type: "nominal",
@@ -104,14 +111,11 @@ function configureBreadthTrend(spec, years, series) {
   formatBreadthTooltip(tooltip);
   encoding.y.scale = { zero: false, nice: true, padding: 12 };
   encoding.x.scale = { domain: years };
-  encoding.x.axis.labelOverlap = "greedy";
+  Object.assign(encoding.x.axis, yearAxis(years));
   encoding.color.scale = { domain: series.map(item => item.name), range: series.map(item => item.color) };
   encoding.color.legend = null;
   spec.encoding = encoding;
   const { point, ...line } = spec.mark;
-  const shape = { field: "Region_kort", type: "nominal", legend: null,
-    scale: { domain: series.map(item => item.name),
-      range: series.map(item => item.shape === "triangle" ? "triangle-up" : item.shape) } };
   spec.layer = [
     {
       mark: line,
@@ -120,14 +124,13 @@ function configureBreadthTrend(spec, years, series) {
           scale: { domain: series.map(item => item.name), range: series.map(item => item.dash) } }
       }
     },
-    { mark: { type: "point", ...point },
-      encoding: { shape } },
+    { mark: { type: "point", ...point } },
     {
       params: [{ name: "narmaste", select: { type: "point", nearest: true,
         fields: ["Ar", "Region_kort"], on: "pointermove", clear: "pointerout", toggle: false } }],
       mark: { type: "point", filled: true, size: 180, stroke: "white", strokeWidth: 1.4 },
       encoding: {
-        shape, tooltip,
+        tooltip,
         opacity: { condition: { param: "narmaste", empty: false, value: 1 }, value: 0 }
       }
     }
@@ -229,10 +232,10 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     "#58262A", "#3B6691", "#952B75", "#5F5E11", "#496646", "#734C24", "#536171"];
   let municipalityIndex = 0;
   const historySeries = history ? options.map(([code, name]) => {
-    if (code === "25") return { code, name, color: "#487629", shape: "circle", dash: [1, 0] };
+    if (code === "25") return { code, name, color: "#487629", dash: [1, 0] };
     const index = municipalityIndex++;
     return { code, name, color: historyColors[index],
-      shape: ["triangle", "square", "diamond", "circle"][index % 4], dash: vegaDash(index + 1) };
+      dash: vegaDash(index + 1) };
   }) : [];
   let shownRegions = new Set(codes);
   let shownTypes = new Set(types);
@@ -347,7 +350,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   if (historyLegend) {
     historyLegend.setAttribute("role", "group");
     historyLegend.setAttribute("aria-label", "Geografier i tidsserien");
-    for (const { code, name, color, dash, shape } of historySeries) {
+    for (const { code, name, color, dash } of historySeries) {
       let wasIsolated = false;
       const item = button(historyLegend, "", event => {
         if (event.detail > 1) return;
@@ -368,8 +371,6 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 40 20", style: "flex-basis:40px;width:40px;height:20px", "aria-hidden": "true" });
       svgNode(swatch, "line", { x1: 0, x2: 40, y1: 10, y2: 10, stroke: color,
         "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
-      marker(swatch, shape, color, 20, 10, 2);
-      swatch.style.overflow = "visible";
       add(item, "span", name);
     }
     refreshHistoryLegend();
@@ -383,7 +384,6 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       item.disabled = Boolean(region);
       const color = region ? geographyColor(code,reference,profile) : historySeries.find(s => s.code === code).color;
       item.querySelector("line").setAttribute("stroke",color);
-      item.querySelector("path").setAttribute("fill",color);
       item.setAttribute("aria-pressed", String(shownRegions.has(code)));
     }
   }

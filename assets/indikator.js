@@ -586,9 +586,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   if (updated) meta.append(`. Senast uppdaterad ${updated}.`);
   const snapshotInfo = data.snapshots && add(meta, "span");
   if (geometry) {
-    meta.append(" Kartunderlag: ");
-    link(meta, "SCB, RegSO 2025", "https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/regso/");
-    meta.append(".");
+    meta.append(" Kartunderlag: Förenklade kommungränser utan havsyta.");
   }
   const method = add(footer, "p", config.note, "metadata");
   if (config.methodUrl) {

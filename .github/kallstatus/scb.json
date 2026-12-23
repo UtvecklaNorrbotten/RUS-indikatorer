@@ -336,7 +336,7 @@
         },
         {
           "field": "Matt",
-          "label": "Visning",
+          "label": "Mått",
           "default": "Andel",
           "order": [
             "Andel",

@@ -202,3 +202,9 @@ Registrera en ny sida i [indikatorlistan](assets/indikatorer.json) eller [listan
 Starta en lokal webbserver med `python -m http.server 8080` i projektets rotmapp. Öppna [bostadsbyggandet lokalt](http://localhost:8080/1.2/1/) och kör [webbläsartesterna](tests/rus.mjs) med `node tests/rus.mjs` och Playwright. Kontrollera tangentbordsstyrning, mobilvy, tabeller, nedladdningar och årsbyte på kartan.
 
 </details>
+
+## Linjer och symboler i diagram
+
+Varje linje i samma diagram ska ha ett eget streckmönster så att serierna går att skilja åt även i svartvitt. Använd `lineDash` eller `vegaDash` i [assets/linjer.js](assets/linjer.js). Tilldela mönstret innan serier döljs så att det ligger kvar när urvalet ändras.
+
+När kvinnor och män jämförs för Norrbotten och riket är länets båda linjer gröna och rikets båda orange. I diagram med många serier kan cirklar, trianglar, kvadrater och romber komplettera linjetyperna. Visa samma linjemönster och symboler i diagrammet, teckenförklaringen och den nedladdade bilden.

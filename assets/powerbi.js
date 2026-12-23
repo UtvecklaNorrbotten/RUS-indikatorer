@@ -1,4 +1,5 @@
-import { filterPanel, filename, chartPng } from "./standard.js?v=rus24";
+import { lineDash, marker, vegaDash } from "./linjer.js?v=1";
+import { filterPanel, filename, chartPng } from "./standard.js?v=rus25";
 import { download, svgNode, profile, formatValue } from "./diagram.js?v=11";
 
 const background = "#F8F9F6";
@@ -70,7 +71,9 @@ function migrationSpec(sex, types, unit, years) {
       order: { field: "Ordning", type: "quantitative", sort: "ascending" }
     },
     layer: [
-      { mark: { type: "area", fillOpacity: 0.42, line: { strokeWidth: 2.4 } } },
+      { mark: { type: "area", fillOpacity: 0.42, line: { strokeWidth: 2.4 } },
+        encoding: { strokeDash: { field: "Variabel", type: "nominal", legend: null,
+          scale: { domain: types, range: types.map((_, i) => vegaDash(i)) } } } },
       {
         params: [{ name: "punkt", select: { type: "point", on: "pointerover, click", clear: "pointerout",
           fields: ["Ar", "Variabel"], toggle: false } }],
@@ -113,7 +116,10 @@ function configureBreadthTrend(spec, years, series) {
           scale: { domain: series.map(item => item.name), range: series.map(item => item.dash) } }
       }
     },
-    { mark: { type: "point", ...point } },
+    { mark: { type: "point", ...point },
+      encoding: { shape: { field: "Region_kort", type: "nominal", legend: null,
+        scale: { domain: series.map(item => item.name),
+          range: series.map(item => item.shape === "triangle" ? "triangle-up" : item.shape) } } } },
     {
       params: [{ name: "narmaste", select: { type: "point", nearest: true,
         fields: ["Ar", "Region_kort"], on: "pointermove", clear: "pointerout", toggle: false } }],
@@ -217,16 +223,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     .map(code => [code, geographyName(code)]);
   const historyColors = ["#253F8E", "#A82D45", "#00788A", "#68429A", "#A06000", "#0D6B5A", "#C64F16",
     "#58262A", "#3B6691", "#952B75", "#5F5E11", "#496646", "#734C24", "#536171"];
-  const historyDashes = [
-    [2, 4], [8, 4], [12, 4], [4, 3], [9, 3, 2, 3], [3, 3, 3, 6], [14, 4, 2, 4],
-    [5, 6], [2, 3, 8, 3, 2, 3], [7, 3, 7, 7], [11, 6], [6, 3, 2, 3, 2, 3],
-    [4, 3, 10, 4], [12, 3, 4, 3]
-  ];
   let municipalityIndex = 0;
   const historySeries = history ? options.map(([code, name]) => {
-    if (code === "25") return { code, name, color: "#487629", dash: [1, 0] };
+    if (code === "25") return { code, name, color: "#487629", shape: "circle", dash: [1, 0] };
     const index = municipalityIndex++;
-    return { code, name, color: historyColors[index], dash: historyDashes[index] };
+    return { code, name, color: historyColors[index],
+      shape: ["triangle", "square", "diamond", "circle"][index % 4], dash: vegaDash(index + 1) };
   }) : [];
   let shownRegions = new Set(codes);
   let shownTypes = new Set(types);
@@ -305,8 +307,9 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       }, "powerbi-legend-item");
       item.dataset.type = type;
       item.setAttribute("aria-pressed", "true");
-      const swatch = add(item, "span", "", "powerbi-swatch");
-      swatch.style.backgroundColor = powerBiColors[i];
+      const swatch = svgNode(item, "svg", { width: 34, height: 9, "aria-hidden": true });
+      svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
+        stroke: powerBiColors[i], "stroke-width": 3, "stroke-dasharray": lineDash(i) });
       add(item, "span", type);
     }
   }
@@ -315,7 +318,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   if (historyLegend) {
     historyLegend.setAttribute("role", "group");
     historyLegend.setAttribute("aria-label", "Geografier i tidsserien");
-    for (const { code, name, color, dash } of historySeries) {
+    for (const { code, name, color, dash, shape } of historySeries) {
       let wasIsolated = false;
       const item = button(historyLegend, "", event => {
         if (event.detail > 1) return;
@@ -336,6 +339,8 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       const swatch = svgNode(item, "svg", { class: "powerbi-history-swatch", viewBox: "0 0 32 6", "aria-hidden": "true" });
       svgNode(swatch, "line", { x1: 0, x2: 32, y1: 3, y2: 3, stroke: color,
         "stroke-width": historyLegendStrokeWidth, "stroke-dasharray": dash.join(",") });
+      marker(swatch, shape, color, 16, 3);
+      swatch.style.overflow = "visible";
       add(item, "span", name);
     }
     refreshHistoryLegend();
@@ -488,7 +493,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   async function exportCharts() {
     try {
       const documents = await Promise.all(charts.map(chart => chart.svg()));
-      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i]})).filter(item=>shownTypes.has(item.name))
+      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i],dash:lineDash(i)})).filter(item=>shownTypes.has(item.name))
         : history && !region ? historySeries.filter(item=>shownRegions.has(item.code)) : [];
       const canvas = document.createElement("canvas");
       const sub = migration || history ? regions[region] ?? (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";

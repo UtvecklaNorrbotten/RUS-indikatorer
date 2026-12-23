@@ -1,3 +1,4 @@
+import { symbols } from "./linjer.js?v=1";
 // Gemensamma funktioner för indikatorer, även för separata diagram i samma sida.
 export function filename(title, kind, extension) {
   return title.replace(/[\\/:*?"<>|]/g, "-") + " - " + kind + "." + extension;
@@ -188,11 +189,18 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
   }
   let y=top+(contentHeight-count*dy)/2+dy;
   ctx.font="400 "+Math.min(14,dy*0.9)+"px "+profile.bodyFont;
-  legend.forEach(({color,dash,bar},i)=>{
+  legend.forEach(({color,dash,bar,shape},i)=>{
     ctx.strokeStyle=color; ctx.lineWidth=bar ? 10 : 2.8*scale;
     const pattern = Array.isArray(dash) ? dash : !dash || dash==="none" ? [] : dash.split(" ").map(Number);
     ctx.setLineDash(pattern.map(n => n*scale));
     ctx.beginPath(); ctx.moveTo(598,y-4); ctx.lineTo(630,y-4); ctx.stroke();
+    if (shape) {
+      ctx.save();
+      ctx.translate(614, y-4);
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(symbols[shape]));
+      ctx.restore();
+    }
     for(const row of lines[i]) { ctx.fillText(row,637,y,150); y+=dy; }
     y+=dy*0.65;
   });

@@ -1,3 +1,4 @@
+import { marker } from "./linjer.js?v=1";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 
@@ -395,8 +396,8 @@ export function lineChart(svg, onYear, onLeave) {
         }
         const px = pointX(year,line.id);
         const py = y(value);
-        if (line.triangle) {
-          svgNode(group, "path", { d: `M${px},${py - 4}l3.5,6h-7z`, fill: line.color });
+        if (line.shape) {
+          marker(group, line.shape, line.color, px, py);
         } else {
           svgNode(group, "circle", { cx: px, cy: py, r: 2.7, fill: line.color });
         }

@@ -1,11 +1,12 @@
+import { lineDash, marker } from "./linjer.js?v=1";
 import { downloadControls, drawMapPng } from "./export.js?v=rus24";
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus24";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=15";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus25";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=16";
 import { municipalityMap } from "./kommunkarta.js?v=5";
 
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
-const dashes = ["none", "8 4", "3 4", "9 3 2 3", "12 4"];
+
 const ordered = (a, b) => a.localeCompare(b, "sv");
 
 function add(parent, tag, text = "", className = "") {
@@ -144,7 +145,11 @@ function makeSeries(data, config, controls, regions) {
   const parts = categories ? categories.map(part =>
     values.map((value, i) => i === compared ? part : value)) : [values];
   const gender = dimensions.findIndex(dim => dim.field === "Kon");
-  const series = codes.flatMap(code => parts.map((part, i) => {
+  const sex = regionStyle ? dimensions[gender] : null;
+  const levels = sex?.compareIncludesTotal ? [sex.total, ...sex.parts] : sex?.parts;
+  // Behåll samma mönster även när bara ett kön visas.
+  const slots = levels ?? categories ?? [null];
+  const series = codes.flatMap((code, geography) => parts.map((part, i) => {
     const id = JSON.stringify([code, ...part]);
     const raw = new Map(years.map(year => [year, get(year, code, part)]));
     const category = compared < 0 ? null : categoryTitle(dimensions[compared], part[compared]);
@@ -163,10 +168,9 @@ function makeSeries(data, config, controls, regions) {
       color: compareGeographies && genderColor ? genderColor
         : regionStyle ? (code === "00" ? profile.orange : profile.green)
         : compared < 0 && code === "00" ? profile.orange : colors[i % colors.length],
-      dash: compareGeographies ? (code === referenceRegion ? "8 4" : "none")
-        : regionStyle ? (part[gender] === "Kvinnor" ? "8 4" : "none")
-        : compared < 0 && code === "00" ? "8 4" : dashes[i % dashes.length],
-      triangle: regionStyle && part[gender] === "Kvinnor"
+      dash: lineDash(geography * slots.length + (levels ? Math.max(0, levels.indexOf(part[gender])) : i)),
+      shape: regionStyle ? (part[gender] === "Kvinnor" ? "triangle" : "circle")
+        : parts.length > 6 ? ["circle", "triangle", "square", "diamond"][i % 4] : undefined
     };
   }));
   if (config.chartType === "groupedColumns") {
@@ -740,7 +744,6 @@ function parsePage(root, config, data, geometry, id, section = false) {
       for (const line of model.series) {
         const reference = line.region === model.referenceRegion;
         line.color = line.region === "00" ? profile.orange : reference ? "#253f8e" : profile.green;
-        line.dash = reference ? "8 4" : "none";
       }
     }
     if (isComparingDimension && config.seriesStyle === "region") {
@@ -878,6 +881,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
           x1: 0, x2: 34, y1: 4.5, y2: 4.5, stroke: item.color,
           "stroke-width": 3, "stroke-dasharray": item.dash
         });
+        if (item.shape) marker(swatch, item.shape, item.color, 17, 4.5);
       }
       add(choice, "span", item.name);
       const label = indexed ? formatValue(roundValue(item.value, rounding?.indexStep)) : formatObservation(item.value);
@@ -1045,7 +1049,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus24");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus25");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

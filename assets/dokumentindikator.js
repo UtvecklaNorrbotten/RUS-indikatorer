@@ -1,5 +1,6 @@
+import { lineDash } from "./linjer.js?v=1";
 import {specialControls,drawMapPng} from "./export.js?v=rus24";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus24";
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus25";
 import { lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=14';
 import { municipalityMap } from './kommunkarta.js?v=4';
 
@@ -260,11 +261,14 @@ async function start(root) {
     } else if (!isMap) {
       const series = codes().map((code, i) => {
         const span = add(legend, 'span');
-        const swatch = add(span, 'i');
-        swatch.style.background = i ? profile.orange : profile.green;
+        const color = i ? profile.orange : profile.green;
+        const dash = lineDash(i);
+        const swatch = svgNode(span, "svg", { width: 34, height: 9, "aria-hidden": true });
+        svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
+          stroke: color, "stroke-width": 3, "stroke-dasharray": dash });
         span.append(regions[code]);
         return { id: code, name: regions[code], values: new Map(years.map(y => [y, get(y, code)?.Varde])),
-          color: i ? profile.orange : profile.green, dash: i ? '8 4' : 'none' };
+          color, dash };
       });
       keys=series;
       chart.render({ years, series, unit: config.unit, year: state.year, integerTicks: config.integerTicks,

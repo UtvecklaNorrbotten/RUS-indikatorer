@@ -62,14 +62,9 @@ async function start(root) {
       if (Number.isFinite(row.Varde)) row.Varde /= 1_000_000;
       row.Enhet = config.unit;
     }
-    const dates = Object.entries(data.sources)
-      .filter(([name]) => name.endsWith('.csv'))
-      .map(([, file]) => Date.parse(file.lastModified));
-    if (dates.length && dates.every(Number.isFinite)) {
-      const day = ms => new Date(ms).toISOString().slice(0, 10);
-      const first = day(Math.min(...dates)), last = day(Math.max(...dates));
-      sourceDate = '. Källfiler uppdaterade ' + first + (first === last ? '' : '–' + last);
-    }
+    // The energy file's HTTP Last-Modified can predate observations in the
+    // file. The data retrieval date is the comparable and verifiable date.
+    if (data.updated) sourceDate = '. Data hämtade ' + data.updated;
   }
   const geometry = config.map ? await load(`../../assets/${config.map}`) : null;
   const regions = data.regions;
@@ -197,7 +192,12 @@ async function start(root) {
   }, formatValue);
   const footer = add(root, 'footer');
   const metadata = add(footer, 'p', 'Källa: ', 'metadata');
-  link(metadata, config.source, config.sourceUrl);
+  if (gdp && config.energySourceUrl) {
+    link(metadata, 'Vinnova, Formas, Forte och Vetenskapsrådet', config.sourceUrl);
+    metadata.append(' och ');
+    link(metadata, 'Energimyndigheten', config.energySourceUrl);
+    metadata.append(' via GDP');
+  } else link(metadata, config.source, config.sourceUrl);
   if (gdp) metadata.append(sourceDate + '.');
   else if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
   else metadata.append('. Säkert publicerings- eller uppdateringsdatum saknas.');

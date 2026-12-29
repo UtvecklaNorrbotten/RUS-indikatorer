@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'assets/dokumentindikatorer.json').read_text())
-ANCHORS = {'3.4/4': (2025, 264479028.29), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
+ANCHORS = {'3.4/4': (2025, 355376505.29), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
            '3.4/7': (2024, 21), '4.4/5': (2025, 94.58), '4.4/6': (2024, 84.5699354730762)}
 
 
@@ -103,7 +103,11 @@ def main():
                     year = data['priceYear']
                     assert {r['Inflationsjustering'] for r in rows} == {'Ja'}
                     assert {r['Prisniva'] for r in rows} == {f'{year} års priser'}
-                    expected = float(next(r['Kallvarde'] for r in rows if int(r['Ar']) == year))
+                    expected = float(next(r['Kallvarde (kr)'] for r in rows if int(r['Ar']) == year)) / 1_000_000
+                    assert {r['Enhet'] for r in rows} == {'mnkr'}
+                    assert 'Energimyndigheten' in page.locator('footer').inner_text()
+                    assert 'Data hämtade ' + data['updated'] in page.locator('footer').inner_text()
+                    assert page.get_by_role('link', name='Energimyndigheten', exact=True).count() == 1
                     page.get_by_role('button', name='Filter', exact=True).click()
                     control = page.get_by_label('Inflationsjustering', exact=True)
                     control.select_option('Nej')
@@ -113,8 +117,8 @@ def main():
                     for fixed, raw in zip(rows, nominal, strict=True):
                         assert fixed['Ar'] == raw['Ar']
                         assert abs(float(fixed['Varde'].replace(',', '.')) -
-                                   float(raw['Kallvarde']) * float(rows[-1]['KPI'].replace(',', '.')) /
-                                   float(raw['KPI'].replace(',', '.'))) < 0.006
+                                   float(raw['Kallvarde (kr)']) * float(rows[-1]['KPI'].replace(',', '.')) /
+                                   float(raw['KPI'].replace(',', '.')) / 1_000_000) < 0.000000006
                     page.get_by_role('button', name='Filter', exact=True).click()
                     page.get_by_role('button', name='Återställ urval', exact=True).click()
                     assert control.input_value() == 'Ja'

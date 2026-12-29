@@ -32,6 +32,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Kontrollera data, CSV, källankare och skydd mot dataförlust
         run: |
+          python tests/gdp_test.py
           python tests/dokumentdata_test.py
           python tests/dokument_publicering_test.py
       - name: Testa samtliga sex sidor vid 390 och 1400 pixlar

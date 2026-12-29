@@ -50,6 +50,10 @@
       },
       "kpi.json": {
         "url": "https://statistikdatabasen.scb.se/api/v2/tables/TAB7052/data?lang=sv&outputFormat=json-stat2&valueCodes%5BContentsCode%5D=000001Z8&valueCodes%5BTid%5D=*"
+      },
+      "energimyndigheten.json": {
+        "url": "https://www.energimyndigheten.se/4ae3b2/globalassets/sharepoint-dokument/gdp/dokument/finansieradeaktiviteter.json",
+        "discoveryUrl": "https://www.energimyndigheten.se/forskning-och-innovation/data-om-finansiering-av-forskning-och-innovation/gemensamma-dataprojektet-gdp/"
       }
     }
   }

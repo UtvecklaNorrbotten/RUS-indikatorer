@@ -53,7 +53,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 3.2/1 | [Branschbredd](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/1/) | SCB via Kolada, N45702 | [JSON](3.2/1/data.json) |
 | 3.2/2 | [Chefer efter kön och bransch](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/2/) | SCB, TAB4436 | [JSON](3.2/2/data.json) |
 | 3.4/3 | [Yrken med krav på högskolekompetens](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/3/) | SCB, TAB4436 | [JSON](3.4/3/data.json) |
-| 3.4/4 | [Beviljade medel från fyra svenska forskningsfinansiärer](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova, Formas, Forte och Vetenskapsrådet via GDP | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
+| 3.4/4 | [Beviljade medel från fem svenska forskningsfinansiärer](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova, Formas, Forte, Vetenskapsrådet och Energimyndigheten via GDP | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
 | 3.4/5 | [Nationella varumärkesansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/5/) | PRV | [JSON](3.4/5/data.json) · [CSV](3.4/5/data.csv) |
 | 3.4/6 | [Nationella designansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/6/) | PRV | [JSON](3.4/6/data.json) · [CSV](3.4/6/data.csv) |
 | 3.4/7 | [Svenska patentansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/7/) | PRV | [JSON](3.4/7/data.json) · [CSV](3.4/7/data.csv) |
@@ -109,7 +109,7 @@ Källorna skiljer sig åt i vilka år och geografiska områden de täcker. Ett s
 - **Arbetsmarknad och inkomst (2.2).** Indikatorerna 1 och 2 utgår från var arbetsplatsen ligger. Medianinkomsten anges i tusen kronor i löpande priser. Arbetslösheten beräknas som andel av arbetskraften och sysselsättningsgraden som andel av befolkningen i vald åldersgrupp.
 - **Utbildning (2.3).** Personer med okänd utbildning ingår i befolkningen när utbildningsandelarna beräknas. Övergång till eftergymnasial utbildning redovisas efter avgångsläsår och bostadsort. Uppföljningstiden avgör vilka år du kan välja. För folkbildning används SCB:s publicerade totaler.
 - **Företagare (3.1/2).** Andelen beräknas bland de sysselsatta i respektive grupp. SCB ändrade indelningen av företagare 2024.
-- **Svenska finansiärer (3.4/4).** Beviljade medel från Vinnova, Formas, Forte och Vetenskapsrådet visas tillsammans från 2018 för svenska mottagare. Beloppen följer mottagarens säteslän och planerat utbetalningsår. Grundvyn visar fasta priser enligt SCB:s årsmedeltal för KPI (TAB7052). Välj Nej under Inflationsjustering för att visa löpande priser.
+- **Svenska finansiärer (3.4/4).** Beviljade medel från Vinnova, Formas, Forte, Vetenskapsrådet och Energimyndigheten visas tillsammans från 2018 för svenska mottagare. Beloppen följer mottagarens säteslän och planerat utbetalningsår. Grundvyn visar fasta priser enligt SCB:s årsmedeltal för KPI (TAB7052). Välj Nej under Inflationsjustering för att visa löpande priser. Energimyndighetens öppna GDP-data omfattar energiforskningsanslaget, inte Industriklivet.
 - **Patent (3.4/7).** År 2025 saknas eftersom länens summa skiljer sig från den publicerade totalsiffran med 300 ansökningar.
 - **Mobiltäckning (4.4/6).** Metoden ändrades 2020. Jämför därför åren före och efter 2020 med försiktighet. Teknikurvalet för 2025 behöver kontrolleras innan året kan läggas till.
 

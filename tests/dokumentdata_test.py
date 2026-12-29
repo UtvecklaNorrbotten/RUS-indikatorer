@@ -22,7 +22,7 @@ spec.loader.exec_module(module)
 CONFIG = json.loads((ROOT / 'assets/dokumentindikatorer.json').read_text())
 DATA = {page: json.loads((ROOT / page / 'data.json').read_text()) for page in CONFIG}
 ANCHORS = {
-    '3.4/4': ({'Ar': 2025, 'Regionkod': '25', 'Inflationsjustering': 'Nej'}, 264479028.29, 'Norrbottens län, planerat utbetalningsår 2025'),
+    '3.4/4': ({'Ar': 2025, 'Regionkod': '25', 'Inflationsjustering': 'Nej'}, 355376505.29, 'Norrbottens län, planerat utbetalningsår 2025'),
     '3.4/5': ({'Ar': 2025, 'Regionkod': '25'}, 70, 'Tryckt sida 44; PDF-sida 45; Norrbotten; kolumn 2025'),
     '3.4/6': ({'Ar': 2025, 'Regionkod': '25'}, 6, 'Tryckt sida 51; PDF-sida 52; NORRBOTTEN; kolumn 2025'),
     '3.4/7': ({'Ar': 2024, 'Regionkod': '25'}, 21, 'Norrbotten; kolumn 2024'),

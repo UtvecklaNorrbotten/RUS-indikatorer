@@ -23,6 +23,8 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from urllib.parse import urljoin, urlsplit
+from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parents[1]
 REGIONS = json.loads((ROOT / 'r/regionnamn.json').read_text())
@@ -79,10 +81,35 @@ def percent_value(value):
     require(False, f'Oväntat procentvärde: {value!r}')
 
 
+def energy_asset_url(content, listing):
+    """Resolve the current versioned link only from the agency's official page."""
+    class Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.urls = set()
+
+        def handle_starttag(self, tag, attrs):
+            if tag != 'a':
+                return
+            href = dict(attrs).get('href', '')
+            if not href:
+                return
+            url = urljoin(listing, href)
+            path = urlsplit(url)
+            if (path.scheme == 'https' and path.netloc == 'www.energimyndigheten.se'
+                    and path.path.endswith('/globalassets/sharepoint-dokument/gdp/dokument/finansieradeaktiviteter.json')
+                    and not path.query and not path.fragment):
+                self.urls.add(url)
+    parser = Links()
+    parser.feed(content.decode('utf-8-sig'))
+    require(len(parser.urls) == 1, 'Energimyndigheten: entydig länk till finansierade aktiviteter saknas')
+    return next(iter(parser.urls))
+
+
 class Documents:
     def __init__(self, source, offline=None):
         self.source, self.offline = source, Path(offline) if offline else None
-        self.bodies, self.versions, self.pdfs = {}, {}, {}
+        self.bodies, self.versions, self.pdfs, self.urls = {}, {}, {}, {}
 
     def pdf_text(self, name):
         if name not in self.pdfs:
@@ -111,9 +138,20 @@ class Documents:
             time.sleep(attempt + 1)
         raise RuntimeError(f'Kunde inte hämta {url}')
 
+    def file_url(self, name):
+        if name not in self.urls:
+            item = SOURCES[self.source]['files'][name]
+            url = item['url']
+            if not self.offline and item.get('discoveryUrl'):
+                listing = item['discoveryUrl']
+                body, _ = self.request(listing)
+                url = energy_asset_url(body, listing)
+            self.urls[name] = url
+        return self.urls[name]
+
     def body(self, name):
         if name not in self.bodies:
-            url = SOURCES[self.source]['files'][name]['url']
+            url = self.file_url(name)
             if self.offline:
                 data, headers = (self.offline / name).read_bytes(), {'url': url}
             else:
@@ -140,7 +178,7 @@ class Documents:
         for name, item in SOURCES[self.source]['files'].items():
             previous = saved.get(name, {})
             try:
-                _, head = self.request(item['url'], 'HEAD')
+                _, head = self.request(self.file_url(name), 'HEAD')
                 # A weak ETag or Last-Modified alone cannot guarantee byte identity.
                 etag = head.get('etag')
                 if etag and not etag.startswith('W/'):
@@ -339,8 +377,10 @@ def extract_national_funding(documents):
         raw = documents.body(agency + '.csv')
         return gdp.from_csv(raw) if documents.offline else gdp.verified(agency, raw)
 
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(5) as pool:
+        energy = pool.submit(lambda: gdp.from_energy_json(documents.body('energimyndigheten.json')))
         parts = list(pool.map(fetch, gdp.AGENCIES))
+        parts.append(energy.result())
     kpi = json.loads(documents.body('kpi.json'), parse_float=Decimal)
     require(kpi['id'] == ['ContentsCode', 'Tid'] and
             list(kpi['dimension']['ContentsCode']['category']['index']) == ['000001Z8'],
@@ -362,7 +402,8 @@ def extract_national_funding(documents):
                 rows.append(dict(Ar=year, Regionkod=code, Region=REGIONS[code], Varde=float(amount),
                                  Inflationsjustering=choice, Prisniva=prices, KPI=float(annual[year]),
                                  Kallvarde=str(value), Enhet='Kronor', Kvalificering='',
-                                 Kalla='https://gdphub.se/csv-files', Kallfil='GDP och SCB TAB7052',
+                                 Kalla='https://gdphub.se/csv-files; ' + SOURCES['gdp']['files']['energimyndigheten.json']['discoveryUrl'],
+                                 Kallfil='GDP och SCB TAB7052',
                                  Kallversion=version, Tabell='Beslutad finansiering',
                                  Position=f'{REGIONS[code]}, planerat utbetalningsår {year}'))
     return {'3.4/4': {'rows': rows, 'priceYear': base, 'updated': date.today().isoformat()}}

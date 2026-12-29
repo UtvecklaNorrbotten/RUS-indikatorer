@@ -1,0 +1,47 @@
+name: Kontrollera GDP-anslutningar
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gdp-kontroll.yml']
+permissions: {}
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Kontrollera metadata och finansieringsposter utan att skriva ut innehåll
+        env:
+          VINNOVA: ${{ secrets.GDP_VINNOVA_API_KEY }}
+          FORTE: ${{ secrets.GDP_FORTE_API_KEY }}
+          FORMAS: ${{ secrets.GDP_FORMAS_API_KEY }}
+          VR: ${{ secrets.GDP_VR_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request as web
+          class NoRedirect(web.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client = web.build_opener(NoRedirect)
+          failed = False
+          for a in ('vinnova','forte','formas','vr'):
+              key = os.environ[a.upper()].strip()
+              if not key:
+                  print(a, 'saknar nyckel')
+                  failed = True
+                  continue
+              for endpoint in ['metadata','finansieradeaktiviteter?limit=50&offset=0']:
+                  try:
+                      req = web.Request(f'https://api.{a}.se/gdp_{a}/{endpoint}',headers={'Authorization':key})
+                      with client.open(req,timeout=30) as resp:
+                          obj = json.load(resp)
+                          if endpoint == 'metadata':
+                              print(a,'metadata',resp.status)
+                          else:
+                              assert isinstance(obj,list) and obj
+                              rows = [r for p in obj for r in p.get('beslutadFinansiering') or []]
+                              print(a,resp.status,len(obj),'av',int(resp.headers.get('x-totalrecords',0)),len(rows),'belopp',sum(bool((r.get('finansieradOrganisation') or {}).get('lan')) for r in rows),'med län')
+                  except Exception as e:
+                      print(a,endpoint,type(e).__name__,getattr(e,'code',0))
+                      failed = True
+          raise SystemExit(int(failed))
+          PY

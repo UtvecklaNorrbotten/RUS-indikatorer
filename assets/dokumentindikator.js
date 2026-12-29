@@ -209,15 +209,17 @@ async function start(root) {
   if (config.methodUrl) { note.append(' '); link(note, 'PTS metodbeskrivning', config.methodUrl); }
   if (data.revisions?.length) add(footer, 'p', `${data.revisions.length} revideringar i överlappande PRV-år har införts från årsbok 2025. `
     + data.revisions.map(r => `${regions[r.Regionkod]} ${r.Ar}: ${r.fore} → ${r.efter}`).join('; '), 'metadata');
-  const provenance = add(footer, 'details', '', 'document-provenance');
-  add(provenance, 'summary', 'Källfiler och versioner');
-  const list = add(provenance, 'ul', '', 'metadata');
-  for (const [name, source] of Object.entries(data.sources)) {
-    const li = add(list, 'li');
-    link(li, name, source.url);
-    li.append(`${separator}SHA-256 ${source.sha256}`);
+  if (!gdp) {
+    const provenance = add(footer, 'details', '', 'document-provenance');
+    add(provenance, 'summary', 'Källfiler och versioner');
+    const list = add(provenance, 'ul', '', 'metadata');
+    for (const [name, source] of Object.entries(data.sources)) {
+      const li = add(list, 'li');
+      link(li, name, source.url);
+      li.append(`${separator}SHA-256 ${source.sha256}`);
+    }
+    link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
   }
-  link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
   let shownRows = [];
   const codes = () => state.compare && state.compare !== state.region
     ? [state.region, state.compare] : [state.region];

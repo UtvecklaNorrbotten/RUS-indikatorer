@@ -12,7 +12,7 @@ COUNTIES = {name: code for code, name in json.loads(
 AGENCIES = {'vinnova': 'stvinndatalagret', 'formas': 'stformdatalagret',
             'forte': 'stfortdatalagret', 'vr': 'stvrdatalagret'}
 FILES = {a: f'https://{host}.gdp.{a}.se/csvfiles/1a.beslutadFinansiering.csv'
-         for a, host in AGENCIES}
+         for a, host in AGENCIES.items()}
 START = 2018
 
 

@@ -52,6 +52,25 @@ async function start(root) {
   const config = (await load(new URL('dokumentindikatorer.json' + new URL(import.meta.url).search, import.meta.url)))[id];
   const data = await load('./data.json');
   if (data.version !== 3 || config.dataset !== data.dataset) throw new Error('Fel dataformat eller dataset');
+  const gdp = config.dataset === 'GDP_Beviljade_medel';
+  const separator = gdp ? ', ' : ' · ';
+  let sourceDate = '';
+  if (gdp) {
+    config.unit = 'mnkr';
+    for (const row of data.rows) {
+      if (row.Enhet !== 'Kronor') throw new Error('Oväntad enhet i GDP');
+      if (Number.isFinite(row.Varde)) row.Varde /= 1_000_000;
+      row.Enhet = config.unit;
+    }
+    const dates = Object.entries(data.sources)
+      .filter(([name]) => name.endsWith('.csv'))
+      .map(([, file]) => Date.parse(file.lastModified));
+    if (dates.length && dates.every(Number.isFinite)) {
+      const day = ms => new Date(ms).toISOString().slice(0, 10);
+      const first = day(Math.min(...dates)), last = day(Math.max(...dates));
+      sourceDate = '. Källfiler uppdaterade ' + first + (first === last ? '' : '–' + last);
+    }
+  }
   const geometry = config.map ? await load(`../../assets/${config.map}`) : null;
   const regions = data.regions;
   const years = [...new Set(data.rows.map(row => row.Ar))].sort((a, b) => a - b);
@@ -104,7 +123,7 @@ async function start(root) {
     [['level','Nivå'], ['index','Utveckling (index)']], 'level', render);
   let baseYear;
   const priceLevel = () => state.parts[0] === 'Ja' ? data.priceYear + ' års priser' : 'Löpande priser';
-  const unit = () => baseYear == null ? config.unit : 'Index, ' + baseYear + ' = 100';
+  const unit = () => baseYear == null ? config.unit : (gdp ? 'Index ' : 'Index, ') + baseYear + ' = 100';
   function amount(row) {
     if (baseYear == null || !Number.isFinite(row?.Varde)) return row?.Varde;
     const base = get(baseYear, row.Regionkod)?.Varde;
@@ -152,9 +171,9 @@ async function start(root) {
   const table = add(scroll, 'table', '', 'document-table');
   const caption = add(table, 'caption');
   const tbody = add(table, 'tbody');
-  const sourceDetail = add(panel, 'details', '', 'document-provenance');
-  add(sourceDetail, 'summary', 'Kontrollera valda värden i källan');
-  const references = add(sourceDetail, 'ul', '', 'metadata');
+  const sourceDetail = gdp ? null : add(panel, 'details', '', 'document-provenance');
+  if (sourceDetail) add(sourceDetail, 'summary', 'Kontrollera valda värden i källan');
+  const references = sourceDetail && add(sourceDetail, 'ul', '', 'metadata');
   const empty = add(card, 'p', 'Värden saknas för det här urvalet.', 'selection-note');
   const chart = config.snapshot ? groupedBarChart(chartSvg) : lineChart(chartSvg, (y, pin) => {
     if (pin) state.pin = y;
@@ -179,7 +198,8 @@ async function start(root) {
   const footer = add(root, 'footer');
   const metadata = add(footer, 'p', 'Källa: ', 'metadata');
   link(metadata, config.source, config.sourceUrl);
-  if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
+  if (gdp) metadata.append(sourceDate + '.');
+  else if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
   else metadata.append('. Säkert publicerings- eller uppdateringsdatum saknas.');
   const note = add(footer, 'p', config.note, 'metadata');
   if (data.priceYear) {
@@ -195,7 +215,7 @@ async function start(root) {
   for (const [name, source] of Object.entries(data.sources)) {
     const li = add(list, 'li');
     link(li, name, source.url);
-    li.append(` · SHA-256 ${source.sha256}`);
+    li.append(`${separator}SHA-256 ${source.sha256}`);
   }
   link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
   let shownRows = [];
@@ -226,9 +246,9 @@ async function start(root) {
     year.select.value = String(y);
     if (!config.snapshot && state.view !== 'map') chart.focus(y);
     shownRows = (state.view === 'map' ? mapCodes : codes()).map(code => get(y, code)).filter(Boolean);
-    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y} · ${unit()}`;
+    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y}${separator}${unit()}`;
     tbody.replaceChildren();
-    references.replaceChildren();
+    references?.replaceChildren();
     for (const row of shownRows) {
       const tr = add(tbody, 'tr');
       const th = add(tr, 'th');
@@ -239,6 +259,7 @@ async function start(root) {
       else th.textContent = row.Region;
       const value = add(tr, 'td', shownValue(row));
       if (row.Kvalificering && row.Kvalificering !== '>') value.title = row.Kvalificering;
+      if (!references) continue;
       const li = add(references, 'li');
       const page = /PDF-sida (\d+)|^Sida (\d+)/.exec(row.Position);
       link(li, `${row.Region}: ${labelValue(row)} ${row.Enhet}`, row.Kalla + (page ? `#page=${page[1] ?? page[2]}` : ''));
@@ -292,8 +313,8 @@ async function start(root) {
     }
     chartSvg.toggleAttribute('hidden', isMap);
     heading.textContent = (isMap ? 'Kommuner i Norrbottens län' : codes().map(c => regions[c]).join(' och '))
-      + (baseYear == null ? '' : ' · ' + unit())
-      + (data.priceYear ? ' · ' + priceLevel() : state.parts.length ? ' · ' + state.parts.join(' · ') : '');
+      + (gdp || baseYear == null ? '' : ' · ' + unit())
+      + (data.priceYear ? separator + priceLevel() : state.parts.length ? separator + state.parts.join(separator) : '');
     legend.replaceChildren();
     const selectedRows = data.rows.filter(row => codes().includes(row.Regionkod)
       && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
@@ -337,7 +358,7 @@ async function start(root) {
       grid.replaceChildren();
       if (isMap && years.length>1) field(grid,"Kartår",years.map(y=>[y,y]),state.year,v=>{state.pin=Number(v);render()});
       const result=add(grid,"table");
-      add(result,"caption",config.title+" · "+heading.textContent);
+      add(result,"caption",config.title+separator+heading.textContent);
       const head=add(add(result,"thead"),"tr");
       for(const name of ["År","Geografi",unit()]) add(head,"th",name).scope="col";
       const body=add(result,"tbody");
@@ -356,13 +377,14 @@ async function start(root) {
     const indexed = !all && baseYear != null;
     const fields = indexed ? [...data.csvFields,unit()] : data.csvFields;
     const quote = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
-    const csv = [fields, ...rows.map(row => fields.map(name => indexed && name === unit() ? String(amount(row) ?? '').replace('.', ',') : typeof row[name] === 'number'
+    const headers = gdp ? fields.map(name => name === "Kallvarde" ? "Kallvarde (kr)" : name) : fields;
+    const csv = [headers, ...rows.map(row => fields.map(name => indexed && name === unit() ? String(amount(row) ?? '').replace('.', ',') : typeof row[name] === 'number'
       ? String(row[name]).replace('.', ',') : row[name]))].map(row => row.map(quote).join(';')).join('\r\n');
     download('\ufeff' + csv, 'text/csv;charset=utf-8', filename(config.title,all?"alla data":"valda data","csv"));
   }
 
   async function exportImage(canvas) {
-    const source="Källa: "+config.source.split(",")[0]+(data.updated?". Senast uppdaterad "+data.updated:"");
+    const source = gdp ? 'Källa: ' + config.source + sourceDate : "Källa: "+config.source.split(",")[0]+(data.updated?". Senast uppdaterad "+data.updated:"");
     if(state.view==="map"){
       const entries=mapCodes.map(code=>({code,value:get(state.year,code)?.Varde,label:labelValue(get(state.year,code)),
         color:mapSvg.querySelector('[data-region="'+code+'"]').getAttribute("fill")}))

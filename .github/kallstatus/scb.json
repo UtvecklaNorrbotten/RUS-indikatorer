@@ -8,7 +8,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -58,7 +58,7 @@
       ]
     },
     "data": [
-      "b27db79711cc58d4a7f786c8f10b9156"
+      "36470421d8f156eafce61d8519bc338f"
     ]
   },
   "1.2/1": {
@@ -67,7 +67,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -116,7 +116,7 @@
       "tableId": "TAB4193"
     },
     "data": [
-      "a9fcf5ea509592f19ecc31a4f1e6513a"
+      "a065607c47ffa143c80cd448da704d62"
     ]
   },
   "1.2/1/ombyggnad": {
@@ -125,7 +125,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -167,7 +167,7 @@
       "tableId": "TAB2143"
     },
     "data": [
-      "a1915dd1c2c28ae82111ba034345b9e4"
+      "9dcd5c2efefe6cf779af7010e3a34692"
     ]
   },
   "1.2/1/rivning": {
@@ -176,7 +176,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -218,7 +218,7 @@
       "tableId": "TAB2539"
     },
     "data": [
-      "b2bfe5ddb4ee4d36e6cf1cca15da0588"
+      "e5d3c37f274756ff2200eb70f65a12b1"
     ]
   },
   "1.2/2": {
@@ -227,7 +227,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -276,7 +276,7 @@
       "tableId": "TAB824"
     },
     "data": [
-      "bac7f43d3f821436a237e6f0ef493bd5"
+      "75953c589ca49cbc8871921e5dedcf1e"
     ]
   },
   "1.4/1": {
@@ -285,7 +285,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -331,7 +331,7 @@
       "measureCode": "000000NH"
     },
     "data": [
-      "f38a00c1d29a7d7c2d232f549f31a851"
+      "9790737ceb70491cb8514b1fcf43874b"
     ]
   },
   "2.1/1": {
@@ -342,7 +342,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -373,7 +373,7 @@
       "uncertainty": true
     },
     "data": [
-      "dec7a93d59ba10a660c7d3c4ffef9b0b"
+      "6100feeefc274805f43c71a9330ecbd7"
     ]
   },
   "2.1/2": {
@@ -383,7 +383,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -418,7 +418,7 @@
           "field": "Aldersgrupp",
           "label": "Åldersgrupp",
           "compare": "Jämför åldersgrupper",
-          "default": "__compare",
+          "default": "Totalt",
           "order": [
             "0–19 år",
             "20–64 år",
@@ -434,7 +434,8 @@
           "order": [
             "Kvinnor",
             "Män"
-          ]
+          ],
+          "default": "__compare"
         },
         {
           "field": "Matt",
@@ -452,7 +453,7 @@
       ]
     },
     "data": [
-      "e28ee4cf881c1c507a6a63bb00cb2387",
+      "c7e176737bb26cb747f5061c3d4157d8",
       "4337ba879c9d72709c47d390316a4dd9"
     ]
   },
@@ -464,7 +465,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -510,7 +511,7 @@
       ]
     },
     "data": [
-      "a5cdff6126f5c13a4223b510bda0d1d8"
+      "ae2b9ba1b9b2ac7ac4d6734d3518099d"
     ]
   },
   "2.1/4": {
@@ -521,7 +522,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -561,12 +562,13 @@
           "order": [
             "Kvinnor",
             "Män"
-          ]
+          ],
+          "default": "__compare"
         }
       ]
     },
     "data": [
-      "b74254ebb8e1eb3645fff32e492a5406"
+      "cb64f859078322cc9ab7734bbdd4fe32"
     ]
   },
   "2.1/5": {
@@ -577,7 +579,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -610,7 +612,7 @@
       "dimensions": []
     },
     "data": [
-      "926846522ffd73bd4d09864e626291ae"
+      "2c6b232d09f9ccd77b84680eef3cb9c3"
     ]
   },
   "2.2/1": {
@@ -619,7 +621,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -716,7 +718,7 @@
       "measureCode": "000000QE"
     },
     "data": [
-      "fdf8681cd495de8e2b5ab6336b1e38ba"
+      "732b89e0ffb101d7a3cf1757d8d9e7a2"
     ]
   },
   "3.2/2": {
@@ -725,7 +727,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -777,7 +779,7 @@
       "measureCode": "000006XZ"
     },
     "data": [
-      "c97c840cf971f095ebbd3eb819e774e7"
+      "a7e92ac270fb859a166f59f9cfb6564e"
     ]
   },
   "3.4/3": {
@@ -786,7 +788,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -838,7 +840,7 @@
       "measureCode": "000006XZ"
     },
     "data": [
-      "31ed60c62e4dcbf53989e7d2b41107e0"
+      "ffbc9b6598e50b305af5aca1555eb469"
     ]
   },
   "2.2/2": {
@@ -847,7 +849,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -926,7 +928,7 @@
       "measureCode": "000002NI"
     },
     "data": [
-      "71d9157bcfd773695eab53a385e0ba7d"
+      "7b4f274d5e955996eb3be22e4a2ab446"
     ]
   },
   "2.2/3": {
@@ -935,7 +937,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1018,7 +1020,7 @@
       "measureCode": "0000021T"
     },
     "data": [
-      "aed6ea6dc165f833058fd38373289f4c"
+      "1f2cea4322d690ba9e3f25c18a5cb058"
     ]
   },
   "2.2/4": {
@@ -1027,7 +1029,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1111,7 +1113,7 @@
       "measureCode": "000001PB"
     },
     "data": [
-      "91beeb5b51d3f9f51298466400d0ba72"
+      "ad76ddd9bb81d970a15daeef2be316b1"
     ]
   },
   "2.2/6": {
@@ -1120,7 +1122,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1204,7 +1206,7 @@
       "measureCode": "000001PL"
     },
     "data": [
-      "93f019bfbe3400eea9e7d2ceaa84d62a"
+      "ae76241cd1ee77dcdf45d2867b256ea0"
     ]
   },
   "2.3/1": {
@@ -1213,7 +1215,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1281,7 +1283,7 @@
       "tableId": "TAB3981"
     },
     "data": [
-      "53be3273213e00aad5e67104696791f5"
+      "ae944c4a01b3a1dbab5fbabcfa79341c"
     ]
   },
   "2.3/3": {
@@ -1290,7 +1292,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1367,7 +1369,7 @@
       "tableId": "TAB6614"
     },
     "data": [
-      "03b65406a65842ec7f289e0f905e5508"
+      "95d1d643c02269ed2f6f440ef2a40b79"
     ]
   },
   "2.3/4": {
@@ -1376,7 +1378,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1441,7 +1443,7 @@
       "tableId": "TAB4474"
     },
     "data": [
-      "ee1fd8613f661d1e4a28adb757b78122"
+      "c8fe25fbe2b66d3660afcf520d3e6392"
     ]
   },
   "2.4/1": {
@@ -1453,7 +1455,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1516,7 +1518,7 @@
       "extraValue": "Varde_per_1000"
     },
     "data": [
-      "c5d9dccfae9aeb660b388a76db913f3c"
+      "506a59e429161c724970443a1be9ae15"
     ]
   },
   "3.1/2": {
@@ -1525,7 +1527,7 @@
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
-      "00acc64758d8fc7603fedc1572a8d0c4",
+      "fb308e1bdefbe075ccdd396e427c570c",
       "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
@@ -1606,7 +1608,7 @@
       "measureCode": "000002BV"
     },
     "data": [
-      "99cbff54759615e3ad239c10112328b0"
+      "84bd3f2e57bcc8ab3a3c7da6f1ed8ea0"
     ]
   }
 }

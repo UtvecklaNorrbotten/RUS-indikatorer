@@ -1,4 +1,4 @@
-import { lineWidth } from "./linjer.js?v=rus48";
+import { lineWidth } from "./linjer.js?v=rus49";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 

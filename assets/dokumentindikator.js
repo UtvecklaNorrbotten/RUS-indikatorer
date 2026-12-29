@@ -1,11 +1,11 @@
-import { legendWidth } from "./linjer.js?v=rus48";
+import { legendWidth } from "./linjer.js?v=rus49";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash } from "./linjer.js?v=rus48";
-import {specialControls,drawMapPng} from "./export.js?v=rus48";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus48";
-import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=rus48';
-import { municipalityMap } from './kommunkarta.js?v=rus48';
+import { lineDash } from "./linjer.js?v=rus49";
+import {specialControls,drawMapPng} from "./export.js?v=rus49";
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus49";
+import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=rus49';
+import { municipalityMap } from './kommunkarta.js?v=rus49';
 
 const add = (parent, tag, text = '', className = '') => {
   const node = document.createElement(tag);

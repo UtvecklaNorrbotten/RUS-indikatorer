@@ -1,9 +1,9 @@
-import { lineWidth, legendWidth } from "./linjer.js?v=rus48";
+import { lineWidth, legendWidth } from "./linjer.js?v=rus49";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash, vegaDash } from "./linjer.js?v=rus48";
-import { yearRange, filterPanel, filename, chartPng } from "./standard.js?v=rus48";
-import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=rus48";
+import { lineDash, vegaDash } from "./linjer.js?v=rus49";
+import { yearRange, filterPanel, filename, chartPng } from "./standard.js?v=rus49";
+import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=rus49";
 
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";

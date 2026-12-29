@@ -1,14 +1,14 @@
-import { legendWidth } from "./linjer.js?v=rus48";
+import { legendWidth } from "./linjer.js?v=rus49";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash } from "./linjer.js?v=rus48";
-import { downloadControls, drawMapPng } from "./export.js?v=rus48";
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus48";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=rus48";
-import { municipalityMap } from "./kommunkarta.js?v=rus48";
+import { lineDash } from "./linjer.js?v=rus49";
+import { downloadControls, drawMapPng } from "./export.js?v=rus49";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus49";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=rus49";
+import { municipalityMap } from "./kommunkarta.js?v=rus49";
 
 import { asShares, distribution } from "./sysselsatta.js";
-import { yearRange } from "./standard.js?v=rus48";
+import { yearRange } from "./standard.js?v=rus49";
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
 
@@ -1103,7 +1103,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus48");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus49");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });

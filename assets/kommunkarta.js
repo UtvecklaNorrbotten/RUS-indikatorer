@@ -1,4 +1,4 @@
-import { profile, svgNode } from "./diagram.js?v=rus48";
+import { profile, svgNode } from "./diagram.js?v=rus49";
 
 const mapColors = [profile.paleGreen, profile.lightGreen, profile.green].map(hex =>
   hex.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))

@@ -1,4 +1,4 @@
-import { svgNode, formatValue, profile } from "./diagram.js?v=rus48";
+import { svgNode, formatValue, profile } from "./diagram.js?v=rus49";
 
 function sum(values) {
   return values.length && values.every(Number.isFinite) ? values.reduce((a,b) => a+b, 0) : null;

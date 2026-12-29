@@ -1,4 +1,4 @@
-import { legendWidth } from "./linjer.js?v=rus48";
+import { legendWidth } from "./linjer.js?v=rus49";
 // Gemensamma funktioner för indikatorer, även för separata diagram i samma sida.
 export function filename(title, kind, extension) {
   return title.replace(/[\\/:*?"<>|]/g, "-") + " - " + kind + "." + extension;
@@ -367,11 +367,11 @@ document.addEventListener("click", event => {
   if (!grid) return;
   const height = root.getBoundingClientRect().height;
   grid.style.maxHeight = "";
-  queueMicrotask(() => {
+  toggle.addEventListener("click", () => {
     if (grid.hidden) return;
     const reserve = root.getBoundingClientRect().height - grid.getBoundingClientRect().height;
     grid.style.maxHeight = Math.max(0, Math.floor(height - reserve)) + "px";
-  });
+  }, { once:true });
 }, true);
 
 export function yearRange(parent, years, value, change) {

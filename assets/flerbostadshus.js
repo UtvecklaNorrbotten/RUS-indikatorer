@@ -1,7 +1,7 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import {specialControls} from "./export.js?v=rus48";
-import {yearRange,filename,chartPng} from "./standard.js?v=rus48";
-import { download, formatValue, profile, svgNode } from "./diagram.js?v=rus48";
+import {specialControls} from "./export.js?v=rus49";
+import {yearRange,filename,chartPng} from "./standard.js?v=rus49";
+import { download, formatValue, profile, svgNode } from "./diagram.js?v=rus49";
 
 const root = document.querySelector("[data-indikator]");
 const add = (parent, tag, text = "", cls = "") => {

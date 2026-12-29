@@ -1,0 +1,33 @@
+{
+  "codeHash": "576f126e42ce9365bc032a9e5386bc18503d1c13c223ba465f4bcb4f518720df",
+  "files": {
+    "forte.csv": {
+      "url": "https://stfortdatalagret.gdp.forte.se/csvfiles/1a.beslutadFinansiering.csv",
+      "etag": "0x8DF656E9670AD68",
+      "lastModified": "Tue, 29 Dec 2026 05:42:55 GMT",
+      "sha256": "28f6a2ad78ca38b1f7c57d5482eaf1342ca122cd7399bface13bb53f611b82d6"
+    },
+    "formas.csv": {
+      "url": "https://stformdatalagret.gdp.formas.se/csvfiles/1a.beslutadFinansiering.csv",
+      "etag": "0x8DF656EAF35B060",
+      "lastModified": "Tue, 29 Dec 2026 05:43:37 GMT",
+      "sha256": "e41884421eb618eaf075db7cd6aaa3e4cf283016da4f8219b287c01f21fa8c16"
+    },
+    "vr.csv": {
+      "url": "https://stvrdatalagret.gdp.vr.se/csvfiles/1a.beslutadFinansiering.csv",
+      "etag": "0x8DF656F5A699C4F",
+      "lastModified": "Tue, 29 Dec 2026 05:48:24 GMT",
+      "sha256": "e0f2aac4993ac5f3e6786f95d9dac994fd05363c984780fe58bf5eb77214753b"
+    },
+    "vinnova.csv": {
+      "url": "https://stvinndatalagret.gdp.vinnova.se/csvfiles/1a.beslutadFinansiering.csv",
+      "etag": "0x8DF656F037EEEBB",
+      "lastModified": "Tue, 29 Dec 2026 05:45:58 GMT",
+      "sha256": "3df465f5e9e74d8b595690bc4425f534988a01d3877b24d40589e1b0390120a3"
+    }
+  },
+  "outputs": {
+    "3.4/4/vinnova/data.json": "23616a83afa6eb1dae66772ce556efba1e663ba13d52ed13bcb06f41f0d64c68",
+    "3.4/4/vinnova/data.csv": "4c52c1acca340f42cdf774601fe601d25d6f109e4375acdec1edfa4636452d3c"
+  }
+}

@@ -1,15 +1,29 @@
 {
-  "codeHash": "3c9a0da3947b92186812aaa8cf5893aa1e51a465d041b0751bac62fc9c5c9298",
+  "codeHash": "ea5b0a6b2bf8f0fb5f627971ebc54ff74c238bb6f9b7e4ca8486bb727566cd73",
   "files": {
+    "heu2025.pdf": {
+      "url": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf",
+      "etag": "\"1dcd323ee4d9d2f\"",
+      "lastModified": "Thu, 23 Apr 2026 13:20:19 GMT",
+      "sha256": "077cfca0668143af674c122e0fef5a06f8f7b2b35f48e0eb9c6233d10cd952ea"
+    },
     "heu2023.pdf": {
       "url": "https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf",
       "etag": "\"1da925d22a36ea0\"",
       "lastModified": "Fri, 19 Apr 2024 13:26:07 GMT",
       "sha256": "b979295114dc2ddb3f7aaad1ed422f8e609a25206f4425c3e72dc5629238067a"
+    },
+    "1a.beslutadFinansiering.csv": {
+      "url": "https://stvinndatalagret.gdp.vinnova.se/csvfiles/1a.beslutadFinansiering.csv",
+      "etag": "0x8DF656F037EEEBB",
+      "lastModified": "Tue, 29 Dec 2026 05:45:58 GMT",
+      "sha256": "3df465f5e9e74d8b595690bc4425f534988a01d3877b24d40589e1b0390120a3"
     }
   },
   "outputs": {
-    "3.4/4/data.json": "583699455b450a2d73402b34f4a8684f63a60fbca1cc23d9b0f899093c11ef39",
-    "3.4/4/data.csv": "809883b388c1889a53ecc23e96b2560ed7484200613899b01e7c9972c2d1cbb6"
+    "3.4/4/data.json": "4cf10424a6ef7617a799afc1d31862a066ddb687e1c1831e4fb2149a58dfc98f",
+    "3.4/4/data.csv": "4135a542e35a7e79c14433f32b11a2ae6e0b1ad0e3886ef69477607ab29ef7fd",
+    "3.4/4/vinnova/data.json": "5d6c058ca1f5b90b6bd8b5fd40d3591d297937c85558a88248721da510977903",
+    "3.4/4/vinnova/data.csv": "bbf25e5ff525a0d780d2689f28bb1af1a8fead9c694e334a9740f2a718632c70"
   }
 }

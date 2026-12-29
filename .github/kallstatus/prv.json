@@ -1,5 +1,5 @@
 {
-  "codeHash": "2617ee02086edc34d0569c5232aaafd4114fc2fc3e2dbc65280de8f2cef281a1",
+  "codeHash": "5072270cc1f1433b9ebe2844d277bbdc7c4d706f35406cfbab308ae597ca9f06",
   "files": {
     "prv2024.pdf": {
       "url": "https://www.prv.se/globalassets/dokument/statistik/statistikarsbok-2024.pdf",
@@ -17,7 +17,7 @@
       "url": "https://www.prv.se/sv/om-oss/statistik/statistik-om-patent/lansbarometern/svenska-patentansokningar-lansvis/",
       "etag": null,
       "lastModified": null,
-      "sha256": "21179a0de03fea8294d0a48e9875d2c80f5370e1875de332a1a3b16e302a353b",
+      "sha256": "59bb5279baef4def31493bfb07a04fc7fd48c9932432b17bf0d0581ca6367ff5",
       "contentHash": "17451058c684ca21b955f75c0388ac1ad69893dca0102459288893ffa1409348"
     }
   },
@@ -26,7 +26,7 @@
     "3.4/5/data.csv": "3052a718a4bf7257ac526ee8fa715fd859719cfc388137ca22fc00735799362a",
     "3.4/6/data.json": "b11164c9f7abf1556b1baa9d87ca1e6a6541ac76df0c5e2f13083c187a5726a7",
     "3.4/6/data.csv": "98f05b0642fd912d5ebf53b8ac9f4d2d59aaaceefdfbe772bf8d338357ad24ea",
-    "3.4/7/data.json": "93a33c913c481ce0d7e3cd468f4443e385c6f84e5e9a86777f830141e037a272",
-    "3.4/7/data.csv": "d2317c338f5ef97d5cdd2d4d707b9a05505d1d4d1dea1c457a3a7405f7e6923f"
+    "3.4/7/data.json": "a0b59e134c417a1df8391df4f5c938a1f46784c563a3c2bca92555fdfe012ce8",
+    "3.4/7/data.csv": "5a0916f5a4356894f2d6e775d682963048887de7ab3bcde09edca070137bed58"
   }
 }

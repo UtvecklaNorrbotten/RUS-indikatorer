@@ -9,7 +9,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -68,7 +68,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -119,6 +119,108 @@
       "a9fcf5ea509592f19ecc31a4f1e6513a"
     ]
   },
+  "1.2/1/ombyggnad": {
+    "version": {
+      "TAB2143": "2026-05-11T06:00:00Z"
+    },
+    "kod": [
+      "2cb993428f9248b142316dbcc4a80f2e",
+      "00acc64758d8fc7603fedc1572a8d0c4",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
+      "cd17e3f10535e63e6dadc9146ec6e74c",
+      "5043c6aac30b28f4af06a6fd209f5de2",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "a6466a6a544d9e93d33ca25b044a2af3",
+      "6f43306716d8a333aae3d3f2681d1777"
+    ],
+    "urval": {
+      "dataset": "Ombyggda_bostader",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Agarkategori",
+          "label": "Ägarkategori",
+          "total": "Totalt",
+          "totalLabel": "Totalt",
+          "compare": "Jämför ägarkategorier"
+        }
+      ],
+      "tableId": "TAB2143"
+    },
+    "data": [
+      "a1915dd1c2c28ae82111ba034345b9e4"
+    ]
+  },
+  "1.2/1/rivning": {
+    "version": {
+      "TAB2539": "2026-05-11T06:00:00Z"
+    },
+    "kod": [
+      "2cb993428f9248b142316dbcc4a80f2e",
+      "00acc64758d8fc7603fedc1572a8d0c4",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
+      "ba803c487558058c6438adf010c8d852",
+      "0d06fb9f6395ba7e7113da2125d40bf3",
+      "cd17e3f10535e63e6dadc9146ec6e74c",
+      "5043c6aac30b28f4af06a6fd209f5de2",
+      "433049186fc1343bb47ab65ea35c2af2",
+      "a6466a6a544d9e93d33ca25b044a2af3",
+      "6f43306716d8a333aae3d3f2681d1777"
+    ],
+    "urval": {
+      "dataset": "Rivna_bostader",
+      "regionCodes": [
+        "00",
+        "25",
+        "2505",
+        "2506",
+        "2510",
+        "2513",
+        "2514",
+        "2518",
+        "2521",
+        "2523",
+        "2560",
+        "2580",
+        "2581",
+        "2582",
+        "2583",
+        "2584"
+      ],
+      "dimensions": [
+        {
+          "field": "Upplatelseform",
+          "label": "Upplåtelseform",
+          "total": "Totalt",
+          "totalLabel": "Totalt",
+          "compare": "Jämför upplåtelseformer"
+        }
+      ],
+      "tableId": "TAB2539"
+    },
+    "data": [
+      "b2bfe5ddb4ee4d36e6cf1cca15da0588"
+    ]
+  },
   "1.2/2": {
     "version": {
       "TAB824": "2026-04-17T06:00:00Z"
@@ -126,7 +228,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -184,7 +286,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -241,7 +343,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -282,7 +384,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -363,7 +465,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -420,7 +522,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -476,14 +578,14 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
       "a6466a6a544d9e93d33ca25b044a2af3",
-      "58cca3a5fca7dbdb5d4d0e445f541e3f"
+      "c43cb2cfb673749571d5b3cbf9b73e45"
     ],
     "urval": {
       "dataset": "Ekonomisk_forsorjningskvot",
@@ -508,7 +610,7 @@
       "dimensions": []
     },
     "data": [
-      "14d5c23093190279a7c614ab83994977"
+      "926846522ffd73bd4d09864e626291ae"
     ]
   },
   "2.2/1": {
@@ -518,7 +620,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -624,7 +726,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -685,7 +787,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -746,7 +848,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -834,7 +936,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -926,7 +1028,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -1019,7 +1121,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -1112,7 +1214,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -1189,7 +1291,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -1275,7 +1377,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
@@ -1345,21 +1447,21 @@
   "2.4/1": {
     "version": {
       "TAB4693": "2025-03-21T07:00:00Z",
-      "TAB5557": "2026-02-24T07:00:00Z",
-      "TAB638": "2025-02-21T07:00:00Z",
+      "TAB4823": "2025-02-21T07:00:00Z",
+      "TAB6645": "2026-02-24T07:00:00Z",
       "TAB6657": "2026-03-24T07:00:00Z"
     },
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",
       "5043c6aac30b28f4af06a6fd209f5de2",
       "433049186fc1343bb47ab65ea35c2af2",
       "a6466a6a544d9e93d33ca25b044a2af3",
-      "ccedb488c7acb39c5ef3baedb6fcdbe9"
+      "3e577d198ce8a93be8a4c8191fe3cf31"
     ],
     "urval": {
       "dataset": "Inflyttning_kommun_län_riket",
@@ -1400,12 +1502,21 @@
             "Inflyttningar från övriga län",
             "Utrikes inflyttningar"
           ]
+        },
+        {
+          "field": "Fodelseregion",
+          "label": "Födelseregion",
+          "total": "Totalt",
+          "order": [
+            "Inrikes födda",
+            "Utrikes födda"
+          ]
         }
       ],
       "extraValue": "Varde_per_1000"
     },
     "data": [
-      "4574984f28341437cc93161e8ab33b18"
+      "c5d9dccfae9aeb660b388a76db913f3c"
     ]
   },
   "3.1/2": {
@@ -1415,7 +1526,7 @@
     "kod": [
       "2cb993428f9248b142316dbcc4a80f2e",
       "00acc64758d8fc7603fedc1572a8d0c4",
-      "12bb1dade9bbb7858613adf1bc7aed82",
+      "cc0a55309003b1e91e135f1f52f3cdb3",
       "ba803c487558058c6438adf010c8d852",
       "0d06fb9f6395ba7e7113da2125d40bf3",
       "cd17e3f10535e63e6dadc9146ec6e74c",

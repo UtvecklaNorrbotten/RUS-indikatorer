@@ -23,7 +23,9 @@ PDF-sidorna för PRV och Vinnova har även granskats visuellt. Uppgifterna är a
 
 Valutan är euro. Beloppet konverteras inte till kronor. Länstillhörigheten bygger enligt metodavsnittet på sidan 57 på organisationernas egna uppgifter i EU-kommissionens Deltagandeportal. Det kan vara huvudkontorets län. Antagandet att beloppet visar FoU som faktiskt bedrivs i Norrbotten kan därför vara fel: organisationer kan bedriva verksamhet i flera län.
 
-[Vinnovas beslutade finansiering](../3.4/4/vinnova/) hämtas separat ur [Vinnovas öppna CSV-filer](https://gdphub.se/csv-files-vinnova), tabell 1a. Vi summerar beslutad finansiering efter planerat utbetalningsår för finansierade organisationer i Norrbottens län. Ändringsbeslut ingår. Bara avslutade kalenderår visas. Länet avser mottagaren och kan skilja sig från projektets verksamhetsort. Uppgifterna är inte faktiska utbetalningar. Endast årsbelopp publiceras.
+[Beviljade medel från fyra svenska finansiärer](../3.4/4/vinnova/) omfattar Vinnova, Formas, Forte och Vetenskapsrådet från 2018 till senast avslutade kalenderår. Adressen finns kvar för tidigare inbäddningar. Varje belopp i beslutadFinansiering räknas en gång för mottagarens säteslän och planerat betalningsår. Ändringsbeslut ingår. Riket omfattar alla svenska mottagare, inklusive dem utan registrerat län. Beloppen får inte läggas ihop med Horisont Europa eftersom svenska finansiärer även fördelar samfinansierade bidrag (Vinnovas årsbok 2025, s. 21).
+
+Kör `python scripts/uppdatera_dokumentdata.py --source=gdp --force` med GDP_VINNOVA_API_KEY, GDP_FORMAS_API_KEY, GDP_FORTE_API_KEY och GDP_VR_API_KEY i miljön. Anropen till finansieradeaktiviteter kontrolleras mot x-totalrecords, unika diarienummer och myndigheternas [tabell 1a](https://gdphub.se/csv-files). Endast aggregerade belopp sparas. Vid avvikelse lämnas tidigare data kvar.
 
 ## 3.4/5–6: PRV:s årsböcker
 

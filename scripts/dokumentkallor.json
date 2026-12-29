@@ -33,8 +33,7 @@
   },
   "vinnova": {
     "pages": [
-      "3.4/4",
-      "3.4/4/vinnova"
+      "3.4/4"
     ],
     "files": {
       "heu2023.pdf": {
@@ -42,9 +41,25 @@
       },
       "heu2025.pdf": {
         "url": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf"
-      },
-      "1a.beslutadFinansiering.csv": {
+      }
+    }
+  },
+  "gdp": {
+    "pages": [
+      "3.4/4/vinnova"
+    ],
+    "files": {
+      "vinnova.csv": {
         "url": "https://stvinndatalagret.gdp.vinnova.se/csvfiles/1a.beslutadFinansiering.csv"
+      },
+      "formas.csv": {
+        "url": "https://stformdatalagret.gdp.formas.se/csvfiles/1a.beslutadFinansiering.csv"
+      },
+      "forte.csv": {
+        "url": "https://stfortdatalagret.gdp.forte.se/csvfiles/1a.beslutadFinansiering.csv"
+      },
+      "vr.csv": {
+        "url": "https://stvrdatalagret.gdp.vr.se/csvfiles/1a.beslutadFinansiering.csv"
       }
     }
   }

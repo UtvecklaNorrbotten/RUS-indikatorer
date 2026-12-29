@@ -1,21 +1,29 @@
-name: Kontrollera GDP-anslutningar
+name: RUS webbdata · GDP
 on:
+  schedule:
+    - cron: '12 5 * * 2'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/gdp-kontroll.yml', 'scripts/gdp.py']
+    paths:
+      - '.github/workflows/gdp-kontroll.yml'
+      - '.github/workflows/webbdata-dokument.yml'
+      - 'scripts/gdp.py'
+      - 'scripts/dokumentkallor.json'
+      - 'scripts/uppdatera_dokumentdata.py'
+      - 'assets/dokumentindikatorer.json'
 permissions:
-  contents: read
+  contents: write
+  pages: write
 jobs:
-  kontroll:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-      - name: Jämför alla GDP-belopp med myndigheternas CSV-filer
-        env:
-          GDP_VINNOVA_API_KEY: ${{ secrets.GDP_VINNOVA_API_KEY }}
-          GDP_FORTE_API_KEY: ${{ secrets.GDP_FORTE_API_KEY }}
-          GDP_FORMAS_API_KEY: ${{ secrets.GDP_FORMAS_API_KEY }}
-          GDP_VR_API_KEY: ${{ secrets.GDP_VR_API_KEY }}
-        run: python scripts/gdp.py
+  uppdatera:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/webbdata-dokument.yml
+    with:
+      kalla: gdp
+      tvinga: true
+    secrets:
+      GDP_VINNOVA_API_KEY: ${{ secrets.GDP_VINNOVA_API_KEY }}
+      GDP_FORMAS_API_KEY: ${{ secrets.GDP_FORMAS_API_KEY }}
+      GDP_FORTE_API_KEY: ${{ secrets.GDP_FORTE_API_KEY }}
+      GDP_VR_API_KEY: ${{ secrets.GDP_VR_API_KEY }}

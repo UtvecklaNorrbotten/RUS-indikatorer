@@ -313,7 +313,7 @@ async function start(root) {
           color, dash };
       });
       keys=series;
-      const valuesInView = orderedCodes.flatMap(code => periods.map(y => amount(get(y,code))));
+      const valuesInView = (config.scaleToSelection ? codes() : orderedCodes).flatMap(code => periods.map(y => amount(get(y,code))));
       chart.render({ years: periods, series, selected: selection.selected, unit: unit(), year: state.year, integerTicks: config.integerTicks,
         fixedAxis: datasetValueAxis(valuesInView,6,false),
         seriesBreaks: (config.breaks ?? []).map(b => b.year) });

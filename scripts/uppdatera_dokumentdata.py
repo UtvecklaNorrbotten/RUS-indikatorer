@@ -380,24 +380,27 @@ def extract_vinnova(documents):
 
 
 def extract_national_funding(documents):
-    name = '1a.beslutadFinansiering.csv'
-    reader = csv.DictReader(io.TextIOWrapper(io.BytesIO(documents.body(name)), encoding='utf-16'), delimiter=';')
-    totals = {}
-    for item in reader:
-        if item['organisationLan'] != 'Norrbottens län':
-            continue
-        require(item['finansiarNamn'] == 'Vinnova' and item['organisationLandskod'] == 'SE'
-                and item['organisationRoll'] == 'FinansieradOrganisation', 'Kontrollera Vinnovas mottagare')
-        year = int(item['beslutadFinansieringAr'])
-        if year >= date.today().year:
-            continue
-        amount = Decimal(item['beslutadFinansieringBelopp'].replace(',', '.'))
-        require(amount.is_finite(), 'Ogiltigt finansieringsbelopp')
-        totals[year] = totals.get(year, Decimal(0)) + amount
-    require(totals and set(totals) == set(range(min(totals), max(totals)+1)), 'Ofullständig årsserie')
-    rows = [documents.row(name, year, '25', float(value), str(value), 'Beslutad finansiering',
-                          f'Norrbottens län, planerat utbetalningsår {year}', Enhet='Kronor')
-            for year, value in sorted(totals.items())]
+    import gdp
+    from concurrent.futures import ThreadPoolExecutor
+
+    def fetch(agency):
+        raw = documents.body(agency + '.csv')
+        return gdp.from_csv(raw) if documents.offline else gdp.verified(agency, raw)
+
+    with ThreadPoolExecutor(4) as pool:
+        parts = list(pool.map(fetch, gdp.AGENCIES))
+    version = sha(''.join(documents.versions[a + '.csv']['sha256']
+                          for a in gdp.AGENCIES).encode())
+    rows = []
+    for year in range(gdp.START, date.today().year):
+        require(all(p.get((year, '00'), 0) > 0 for p in parts), f'GDP: ofullständigt år {year}')
+        for code in ['00', *gdp.COUNTIES.values()]:
+            value = sum(p.get((year, code), Decimal(0)) for p in parts)
+            rows.append(dict(Ar=year, Regionkod=code, Region=REGIONS[code], Varde=float(value),
+                             Kallvarde=str(value), Enhet='Kronor', Kvalificering='',
+                             Kalla='https://gdphub.se/csv-files', Kallfil='GDP, fyra finansiärer',
+                             Kallversion=version, Tabell='Beslutad finansiering',
+                             Position=f'{REGIONS[code]}, planerat utbetalningsår {year}'))
     return {'3.4/4/vinnova': {'rows': rows, 'updated': date.today().isoformat()}}
 
 
@@ -449,7 +452,7 @@ def export(source, documents, datasets, configs, selected, root):
             data['csvFields'] = FIELDS
             data['dataset'] = configs[page]['dataset']
             data['regions'] = {k: REGIONS[k] for k in configs[page]['regionCodes']}
-            used_files = {r['Kallfil'] for r in rows}
+            used_files = set(documents.versions) if source == 'gdp' else {r['Kallfil'] for r in rows}
             data['sources'] = {n: documents.versions[n] for n in sorted(used_files)}
             encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode() + b'\n'
             csv_data = csv_bytes(rows)
@@ -495,7 +498,8 @@ def main():
                     + (ROOT / 'scripts/requirements-dokument.txt').read_bytes()
                     + (ROOT / 'scripts/lan.json').read_bytes() + (ROOT / 'r/regionnamn.json').read_bytes()
                     + json.dumps({p: configs[p] for p in SOURCES[source]['pages']}, sort_keys=True).encode())
-    if source == 'vinnova':
+    if source == 'gdp':
+        code_hash = sha(code_hash.encode() + (ROOT / 'scripts/gdp.py').read_bytes())
         code_hash = sha(f'{code_hash}-{date.today().year}'.encode())
     skipped, success, failed = [], [], []
     complete = all((root / p / f).exists() and status.get('outputs', {}).get(f'{p}/{f}') == sha((root / p / f).read_bytes())
@@ -538,13 +542,10 @@ def main():
                             datasets[page] = extract(document)
                         except Exception as exc:
                             print(f'{page}: {exc}', file=sys.stderr)
+            elif source == 'gdp':
+                datasets = extract_national_funding(document)
             else:
-                for page, extract in [('3.4/4', extract_vinnova), ('3.4/4/vinnova', extract_national_funding)]:
-                    if page in selected:
-                        try:
-                            datasets.update(extract(document))
-                        except Exception as exc:
-                            print(f'{page}: {exc}', file=sys.stderr)
+                datasets = extract_vinnova(document)
         except Exception as exc:
             print(f'{source}: {exc}', file=sys.stderr)
         success, failed = export(source, document, datasets, configs, selected, root)

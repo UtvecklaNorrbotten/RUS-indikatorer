@@ -2,6 +2,15 @@ name: RUS webbdata · dokumentkällor
 
 on:
   workflow_call:
+    secrets:
+      GDP_VINNOVA_API_KEY:
+        required: false
+      GDP_FORMAS_API_KEY:
+        required: false
+      GDP_FORTE_API_KEY:
+        required: false
+      GDP_VR_API_KEY:
+        required: false
     inputs:
       kalla:
         type: string
@@ -43,6 +52,10 @@ jobs:
       - name: Kontrollera filversioner, läs och validera källtabeller
         id: hamtning
         env:
+          GDP_VINNOVA_API_KEY: ${{ secrets.GDP_VINNOVA_API_KEY }}
+          GDP_FORMAS_API_KEY: ${{ secrets.GDP_FORMAS_API_KEY }}
+          GDP_FORTE_API_KEY: ${{ secrets.GDP_FORTE_API_KEY }}
+          GDP_VR_API_KEY: ${{ secrets.GDP_VR_API_KEY }}
           TVINGA: ${{ inputs.tvinga }}
         shell: bash
         run: |

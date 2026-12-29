@@ -33,11 +33,18 @@
   },
   "vinnova": {
     "pages": [
-      "3.4/4"
+      "3.4/4",
+      "3.4/4/vinnova"
     ],
     "files": {
       "heu2023.pdf": {
         "url": "https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf"
+      },
+      "heu2025.pdf": {
+        "url": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf"
+      },
+      "1a.beslutadFinansiering.csv": {
+        "url": "https://stvinndatalagret.gdp.vinnova.se/csvfiles/1a.beslutadFinansiering.csv"
       }
     }
   }

@@ -110,18 +110,30 @@
   "3.4/4": {
     "dataset": "Horisont_Europa_Norrbotten",
     "title": "Beviljade medel inom Horisont Europa till deltagare i Norrbotten",
-    "description": "Ackumulerade beviljade medel från programstarten 2021. Årsbok 2023, bilagedata till och med februari 2024.",
+    "description": "Beviljade EU-medel sedan 2021 enligt vald årsbok. Beloppen är ackumulerade.",
     "unit": "Euro",
-    "source": "Vinnova, Horisont Europa – årsbok 2023",
-    "sourceUrl": "https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf#page=111",
-    "note": "Tabell 78, sidan 111: 35 078 913 euro. Detta är beviljade EU-medel, inte utbetalade medel, Vinnovas samlade projektmedel eller ett årsbelopp för 2023. Länet bestäms av organisationernas uppgifter i EU:s Deltagandeportal. Ofta anges huvudkontorets län, vilket kan skilja sig från den plats där verksamheten bedrivs. Publikationen har olika tidsangivelser för rapport och bilagor; detta värde följer bilagans ackumulerade data till och med februari 2024.",
+    "source": "Vinnova, Horisont Europa – årsböcker 2023 och 2025",
+    "sourceUrl": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf#page=102",
+    "note": "Årsbok 2025, tabell 86, bygger på uppgifter från början av 2026. Årsbok 2023, tabell 78, avser februari 2024. Beloppen ska inte summeras. Länet avser organisationens registrering i EU:s deltagarportal och kan skilja sig från projektets verksamhetsort.",
     "region": "25",
     "regionCodes": [
       "25"
     ],
     "dimensions": [],
     "snapshot": true,
-    "integerTicks": true
+    "integerTicks": true,
+    "relatedViews": [
+      {
+        "label": "Vinnova",
+        "href": "vinnova/",
+        "active": false
+      },
+      {
+        "label": "Horisont Europa",
+        "href": "./",
+        "active": true
+      }
+    ]
   },
   "4.4/5": {
     "dataset": "Narhet_1_Gbit",
@@ -235,5 +247,32 @@
       }
     ],
     "methodUrl": "https://statistik.pts.se/files/mobiltacknings-och-bredbandskartlaggning/pts-mobilt%C3%A4ckning-och-bredbandskartl%C3%A4ggning-2024-metodbilaga.pdf"
+  },
+  "3.4/4/vinnova": {
+    "dataset": "Vinnova_Norrbotten",
+    "title": "Vinnovas beslutade finansiering till organisationer i Norrbotten",
+    "description": "Beslutade belopp i kronor efter planerat utbetalningsår. Endast avslutade kalenderår visas.",
+    "unit": "Kronor",
+    "source": "Vinnova, beslutad finansiering",
+    "sourceUrl": "https://gdphub.se/csv-files-vinnova",
+    "note": "Beloppen avser finansierade organisationer med Norrbottens län som registrerat län. De inkluderar ändringsbeslut och kan revideras. De visar varken faktiska utbetalningar eller var projekten genomförs.",
+    "region": "25",
+    "regionCodes": [
+      "25"
+    ],
+    "dimensions": [],
+    "integerTicks": true,
+    "relatedViews": [
+      {
+        "label": "Vinnova",
+        "href": "./",
+        "active": true
+      },
+      {
+        "label": "Horisont Europa",
+        "href": "../",
+        "active": false
+      }
+    ]
   }
 }

@@ -22,6 +22,7 @@ on:
       - 'r/hamta_*.R'
       - 'r/malbilder/RUS_malbild_1.1.1.R'
       - 'r/malbilder/RUS_malbild_1.2_bostader.R'
+      - 'r/malbilder/RUS_malbild_1.2_forandring.R'
       - 'r/malbilder/RUS_malbild_2.[12]*.R'
       - 'r/malbilder/RUS_malbild_3.1.2.R'
       - 'r/malbilder/RUS_malbild_3.2.2.R'

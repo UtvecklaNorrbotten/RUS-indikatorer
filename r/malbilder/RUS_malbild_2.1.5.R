@@ -9,7 +9,7 @@ sysselsatta <- pxweb2_hamta_data(tabell, list(
   transmute(Ar = as.integer(Tid), Regionkod = Region, Sysselsatta = value)
 stopifnot(all(is.na(sysselsatta$Sysselsatta) | sysselsatta$Sysselsatta >= 0))
 
-# ---- Beräkna antal sysselsatta per 100 invånare ----
+# ---- Beräkna antal ej sysselsatta per 100 sysselsatta ----
 
 folkmangd <- hamta_folkmangd(geografier)
 invanare <- folkmangd$data |>
@@ -20,8 +20,8 @@ stopifnot(length(gemensamma_ar) > 0L)
 forsorjningskvot <- sysselsatta |>
   filter(Ar %in% gemensamma_ar) |>
   left_join(invanare, by = c("Ar", "Regionkod"), relationship = "one-to-one") |>
-  mutate(Varde = if_else(Invanare > 0, 100 * Sysselsatta / Invanare, NA_real_))
-stopifnot(all(is.na(forsorjningskvot$Varde) | dplyr::between(forsorjningskvot$Varde, 0, 100)))
+  mutate(Varde = if_else(Sysselsatta > 0, 100 * (Invanare - Sysselsatta) / Sysselsatta, NA_real_))
+stopifnot(all(is.na(forsorjningskvot$Varde) | forsorjningskvot$Varde >= 0))
 
 # ---- Lägg till källmetadata ----
 

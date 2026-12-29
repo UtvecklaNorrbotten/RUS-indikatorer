@@ -12,6 +12,8 @@ webbkallor <- list(
   scb = list(
     "1.1/1" = c("RUS_malbild_1.1.1.R", "TAB4199", "TAB4242", "folkmangd"),
     "1.2/1" = "RUS_malbild_1.2_bostader.R",
+    "1.2/1/ombyggnad" = "RUS_malbild_1.2_forandring.R",
+    "1.2/1/rivning" = "RUS_malbild_1.2_forandring.R",
     "1.2/2" = "RUS_malbild_1.2_bostader.R",
     "1.4/1" = "RUS_malbild_1.4.1.R",
     "2.1/1" = c("RUS_malbild_2.1.1.R", "TAB2527", "TAB6056", "TAB6533"),
@@ -29,7 +31,7 @@ webbkallor <- list(
     "2.3/1" = "RUS_malbild_2.3.1.R",
     "2.3/3" = "RUS_malbild_2.3.3.R",
     "2.3/4" = "RUS_malbild_2.3.4.R",
-    "2.4/1" = c("RUS_malbild_2.4.1.R", "TAB4693", "TAB638", "inflyttning"),
+    "2.4/1" = c("RUS_malbild_2.4.1.R", "TAB4693", "TAB4823", "inflyttning"),
     "3.1/2" = "RUS_malbild_3.1.2.R"
   ),
   kolada = list(
@@ -71,7 +73,7 @@ las_kallversion <- function(kalla, skriptinfo, installningar) {
     if ("inflyttning" %in% tabeller) {
       tabeller <- c(setdiff(tabeller, "inflyttning"),
                     pxweb2_arstabeller("Flyttningar", "Flyttningar efter födelseregion, region, ålder och kön.", "TAB6657")$id,
-                    pxweb2_arstabeller("civilstånd", "Folkmängden efter region, civilstånd, ålder och kön.", "TAB5557")$id)
+                    pxweb2_arstabeller('"Inrikes och utrikes födda efter region"', "Inrikes och utrikes födda efter region, ålder och kön.", "TAB6645")$id)
     }
     tabeller <- sort(unique(tabeller))
     stopifnot(length(tabeller) > 0L)

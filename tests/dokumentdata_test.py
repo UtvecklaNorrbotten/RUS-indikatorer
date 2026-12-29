@@ -22,7 +22,7 @@ spec.loader.exec_module(module)
 CONFIG = json.loads((ROOT / 'assets/dokumentindikatorer.json').read_text())
 DATA = {page: json.loads((ROOT / page / 'data.json').read_text()) for page in CONFIG}
 ANCHORS = {
-    '3.4/4': ({'Ar': 2023, 'Regionkod': '25'}, 35078913, 'Sida 111; raden Norrbottens län'),
+    '3.4/4': ({'Ar': 2025, "Regionkod": "25"}, 54201263, 'Sida 102; raden Norrbottens län'),
     '3.4/5': ({'Ar': 2025, 'Regionkod': '25'}, 70, 'Tryckt sida 44; PDF-sida 45; Norrbotten; kolumn 2025'),
     '3.4/6': ({'Ar': 2025, 'Regionkod': '25'}, 6, 'Tryckt sida 51; PDF-sida 52; NORRBOTTEN; kolumn 2025'),
     '3.4/7': ({'Ar': 2024, 'Regionkod': '25'}, 21, 'Norrbotten; kolumn 2024'),
@@ -126,8 +126,8 @@ class OriginalFiles(unittest.TestCase):
         with pdfplumber.open(ORIGINALS / 'prv2025.pdf') as pdf:
             self.assertIn('Norrbotten 125 114 111 91 70', pdf.pages[44].extract_text())
             self.assertIn('NORRBOTTEN 5 2 8 2 6', pdf.pages[51].extract_text())
-        with pdfplumber.open(ORIGINALS / 'heu2023.pdf') as pdf:
-            self.assertIn('Norrbottens län 58 5 53 35 078 913 €', pdf.pages[110].extract_text())
+        with pdfplumber.open(ORIGINALS / 'heu2025.pdf') as pdf:
+            self.assertIn('Norrbottens län 93 10 83 54 201 263 €', pdf.pages[101].extract_text())
 
     def test_live_patent_table_independent_sum(self):
         from lxml import html

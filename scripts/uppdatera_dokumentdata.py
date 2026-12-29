@@ -8,6 +8,7 @@ No API substitutes and no reconstruction of missing/qualified source values.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from decimal import Decimal
 import csv
 import hashlib
@@ -330,7 +331,7 @@ def extract_mobile(documents):
         'teknikurvalet 2G/3G/4G exklusive 450 MHz. Jämförbarheten behöver verifieras.']}
 
 
-def extract_vinnova(documents):
+def extract_heu2023(documents):
     name = 'heu2023.pdf'
     # Stable table number, title, currency and source-period guards.
     texts = documents.pdf_text(name)
@@ -352,6 +353,52 @@ def extract_vinnova(documents):
         'Tabell 78. Deltagare från Norrbotten', f'Sida {page_no}; raden Norrbottens län',
         Enhet='Euro', Metodperiod='Ackumulerat från programstart 2021; bilagor till och med februari 2024')
     return {'3.4/4': {'rows': [row], 'updated': '2024-04-19', 'snapshot': True}}
+
+
+def extract_vinnova(documents):
+    name = 'heu2025.pdf'
+    # Stable table number, title, currency and source-period guards.
+    texts = documents.pdf_text(name)
+    require('Horisont Europa' in texts[0], 'Vinnova: fel publikation')
+    require(any('början av februari 2026' in t for t in texts), 'Vinnova: dataperiod har ändrats')
+    candidates = [(i + 1, t) for i, t in enumerate(texts) if 'Tabell 86. Deltagare från Norrbotten' in t]
+    require(len(candidates) == 1, 'Vinnova: tabell 86 saknas eller dubbleras')
+    page_no, text = candidates[0]
+    text = text.split('Tabell 86.')[1].split('Tabell 87.')[0]
+    require('Beviljade medel' in text, 'Vinnova: valuta eller mått har ändrats')
+    # The county total is the authoritative metric. Organisation breakdown is
+    # not summed: rounded source entries can differ from the published total.
+    match = re.search(r'Norrbottens län\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d ]+)\s*€', text)
+    require(match is not None, 'Vinnova: Norrbottens länstotal kunde inte läsas')
+    participants, coordinators, other = map(int, match.group(1, 2, 3))
+    require(participants == coordinators + other, 'Vinnova: deltagandesumman stämmer inte')
+    value = int(match[4].replace(' ', ''))
+    row = documents.row(name, 2025, '25', value, match[4] + ' €',
+        'Tabell 86. Deltagare från Norrbotten', f'Sida {page_no}; raden Norrbottens län',
+        Enhet='Euro', Metodperiod='Ackumulerat från programstart 2021; årsbok 2025, början av 2026')
+    return {'3.4/4': {'rows': extract_heu2023(documents)['3.4/4']['rows'] + [row], 'updated': '2026-04-20', 'snapshot': True}}
+
+
+def extract_national_funding(documents):
+    name = '1a.beslutadFinansiering.csv'
+    reader = csv.DictReader(io.TextIOWrapper(io.BytesIO(documents.body(name)), encoding='utf-16'), delimiter=';')
+    totals = {}
+    for item in reader:
+        if item['organisationLan'] != 'Norrbottens län':
+            continue
+        require(item['finansiarNamn'] == 'Vinnova' and item['organisationLandskod'] == 'SE'
+                and item['organisationRoll'] == 'FinansieradOrganisation', 'Kontrollera Vinnovas mottagare')
+        year = int(item['beslutadFinansieringAr'])
+        if year >= date.today().year:
+            continue
+        amount = Decimal(item['beslutadFinansieringBelopp'].replace(',', '.'))
+        require(amount.is_finite(), 'Ogiltigt finansieringsbelopp')
+        totals[year] = totals.get(year, Decimal(0)) + amount
+    require(totals and set(totals) == set(range(min(totals), max(totals)+1)), 'Ofullständig årsserie')
+    rows = [documents.row(name, year, '25', float(value), str(value), 'Beslutad finansiering',
+                          f'Norrbottens län, planerat utbetalningsår {year}', Enhet='Kronor')
+            for year, value in sorted(totals.items())]
+    return {'3.4/4/vinnova': {'rows': rows, 'updated': date.today().isoformat()}}
 
 
 def validate(rows, config):
@@ -448,6 +495,8 @@ def main():
                     + (ROOT / 'scripts/requirements-dokument.txt').read_bytes()
                     + (ROOT / 'scripts/lan.json').read_bytes() + (ROOT / 'r/regionnamn.json').read_bytes()
                     + json.dumps({p: configs[p] for p in SOURCES[source]['pages']}, sort_keys=True).encode())
+    if source == 'vinnova':
+        code_hash = sha(f'{code_hash}-{date.today().year}'.encode())
     skipped, success, failed = [], [], []
     complete = all((root / p / f).exists() and status.get('outputs', {}).get(f'{p}/{f}') == sha((root / p / f).read_bytes())
                    for p in selected for f in ['data.json', 'data.csv'])
@@ -490,7 +539,12 @@ def main():
                         except Exception as exc:
                             print(f'{page}: {exc}', file=sys.stderr)
             else:
-                datasets = extract_vinnova(document)
+                for page, extract in [('3.4/4', extract_vinnova), ('3.4/4/vinnova', extract_national_funding)]:
+                    if page in selected:
+                        try:
+                            datasets.update(extract(document))
+                        except Exception as exc:
+                            print(f'{page}: {exc}', file=sys.stderr)
         except Exception as exc:
             print(f'{source}: {exc}', file=sys.stderr)
         success, failed = export(source, document, datasets, configs, selected, root)

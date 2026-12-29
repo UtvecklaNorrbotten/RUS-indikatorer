@@ -711,6 +711,23 @@
         "totalLabel": "Samtliga upplåtelseformer",
         "compare": "Jämför upplåtelseformer"
       }
+    ],
+    "relatedViews": [
+      {
+        "label": "Nybyggnad",
+        "active": true,
+        "href": "./"
+      },
+      {
+        "label": "Ombyggnad",
+        "active": false,
+        "href": "./ombyggnad/"
+      },
+      {
+        "label": "Rivning",
+        "active": false,
+        "href": "./rivning/"
+      }
     ]
   },
   "1.2/2": {
@@ -766,7 +783,11 @@
     "dataset": "Bostadsmarknadslage",
     "map": "norrbotten-kommuner.json",
     "defaultView": "map",
-    "mapColors": ["#DC6320", "#FFDF3D", "#55AF66"],
+    "mapColors": [
+      "#DC6320",
+      "#FFDF3D",
+      "#55AF66"
+    ],
     "description": "Kommunernas egna bedömningar i Boverkets bostadsmarknadsenkät.",
     "title": "Bostadsmarknadsläget",
     "unit": "Kommunens bedömning",
@@ -1086,8 +1107,8 @@
   "2.1/5": {
     "dataset": "Ekonomisk_forsorjningskvot",
     "title": "Ekonomisk försörjningskvot",
-    "description": "Antal sysselsatta invånare per 100 invånare.",
-    "unit": "Sysselsatta per 100 invånare",
+    "description": "Antal invånare som inte är sysselsatta per 100 sysselsatta.",
+    "unit": "Ej sysselsatta per 100 sysselsatta",
     "map": "norrbotten-kommuner.json",
     "defaultView": "map",
     "mapScaleStep": 5,
@@ -1103,7 +1124,7 @@
         "url": "https://statistikdatabasen2.scb.se/sv/table/TAB6776"
       }
     ],
-    "note": "Täljaren är det slutliga årsgenomsnittet av sysselsatta 15–74 år efter bostadens belägenhet. Nämnaren är folkmängden i alla åldrar per 31 december. SCB ändrade klassificeringen av företagare 2024.",
+    "note": "Från hela folkmängden den 31 december dras årsgenomsnittet av sysselsatta 15–74 år efter bostadsort. Skillnaden divideras med antalet sysselsatta och multipliceras med 100. SCB ändrade klassificeringen av företagare 2024.",
     "methodUrl": "https://www.scb.se/FAQ-CKM",
     "methodInfo": {
       "label": "Röjandeskydd i källuppgifterna",
@@ -1318,12 +1339,12 @@
     "dataset": "Median_nettoinkomst",
     "tableId": "TAB354",
     "measureCode": "0000021T",
-    "title": "Median nettoinkomst",
+    "title": "Mediannettoinkomst",
     "description": "Årlig median för personer som bott i Sverige hela året. Beloppen är i löpande priser.",
     "unit": "Tusen kronor",
     "source": "SCB, inkomst- och taxeringsregistret",
     "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB354",
-    "note": "Nettoinkomst är skattepliktiga och skattefria inkomster efter skatt och övriga negativa transfereringar. Vistelsetid gäller utrikes födda. Saknade och sekretessmarkerade uppgifter visas som luckor.",
+    "note": "Nettoinkomsten omfattar bland annat lön, pension, bidrag och kapitalinkomster efter skatt och avdrag för exempelvis återbetalda studielån. Medianen är det mittersta värdet när inkomsterna ordnas efter storlek. Vistelsetid gäller utrikes födda.",
     "region": "25",
     "regionCodes": [
       "00",
@@ -1639,9 +1660,17 @@
       {
         "label": "TAB6657 (från 2025)",
         "url": "https://statistikdatabasen2.scb.se/sv/table/TAB6657"
+      },
+      {
+        "label": "Folkmängd, TAB4823",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB4823"
+      },
+      {
+        "label": "Folkmängd, TAB6645",
+        "url": "https://statistikdatabasen2.scb.se/sv/table/TAB6645"
       }
     ],
-    "note": "Antal inflyttningar under året per 1 000 invånare i samma geografi och kön den 31 december. Flytt inom en kommun ingår inte. För länet visas inflyttning från övriga län och utlandet. För riket visas inflyttning från utlandet.",
+    "note": "Inflyttningar per 1 000 invånare med samma kön och födelseregion i området den 31 december. Flytt inom kommunen ingår inte. Länet omfattar flyttar från andra län och utlandet. Riket omfattar flyttar från utlandet. Från 2025 används SCB:s publicerade totaler.",
     "methodInfo": {
       "label": "Slumpmässig osäkerhet från 2025",
       "text": "SCB använder Cell Key Method (CKM) för att skydda enskilda personer. Publicerade totaler kan skilja sig från summan av sina delar."
@@ -1682,6 +1711,15 @@
           "Inflyttningar från kommuner inom länet",
           "Inflyttningar från övriga län",
           "Utrikes inflyttningar"
+        ]
+      },
+      {
+        "field": "Fodelseregion",
+        "label": "Födelseregion",
+        "total": "Totalt",
+        "order": [
+          "Inrikes födda",
+          "Utrikes födda"
         ]
       }
     ]
@@ -2137,7 +2175,7 @@
   "1.1/5": {
     "dataset": "LOK_deltagare",
     "title": "Unga anslutna till idrottsföreningar med LOK-stöd",
-    "description": "Unika deltagare 7–25 år per 100 invånare i samma ålder och kön.",
+    "description": "Deltagare i LOK-stödda aktiviteter per 100 invånare i åldern 7–25 år.",
     "unit": "Deltagare per 100 invånare 7–25 år",
     "source": "Riksidrottsförbundet, LOK-stöd per område",
     "sourceUrl": "https://www.rf.se/forskning-och-statistik/statistik/lok-stod-per-omrade",
@@ -2182,8 +2220,8 @@
   },
   "4.2/1": {
     "dataset": "Laddpunkter",
-    "title": "Offentligt tillgängliga laddpunkter",
-    "description": "Antal laddpunkter i kommunen, efter laddningskategori.",
+    "title": "Laddpunkter för elfordon",
+    "description": "Antal offentligt tillgängliga laddpunkter efter laddningskategori.",
     "unit": "Antal laddpunkter",
     "source": "Kolada, N07710–N07713",
     "sourceUrl": "https://www.kolada.se/",
@@ -2416,6 +2454,124 @@
         "label": "Fartygsanlöp",
         "href": "./",
         "active": true
+      }
+    ]
+  },
+  "1.2/1/ombyggnad": {
+    "dataset": "Ombyggda_bostader",
+    "tableId": "TAB2143",
+    "description": "Antal tillkomna bostäder minus borttagna bostäder vid ombyggnad av flerbostadshus.",
+    "rounding": {
+      "step": 1
+    },
+    "map": "norrbotten-kommuner.json",
+    "title": "Nettoförändring av bostäder vid ombyggnad",
+    "unit": "Antal bostäder",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB2143",
+    "note": "En ombyggnad kan både öka och minska antalet lägenheter. Renoveringar utan ändrat antal ger inget nettotillskott.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "dimensions": [
+      {
+        "field": "Agarkategori",
+        "label": "Ägarkategori",
+        "total": "Totalt",
+        "totalLabel": "Totalt",
+        "compare": "Jämför ägarkategorier"
+      }
+    ],
+    "relatedViews": [
+      {
+        "label": "Nybyggnad",
+        "active": false,
+        "href": "../"
+      },
+      {
+        "label": "Ombyggnad",
+        "active": true,
+        "href": "../ombyggnad/"
+      },
+      {
+        "label": "Rivning",
+        "active": false,
+        "href": "../rivning/"
+      }
+    ]
+  },
+  "1.2/1/rivning": {
+    "dataset": "Rivna_bostader",
+    "tableId": "TAB2539",
+    "description": "Antal lägenheter som rivits under året.",
+    "rounding": {
+      "step": 1
+    },
+    "map": "norrbotten-kommuner.json",
+    "title": "Rivna bostäder i flerbostadshus",
+    "unit": "Antal bostäder",
+    "source": "SCB",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB2539",
+    "note": "Omfattar rivningar i flerbostadshus.",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "dimensions": [
+      {
+        "field": "Upplatelseform",
+        "label": "Upplåtelseform",
+        "total": "Totalt",
+        "totalLabel": "Totalt",
+        "compare": "Jämför upplåtelseformer"
+      }
+    ],
+    "relatedViews": [
+      {
+        "label": "Nybyggnad",
+        "active": false,
+        "href": "../"
+      },
+      {
+        "label": "Ombyggnad",
+        "active": false,
+        "href": "../ombyggnad/"
+      },
+      {
+        "label": "Rivning",
+        "active": true,
+        "href": "../rivning/"
       }
     ]
   }

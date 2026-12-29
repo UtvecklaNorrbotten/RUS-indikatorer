@@ -226,8 +226,16 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const url = new URL(location.href);
   const history = breadth && url.searchParams.get("diagram") === "utveckling";
   const shortName = code => code === "25" ? "Norrbotten" : regions[code];
-  const types = migration ? dimensions[1].parts : [];
-  const sexes = migration ? dimensions[0].parts : [];
+  const totalType = "Samtliga inflyttningar";
+  const allTypes = migration ? dimensions[1].parts : [];
+  const splitTypes = allTypes.filter(type => type !== totalType);
+  const births = migration ? ["Totalt", ...dimensions[2].parts] : [];
+  const allSexes = migration ? ["Totalt", ...dimensions[0].parts] : [];
+  let birth = "Totalt";
+  let types = splitTypes;
+  let sexChoice = "";
+  let typeChoice = "";
+  let sexes = migration ? dimensions[0].parts : [];
   const geographyName = code => migration ? regions[code] : shortName(code);
   const options = codes.sort((a, b) => byName(geographyName(a), geographyName(b)))
     .map(code => [code, geographyName(code)]);
@@ -278,6 +286,28 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     if (history) refreshHistoryLegend();
     update().catch(showError);
   });
+  if (migration) {
+    const change = () => {
+      refreshComparison();
+      for (const item of legend.children) item.hidden = !types.includes(item.dataset.type);
+      update().catch(showError);
+    };
+    field(control, "Födelseregion", births.map(v => [v,v]), birth, v => {
+      birth = v;
+      change();
+    });
+    field(control, "Kön", [["", "Uppdelat efter kön"], ...allSexes.map(v => [v,v])], "", v => {
+      sexChoice = v;
+      sexes = v ? [v] : dimensions[0].parts;
+      change();
+    });
+    field(control, "Typ av inflyttning", [["", "Uppdelat efter typ"], ...allTypes.map(v => [v,v])], "", v => {
+      typeChoice = v;
+      // Lägg aldrig SCB:s total ovanpå delserierna.
+      types = v ? [v] : splitTypes;
+      change();
+    });
+  }
   let baseYear;
   const mode = history && field(control, "Visning", [["level","Nivå"], ["index","Utveckling (index)"]], "level", () => {
     refreshComparison();
@@ -287,7 +317,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   function refreshComparison() {
     reference = comparisonMenu(comparison.input, regions, region, reference, code => Boolean(region) &&
       years.some(year => migration
-        ? sexes.some(sex => types.some(type => Number.isFinite(get(year,code,[sex,type],true))))
+        ? sexes.some(sex => types.some(type => Number.isFinite(get(year,code,[sex,type,birth],true))))
         : Number.isFinite(get(year,code,[])) && Number.isFinite(get(year,region,[]))));
     comparison.wrapper.hidden = !region || comparison.input.options.length < 2;
     if (history) {
@@ -354,9 +384,10 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   if (legend) {
     legend.setAttribute("aria-label", "Typ av inflyttning");
     legend.setAttribute("role", "group");
-    for (const [i, type] of types.entries()) {
+    for (const [i, type] of allTypes.entries()) {
       const item = button(legend, "", event => selection.choose(type,event), "powerbi-legend-item");
       item.dataset.type = type;
+      item.hidden = !types.includes(type);
       selection.legend(item, type);
       const swatch = svgNode(item, "svg", { width: 34, height: 9, "aria-hidden": true });
       svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
@@ -451,7 +482,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       Typ: code.length === 2 ? "Län" : "Kommun",
       Varde: get(year, code, parts, migration) ?? null,
       ...(migration && {
-        Kon: parts[0], Variabel: parts[1], Ordning: types.indexOf(parts[1]),
+        Kon: parts[0], Fodelseregion: parts[2], Variabel: parts[1], Ordning: types.indexOf(parts[1]),
         Antal: get(year, code, parts) ?? null
       })
     };
@@ -463,10 +494,10 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
   const selectedCodes = () => [region, reference].filter(Boolean);
   const migrationRows = () => sexes.flatMap(sex => selectedCodes().map(code => years.flatMap(year =>
-    types.map(type => row(year, code, [sex, type])))));
+    types.map(type => row(year, code, [sex, type, birth])))));
   const historyKeys = () => historySeries.filter(item => region ? selectedCodes().includes(item.code) : shownRegions.has(item.code))
     .map(item => region ? {...item, color:geographyColor(item.code,reference,profile)} : item);
-  const selectionKey = () => JSON.stringify([region,reference,baseYear]);
+  const selectionKey = () => JSON.stringify([region,reference,baseYear,birth,sexChoice,typeChoice]);
   const historyUnit = () => baseYear == null ? "Andel (%)" : "Index, " + baseYear + " = 100";
   const historyRows = () => baseYear == null ? generalRows : generalRows.filter(item => item.Ar >= baseYear).map(item => {
     const base = get(baseYear,item.Regionkod,[]);
@@ -500,10 +531,11 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     } else {
       const rows = migrationRows();
       const maximum = Math.max(...codes.flatMap(code => sexes.flatMap(sex => years.map(year =>
-        types.reduce((sum,type) => sum + (get(year,code,[sex,type],true) ?? 0),0)))));
+        types.reduce((sum,type) => sum + (get(year,code,[sex,type,birth],true) ?? 0),0)))));
       for (const sex of sexes) for (const code of selectedCodes()) {
         const spec = migrationSpec(sex, types, config.unit, years);
         spec.title.text += " · " + regions[code];
+        if (typeChoice) spec.encoding.color.scale.range = [powerBiColors[allTypes.indexOf(typeChoice)]];
         spec.encoding.y.scale.domain = [0,maximum];
         next.push(makeChart(plot(),spec,rows[next.length]));
       }
@@ -578,15 +610,15 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
 
   function records(all) {
     const rows = !all ? downloadRows : migration
-      ? codes.flatMap(code=>sexes.flatMap(sex=>years.flatMap(year=>types.map(type=>row(year,code,[sex,type])))))
+      ? codes.flatMap(code=>allSexes.flatMap(sex=>births.flatMap(group=>years.flatMap(year=>allTypes.map(type=>row(year,code,[sex,type,group]))))))
       : generalRows;
     const labels = ["År","Regionkod","Region"];
-    if (migration) labels.push("Kön","Typ av inflyttning","Antal inflyttningar");
+    if (migration) labels.push("Kön","Födelseregion","Typ av inflyttning","Antal inflyttningar");
     const indexed = !all && baseYear != null;
     labels.push(config.unit);
     if (indexed) labels.push(historyUnit());
     return [labels,...rows.map(item=>[item.Ar,item.Regionkod,item.Region,
-      ...(migration ? [item.Kon,item.Variabel,item.Antal] : []),...(indexed ? [item.original,item.Varde] : [item.Varde])])];
+      ...(migration ? [item.Kon,item.Fodelseregion,item.Variabel,item.Antal] : []),...(indexed ? [item.original,item.Varde] : [item.Varde])])];
   }
 
   function exportData(all) {
@@ -616,11 +648,11 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   async function exportCharts() {
     try {
       const documents = await Promise.all(charts.map(chart => chart.svg()));
-      const keys = migration ? types.map((name,i)=>({name,color:powerBiColors[i],dash:lineDash(i)}))
+      const keys = migration ? types.map(name=>({name,color:powerBiColors[allTypes.indexOf(name)],dash:lineDash(allTypes.indexOf(name))}))
         : history && (!region || reference) ? historyKeys() : [];
       const canvas = document.createElement("canvas");
       const sub = migration || history ? selectedCodes().map(code => regions[code]).join(" och ") || (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
-      await chartPng(canvas,documents,title,sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
+      await chartPng(canvas,documents,title,migration ? sub+" · Födelseregion: "+birth : sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
       const png = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
       if (!png) throw new Error("PNG saknas");
       download(png,"image/png",filename(title,"diagram","png"));

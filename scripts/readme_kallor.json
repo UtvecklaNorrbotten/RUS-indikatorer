@@ -1,6 +1,8 @@
 {
   "1.1/1": ["SCB, kommunernas räkenskapssammandrag","SCB, TAB4199 (tkr), TAB4242 (mnkr) och folkmängd den 31 december"],
   "1.2/1": ["SCB","SCB, TAB4193"],
+  "1.2/1/ombyggnad": ["SCB","SCB, TAB2143"],
+  "1.2/1/rivning": ["SCB","SCB, TAB2539"],
   "1.2/2": ["SCB","SCB, TAB824"],
   "1.2/3": ["Boverkets bostadsmarknadsenkät via Kolada","Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461"],
   "1.2/6": ["Kolada (U07519), Avfall Sverige","Avfall Sverige via Kolada, U07519"],
@@ -28,7 +30,7 @@
   "3.2/1": ["Kolada (N45702), SCB","SCB via Kolada, N45702"],
   "3.2/2": ["SCB","SCB, TAB4436"],
   "3.4/3": ["SCB","SCB, TAB4436"],
-  "3.4/4": ["Vinnova, Horisont Europa – årsbok 2023","Vinnova"],
+  "3.4/4": ["Vinnova, Horisont Europa – årsböcker 2023 och 2025","Vinnova"],
   "3.4/5": ["PRV, Statistikårsbok 2025 och 2024","PRV"],
   "3.4/6": ["PRV, Statistikårsbok 2025 och 2024","PRV"],
   "3.4/7": ["PRV, Svenska patentansökningar länsvis","PRV"],

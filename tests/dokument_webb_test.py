@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'assets/dokumentindikatorer.json').read_text())
-ANCHORS = {'3.4/4': (2023, 35078913), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
+ANCHORS = {'3.4/4': (2025, 54201263), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
            '3.4/7': (2024, 21), '4.4/5': (2025, 94.58), '4.4/6': (2024, 84.5699354730762)}
 
 

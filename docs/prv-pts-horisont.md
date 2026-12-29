@@ -6,7 +6,7 @@ Uppdrag: arbetsboken **Indikatorer RUS 2026-12-02.xlsx**, Blad1, raderna 68–71
 
 | Indikator | Geografi och period | Originalvärde kontrollerat mot CSV och webbdata | Status |
 | --- | --- | --- | --- |
-| [3.4/4](../3.4/4/) | Norrbotten; ackumulerat från programstart 2021 till bilagans brytdatum februari 2024 | 35 078 913 euro; årsbok 2023, tabell 78, sida 111, raden Norrbottens län | Godkänd ändrad definition; en ögonblicksbild, ingen konstruerad årstidsserie |
+| [3.4/4](../3.4/4/) | Norrbottens län sedan programstart 2021 | 35 078 913 euro (2023) och 54 201 263 euro (2025) | Två överlappande årsboksuppgifter |
 | [3.4/5](../3.4/5/) | Alla 21 län, 2020–2025 | Norrbotten 2025: 70; årsbok 2025, avsnitt 10.3, tryckt sida 44/PDF-sida 45 | Klar; länsjämförelse |
 | [3.4/6](../3.4/6/) | Alla 21 län, 2020–2025 | Norrbotten 2025: 6; årsbok 2025, avsnitt 11.1, tryckt sida 51/PDF-sida 52 | Klar; länsjämförelse, revideringar dokumenterade |
 | [3.4/7](../3.4/7/) | Alla 21 län, 2014–2024 | Norrbotten 2024: 21; separata förstakällans årstabell, rad Norrbotten/kolumn 2024 | Klar för kontrollerade år; 2025 avvisad av summeringskontroll |
@@ -19,11 +19,11 @@ PDF-sidorna för PRV och Vinnova har även granskats visuellt. Uppgifterna är a
 
 [Horisont Europa – årsbok 2023, Vinnova](https://www.vinnova.se/publikationer/horisont-europa-arsbok-2023/) publicerades 19 april 2024. [PDF, tabell 78 på sidan 111](https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf#page=111).
 
-Publikationen gäller EU:s ramprogram Horisont Europa. Rapportens övergripande presentation beskriver januari 2021–januari 2024, medan bilagornas inledning på sidan 58 uttryckligen anger ackumulerade projekt registrerade i eCorda till och med **februari 2024**. Indikatorn följer bilagans tabell och märks med denna avgränsning. Fältet `Ar=2023` är årsbokens namn, inte året för utbetalning eller beslut. Sidan kallar därför urvalet **Årsbok**.
+[Årsbok 2025, tabell 86 på PDF-sida 102](https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf#page=102) redovisar 93 deltaganden varav 10 koordinatorer. Årsboken anger början av februari 2026 i inledningen och en eCorda-leverans den 10 januari 2026 i metoden. Årsbok 2023 avser bilagans brytdatum februari 2024. Välj årsbok för att se respektive ackumulerat belopp.
 
 Valutan är euro. Beloppet konverteras inte till kronor. Länstillhörigheten bygger enligt metodavsnittet på sidan 57 på organisationernas egna uppgifter i EU-kommissionens Deltagandeportal. Det kan vara huvudkontorets län. Antagandet att beloppet visar FoU som faktiskt bedrivs i Norrbotten kan därför vara fel: organisationer kan bedriva verksamhet i flera län.
 
-Vinnovas samlade egna projektmedel kan inte härledas ur denna årsbok. API:t från Källa 2 används inte. Endast den godkända ögonblicksbilden byggs; ingen årsserie rekonstrueras ur ackumulerade totalsiffror. Uppdateringsflödet kontrollerar om just den valda PDF-filen ändrats. En ny årsbok läggs till efter kontroll av program, period och länsbegrepp.
+[Vinnovas beslutade finansiering](../3.4/4/vinnova/) hämtas separat ur [Vinnovas öppna CSV-filer](https://gdphub.se/csv-files-vinnova), tabell 1a. Vi summerar beslutad finansiering efter planerat utbetalningsår för finansierade organisationer i Norrbottens län. Ändringsbeslut ingår. Bara avslutade kalenderår visas. Länet avser mottagaren och kan skilja sig från projektets verksamhetsort. Uppgifterna är inte faktiska utbetalningar. Endast årsbelopp publiceras.
 
 ## 3.4/5–6: PRV:s årsböcker
 

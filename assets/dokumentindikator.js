@@ -49,7 +49,7 @@ function link(parent, text, url) {
 
 async function start(root) {
   const id = root.dataset.dokumentindikator;
-  const config = (await load('../../assets/dokumentindikatorer.json'))[id];
+  const config = (await load(new URL('dokumentindikatorer.json' + new URL(import.meta.url).search, import.meta.url)))[id];
   const data = await load('./data.json');
   if (data.version !== 3 || config.dataset !== data.dataset) throw new Error('Fel dataformat eller dataset');
   const geometry = config.map ? await load(`../../assets/${config.map}`) : null;
@@ -68,6 +68,15 @@ async function start(root) {
   const header = add(root, 'header');
   add(header, 'h1', config.title);
   add(header, 'p', config.description);
+  if (config.relatedViews) {
+    const nav = add(header, 'nav', '', 'series-navigation series-navigation--switch');
+    nav.setAttribute('aria-label', 'Finansiering');
+    for (const view of config.relatedViews) {
+      const anchor = add(nav, 'a', view.label);
+      anchor.href = view.href;
+      if (view.active) anchor.setAttribute('aria-current', 'page');
+    }
+  }
   if (data.issues?.length) {
     const issues = add(root, 'aside', '', 'document-issues');
     issues.setAttribute('aria-label', 'Avgränsning och källkontroll');
@@ -131,7 +140,7 @@ async function start(root) {
   const mapSvg = geometry && svgNode(card, 'svg', { class: 'map', role: 'group', 'aria-label': 'Kommuner i Norrbottens län' });
   const legend = add(card, 'div', '', 'document-legend');
   const panel = add(visual, 'section', '', 'panel');
-  const year = field(panel, config.snapshot ? 'Årsbok' : 'År', years.map(y => [String(y), String(y)]), String(state.year), value => {
+  const year = field(config.snapshot ? controls : panel, config.snapshot ? 'Årsbok' : 'År', years.map(y => [String(y), String(y)]), String(state.year), value => {
     state.pin = Number(value);
     state.year = Number(value);
     render();
@@ -247,7 +256,7 @@ async function start(root) {
     geo.select.value = state.region;
     const isMap = state.view === 'map';
     if (isMap) selection.clear();
-    geo.wrapper.hidden=isMap || Boolean(config.snapshot);
+    geo.wrapper.hidden=isMap || orderedCodes.length === 1;
     baseYear = undefined;
     if (comparison) {
       state.compare = comparisonMenu(comparison.select,regions,state.region,state.compare,code =>
@@ -284,7 +293,8 @@ async function start(root) {
       && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
     empty.hidden = isMap || selectedRows.some(row => row.Varde !== null);
     if (config.snapshot) {
-      const row = data.rows[0];
+      const row = data.rows.find(item => item.Ar === state.year);
+      heading.textContent += ' · Årsbok ' + row.Ar;
       snapshot.textContent = `${formatValue(row.Varde)} euro`;
       chart.render({ groups: [{ name: 'Norrbotten', values: [row.Varde] }], legend: ['Beviljade medel'], unit: 'Euro' });
     } else if (!isMap) {
@@ -335,7 +345,7 @@ async function start(root) {
   }
 
   function exportCsv(all) {
-    const rows = all ? data.rows : state.view === 'map' ? shownRows : data.rows.filter(row => codes().includes(row.Regionkod)
+    const rows = all ? data.rows : config.snapshot ? data.rows.filter(row => row.Ar === state.year) : state.view === 'map' ? shownRows : data.rows.filter(row => codes().includes(row.Regionkod)
       && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));
     const indexed = !all && baseYear != null;
     const fields = indexed ? [...data.csvFields,unit()] : data.csvFields;

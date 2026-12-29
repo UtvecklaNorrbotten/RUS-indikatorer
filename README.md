@@ -18,6 +18,8 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 1.1/1 | [Kulturkostnad per invånare](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/1/) | SCB, TAB4199 (tkr), TAB4242 (mnkr) och folkmängd den 31 december | [JSON](1.1/1/data.json) |
 | 1.1/5 | [Unga anslutna till idrottsföreningar med LOK-stöd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/5/) | Riksidrottsförbundet, LOK-stöd per område | [JSON](1.1/5/data.json) |
 | 1.2/1 | [Färdigställda bostäder i nybyggda hus](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/) | SCB, TAB4193 | [JSON](1.2/1/data.json) |
+| 1.2/1 | [Nettoförändring av bostäder vid ombyggnad](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/ombyggnad/) | SCB, TAB2143 | [JSON](1.2/1/ombyggnad/data.json) |
+| 1.2/1 | [Rivna bostäder i flerbostadshus](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/rivning/) | SCB, TAB2539 | [JSON](1.2/1/rivning/data.json) |
 | 1.2/2 | [Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/) | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 | [Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/) | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |
 | 1.2/5 | [Digitalt tillgängliggjorda detaljplaner](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/5/) | Digitala detaljplaner (underlag från NGP) | [JSON](1.2/5/data.json) |
@@ -35,7 +37,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 2.1/5 | [Ekonomisk försörjningskvot](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.1/5/) | SCB, slutlig BAS i TAB3157 och samma folkmängd som 2.1/2 | [JSON](2.1/5/data.json) |
 | 2.2/1 | [Sysselsatta efter bransch och utbildningsnivå](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/1/) | SCB, Befolkningens arbetsmarknadsstatus, TAB1786 | [JSON](2.2/1/data.json) |
 | 2.2/2 | [Sysselsatta i näringslivet och offentlig förvaltning](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/2/) | SCB, Befolkningens arbetsmarknadsstatus, TAB3176 | [JSON](2.2/2/data.json) |
-| 2.2/3 | [Median nettoinkomst](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/3/) | SCB, inkomst- och taxeringsregistret, TAB354 | [JSON](2.2/3/data.json) |
+| 2.2/3 | [Mediannettoinkomst](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/3/) | SCB, inkomst- och taxeringsregistret, TAB354 | [JSON](2.2/3/data.json) |
 | 2.2/4 | [Arbetslöshet](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/4/) | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/4/data.json) |
 | 2.2/5 | [Långtidsarbetslösa](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/5/) | Kolada, N03946 | [JSON](2.2/5/data.json) |
 | 2.2/6 | [Sysselsättningsgrad](https://utvecklanorrbotten.github.io/RUS-indikatorer/2.2/6/) | SCB, Befolkningens arbetsmarknadsstatus, TAB2921 | [JSON](2.2/6/data.json) |
@@ -52,11 +54,12 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 3.2/2 | [Chefer efter kön och bransch](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/2/) | SCB, TAB4436 | [JSON](3.2/2/data.json) |
 | 3.4/3 | [Yrken med krav på högskolekompetens](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/3/) | SCB, TAB4436 | [JSON](3.4/3/data.json) |
 | 3.4/4 | [Beviljade medel inom Horisont Europa till deltagare i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
+| 3.4/4 | [Vinnovas beslutade finansiering till organisationer i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/vinnova/) | Vinnova, beslutad finansiering | [JSON](3.4/4/vinnova/data.json) · [CSV](3.4/4/vinnova/data.csv) |
 | 3.4/5 | [Nationella varumärkesansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/5/) | PRV | [JSON](3.4/5/data.json) · [CSV](3.4/5/data.csv) |
 | 3.4/6 | [Nationella designansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/6/) | PRV | [JSON](3.4/6/data.json) · [CSV](3.4/6/data.csv) |
 | 3.4/7 | [Svenska patentansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/7/) | PRV | [JSON](3.4/7/data.json) · [CSV](3.4/7/data.csv) |
 | 4.1/3 | [Cykelväglängd per invånare](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.1/3/) | 2030-sekretariatet, Miljöbarometern | [JSON](4.1/3/data.json) |
-| 4.2/1 | [Offentligt tillgängliga laddpunkter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/1/) | Kolada, N07710–N07713 | [JSON](4.2/1/data.json) |
+| 4.2/1 | [Laddpunkter för elfordon](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/1/) | Kolada, N07710–N07713 | [JSON](4.2/1/data.json) |
 | 4.2/2 | [Passagerartrafik vid Norrbottens flygplatser](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/2/) | Transportstyrelsen, EntryScape | [JSON](4.2/2/data.json) |
 | 4.2/3 | [Godshantering i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 20 | [JSON](4.2/3/data.json) |
 | 4.2/3 | [Fartygsanlöp i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/fartyg/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19 | [JSON](4.2/3/fartyg/data.json) |
@@ -103,11 +106,12 @@ Källorna skiljer sig åt i vilka år och geografiska områden de täcker. Ett s
 - **Anmälda brott (1.4/5).** Länets antal är summan för de 14 kommunerna. Brott utan känd kommun ingår därför inte i länssumman. För att beräkna antalet per 100 000 invånare används medelvärdet av folkmängden vid årets början och slut. Rikets värden kommer direkt från [Brå](https://statistik.bra.se/solwebb/action/start). Kommunernas historik för 1996–2025 bygger på [Luleå-statistiks uttag](https://github.com/Lulea-statistik/BR-brottsstatistik/tree/main/data/annual_all).
 - **Rekryteringsläget (2.1/1).** Diagrammen visar SCB:s ovägda andelar och osäkerhetsmarginaler för Norrbotten och riket.
 - **Befolkning (2.1/2).** Åldersgrupperna är 0–19 år, 20–64 år och 65 år eller äldre. Andelarna beräknas för samma område och kön. Läs om [SCB:s metod för att skydda enskildas uppgifter](https://www.scb.se/FAQ-CKM).
-- **Ekonomisk försörjningskvot (2.1/5).** Här visas antalet sysselsatta i åldern 15–74 år per 100 invånare i alla åldrar. Beräkningen använder årets genomsnittliga antal sysselsatta efter bostadsort och folkmängden den 31 december.
+- **Ekonomisk försörjningskvot (2.1/5).** Antal ej sysselsatta per 100 sysselsatta. Från folkmängden den 31 december i alla åldrar dras årsgenomsnittet sysselsatta 15–74 år efter bostadsort. Skillnaden divideras med samma antal sysselsatta och multipliceras med 100. Vid noll sysselsatta saknas kvoten.
 - **Arbetsmarknad och inkomst (2.2).** Indikatorerna 1 och 2 utgår från var arbetsplatsen ligger. Medianinkomsten anges i tusen kronor i löpande priser. Arbetslösheten beräknas som andel av arbetskraften och sysselsättningsgraden som andel av befolkningen i vald åldersgrupp.
 - **Utbildning (2.3).** Personer med okänd utbildning ingår i befolkningen när utbildningsandelarna beräknas. Övergång till eftergymnasial utbildning redovisas efter avgångsläsår och bostadsort. Uppföljningstiden avgör vilka år du kan välja. För folkbildning används SCB:s publicerade totaler.
 - **Företagare (3.1/2).** Andelen beräknas bland de sysselsatta i respektive grupp. SCB ändrade indelningen av företagare 2024.
-- **Horisont Europa (3.4/4).** Beloppet gäller sammanlagt beviljade medel i euro från programstarten 2021 till februari 2024.
+- **Vinnova (3.4/4).** Beslutad finansiering till mottagare i Norrbottens län redovisas i kronor efter planerat utbetalningsår för avslutade kalenderår. Vinnovas öppna CSV-fil kräver ingen API-nyckel.
+- **Horisont Europa (3.4/4).** Årsböckerna 2023 och 2025 visar ackumulerade beviljade EU-medel från 2021. Välj en årsbok i filtret. Beloppen överlappar och ska inte summeras.
 - **Patent (3.4/7).** År 2025 saknas eftersom länens summa skiljer sig från den publicerade totalsiffran med 300 ansökningar.
 - **Mobiltäckning (4.4/6).** Metoden ändrades 2020. Jämför därför åren före och efter 2020 med försiktighet. Teknikurvalet för 2025 behöver kontrolleras innan året kan läggas till.
 

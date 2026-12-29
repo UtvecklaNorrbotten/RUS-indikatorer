@@ -1,5 +1,5 @@
 {
-  "codeHash": "576f126e42ce9365bc032a9e5386bc18503d1c13c223ba465f4bcb4f518720df",
+  "codeHash": "2dbee63b1f821be9a309da5612f4f7b4aeb41bf0363182f1387eb281fcb4cfa0",
   "files": {
     "forte.csv": {
       "url": "https://stfortdatalagret.gdp.forte.se/csvfiles/1a.beslutadFinansiering.csv",
@@ -24,10 +24,16 @@
       "etag": "0x8DF656F037EEEBB",
       "lastModified": "Tue, 29 Dec 2026 05:45:58 GMT",
       "sha256": "3df465f5e9e74d8b595690bc4425f534988a01d3877b24d40589e1b0390120a3"
+    },
+    "kpi.json": {
+      "url": "https://statistikdatabasen.scb.se/api/v2/tables/TAB7052/data?lang=sv&outputFormat=json-stat2&valueCodes%5BContentsCode%5D=000001Z8&valueCodes%5BTid%5D=*",
+      "etag": null,
+      "lastModified": null,
+      "sha256": "c377a05b61d22e17d5e9da1d355924e4efdf55b9103fd96e9366693652c6c0fa"
     }
   },
   "outputs": {
-    "3.4/4/vinnova/data.json": "23616a83afa6eb1dae66772ce556efba1e663ba13d52ed13bcb06f41f0d64c68",
-    "3.4/4/vinnova/data.csv": "4c52c1acca340f42cdf774601fe601d25d6f109e4375acdec1edfa4636452d3c"
+    "3.4/4/data.json": "4b690b58358c46b756291cd72f644f616dc23c2cde3e1added9d5fa82f39946b",
+    "3.4/4/data.csv": "a4e4877d0842370a6d01fed96146228e62f9be923619cc9349864839d27820f1"
   }
 }

@@ -1,6 +1,12 @@
 {
-  "codeHash": "2dbee63b1f821be9a309da5612f4f7b4aeb41bf0363182f1387eb281fcb4cfa0",
+  "codeHash": "6e08e4d35869b31374fa27e1d67d18e36c106bf2643d82c7ad4cef1281a3bb24",
   "files": {
+    "energimyndigheten.json": {
+      "url": "https://www.energimyndigheten.se/4ae3b2/globalassets/sharepoint-dokument/gdp/dokument/finansieradeaktiviteter.json",
+      "etag": "W/\"1DBCE0F66144F80\"",
+      "lastModified": "Mon, 26 May 2025 07:25:47 GMT",
+      "sha256": "02e44f4ed4a3e97f8f28039d95d88590a2f9d55bdb6bfd1b2dd26f9b86eff0a0"
+    },
     "forte.csv": {
       "url": "https://stfortdatalagret.gdp.forte.se/csvfiles/1a.beslutadFinansiering.csv",
       "etag": "0x8DF656E9670AD68",
@@ -33,7 +39,7 @@
     }
   },
   "outputs": {
-    "3.4/4/data.json": "4b690b58358c46b756291cd72f644f616dc23c2cde3e1added9d5fa82f39946b",
-    "3.4/4/data.csv": "a4e4877d0842370a6d01fed96146228e62f9be923619cc9349864839d27820f1"
+    "3.4/4/data.json": "7add6afb2b30720170ade5db764f446faa467a3dfe008d491b23ace1640d8c26",
+    "3.4/4/data.csv": "681f0d3af5f2860fabb012adb27ab07a3c4a678f6aabb26bbf03a3a6dad48df6"
   }
 }

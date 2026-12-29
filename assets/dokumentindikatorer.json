@@ -110,12 +110,13 @@
   "3.4/4": {
     "dataset": "GDP_Beviljade_medel",
     "scaleToSelection": true,
-    "title": "Beviljade medel från fyra svenska forskningsfinansiärer",
+    "title": "Beviljade medel från fem svenska forskningsfinansiärer",
     "description": "Beviljade medel efter planerat utbetalningsår från 2018.",
     "unit": "Kronor",
-    "source": "Vinnova, Formas, Forte och Vetenskapsrådet via GDP",
+    "source": "Vinnova, Formas, Forte, Vetenskapsrådet och Energimyndigheten via GDP",
     "sourceUrl": "https://gdphub.se/csv-files",
-    "note": "Beloppen följer mottagarens säteslän och inkluderar ändringsbeslut. Riket omfattar även svenska mottagare utan känt län. Beloppen avser beslutade medel och kan skilja sig från faktiska utbetalningar. Omräkningen till fasta priser bygger på SCB:s årsmedeltal för KPI.",
+    "energySourceUrl": "https://www.energimyndigheten.se/forskning-och-innovation/data-om-finansiering-av-forskning-och-innovation/gemensamma-dataprojektet-gdp/",
+    "note": "Beloppen följer mottagarens säteslän och inkluderar ändringsbeslut. Riket omfattar även svenska mottagare utan känt län. Beloppen avser beslutade medel och kan skilja sig från faktiska utbetalningar. Energimyndighetens underlag omfattar energiforskningsanslaget, inte Industriklivet. Omräkningen till fasta priser bygger på SCB:s årsmedeltal för KPI.",
     "region": "25",
     "regionCodes": [
       "00",

@@ -1,4 +1,4 @@
-"""Kontrollera GDP:s mottagarbelopp mot de fyra öppna filerna, tabell 1a."""
+"""Hämta GDP:s mottagarbelopp: fyra API/CSV-källor och Energimyndighetens JSON."""
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -80,6 +80,47 @@ def from_api(agency):
     if len(seen) != count:
         raise ValueError('Fel antal aktiviteter')
     print(f'GDP: {agency} {count} aktiviteter', flush=True)
+    return totals
+
+
+def from_energy_json(content):
+    """Energimyndighetens öppna GDP 2.0-fil, samma mått som tabell 1a."""
+    activities = json.loads(content, parse_float=Decimal)['finansieradeaktiviteter']
+    if not isinstance(activities, list) or not activities:
+        raise ValueError('Energimyndigheten: tom aktivitetslista')
+    totals, seen = defaultdict(Decimal), set()
+    count, excluded_years = 0, defaultdict(int)
+    for activity in activities:
+        number = activity['diarienummer']
+        if activity['finansiarNamn'] != 'Energimyndigheten' or not number or number in seen:
+            raise ValueError('Energimyndigheten: dubblett, saknat diarienummer eller fel finansiär')
+        seen.add(number)
+        funding = activity['beslutadFinansiering']
+        if not isinstance(funding, list) or not funding:
+            raise ValueError('Energimyndigheten: beslutad finansiering saknas')
+        lines = set()
+        for item in funding:
+            org = item['finansieradOrganisation']
+            if org['roll'] != 'FinansieradOrganisation' or item['valuta'] != 'SEK':
+                raise ValueError('Energimyndigheten: fel mottagarroll eller valuta')
+            year, amount = item['ar'], item['belopp']
+            if type(year) is not int or type(amount) not in (int, Decimal) or not Decimal(amount).is_finite():
+                raise ValueError('Energimyndigheten: ogiltigt år eller belopp')
+            # Exact duplicate funding entries cannot safely be counted twice.
+            line = (year, Decimal(amount), item.get('stodgrund'), org.get('organisationsnummer'),
+                    org.get('namn'), org.get('landskod'), org.get('lan'))
+            if line in lines:
+                raise ValueError('Energimyndigheten: dubblerad finansieringsrad')
+            lines.add(line)
+            count += 1
+            if year < 2010 or year > 2100:
+                excluded_years[year] += 1
+            add(totals, year, org['landskod'], org['lan'], amount)
+    if not all(totals.get((y, '00'), 0) > 0 for y in range(START, date.today().year)):
+        raise ValueError('Energimyndigheten: år saknas i finansierade aktiviteter')
+    print(f'Energimyndigheten: {len(seen)} aktiviteter, {count} finansieringsrader', flush=True)
+    if excluded_years:
+        print(f'Energimyndigheten: år utanför rimlig period (ej inkluderade): {dict(excluded_years)}', flush=True)
     return totals
 
 

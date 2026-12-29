@@ -2136,7 +2136,7 @@
   },
   "1.1/5": {
     "dataset": "LOK_deltagare",
-    "title": "Unga som deltar i LOK-stödd idrott",
+    "title": "Unga anslutna till idrottsföreningar med LOK-stöd",
     "description": "Unika deltagare 7–25 år per 100 invånare i samma ålder och kön.",
     "unit": "Deltagare per 100 invånare 7–25 år",
     "source": "Riksidrottsförbundet, LOK-stöd per område",

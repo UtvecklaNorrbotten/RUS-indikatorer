@@ -16,7 +16,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | Nummer | Öppna indikatorsidan | Källa | Data på GitHub |
 | --- | --- | --- | --- |
 | 1.1/1 | [Kulturkostnad per invånare](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/1/) | SCB, TAB4199 (tkr), TAB4242 (mnkr) och folkmängd den 31 december | [JSON](1.1/1/data.json) |
-| 1.1/5 | [Unga som deltar i LOK-stödd idrott](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/5/) | Riksidrottsförbundet, LOK-stöd per område | [JSON](1.1/5/data.json) |
+| 1.1/5 | [Unga anslutna till idrottsföreningar med LOK-stöd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.1/5/) | Riksidrottsförbundet, LOK-stöd per område | [JSON](1.1/5/data.json) |
 | 1.2/1 | [Färdigställda bostäder i nybyggda hus](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/1/) | SCB, TAB4193 | [JSON](1.2/1/data.json) |
 | 1.2/2 | [Bostadsbestånd](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/) | SCB, TAB824 | [JSON](1.2/2/data.json) |
 | 1.2/3 | [Bostadsmarknadsläget](https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/) | Boverkets bostadsmarknadsenkät via Kolada, U30446, U30456, U30458, U30460 och U30461 | [JSON](1.2/3/data.json) |

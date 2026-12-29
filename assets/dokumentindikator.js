@@ -67,7 +67,7 @@ async function start(root) {
   root.replaceChildren();
   const header = add(root, 'header');
   add(header, 'h1', config.title);
-  add(header, 'p', config.description);
+  const description = add(header, 'p', config.description);
   if (config.relatedViews) {
     const nav = add(header, 'nav', '', 'series-navigation series-navigation--switch');
     nav.setAttribute('aria-label', 'Finansiering');
@@ -103,6 +103,7 @@ async function start(root) {
   const mode = !config.snapshot && field(controls, 'Visning',
     [['level','Nivå'], ['index','Utveckling (index)']], 'level', render);
   let baseYear;
+  const priceLevel = () => state.parts[0] === 'Ja' ? data.priceYear + ' års priser' : 'Löpande priser';
   const unit = () => baseYear == null ? config.unit : 'Index, ' + baseYear + ' = 100';
   function amount(row) {
     if (baseYear == null || !Number.isFinite(row?.Varde)) return row?.Varde;
@@ -181,6 +182,10 @@ async function start(root) {
   if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
   else metadata.append('. Säkert publicerings- eller uppdateringsdatum saknas.');
   const note = add(footer, 'p', config.note, 'metadata');
+  if (data.priceYear) {
+    note.append(' ');
+    link(note, 'KPI, SCB TAB7052', 'https://statistikdatabasen2.scb.se/sv/table/TAB7052');
+  }
   if (config.methodUrl) { note.append(' '); link(note, 'PTS metodbeskrivning', config.methodUrl); }
   if (data.revisions?.length) add(footer, 'p', `${data.revisions.length} revideringar i överlappande PRV-år har införts från årsbok 2025. `
     + data.revisions.map(r => `${regions[r.Regionkod]} ${r.Ar}: ${r.fore} → ${r.efter}`).join('; '), 'metadata');
@@ -253,6 +258,7 @@ async function start(root) {
   }
 
   function render() {
+    if (data.priceYear) description.textContent = config.description + ' ' + priceLevel() + '.';
     geo.select.value = state.region;
     const isMap = state.view === 'map';
     if (isMap) selection.clear();
@@ -287,7 +293,7 @@ async function start(root) {
     chartSvg.toggleAttribute('hidden', isMap);
     heading.textContent = (isMap ? 'Kommuner i Norrbottens län' : codes().map(c => regions[c]).join(' och '))
       + (baseYear == null ? '' : ' · ' + unit())
-      + (state.parts.length ? ' · ' + state.parts.join(' · ') : '');
+      + (data.priceYear ? ' · ' + priceLevel() : state.parts.length ? ' · ' + state.parts.join(' · ') : '');
     legend.replaceChildren();
     const selectedRows = data.rows.filter(row => codes().includes(row.Regionkod)
       && config.dimensions.every((dim, i) => row[dim.field] === state.parts[i]));

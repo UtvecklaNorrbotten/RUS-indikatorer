@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PRV/PTS/Vinnova first-source documents -> validated RUS data and audit CSV.
+"""PRV/PTS/GDP first-source documents -> validated RUS data and audit CSV.
 
 Run from repository root. Original documents stay in a temporary directory.
 Each indicator is staged and validated before replacing its published files.
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import csv
 import hashlib
 import io
@@ -331,54 +331,6 @@ def extract_mobile(documents):
         'teknikurvalet 2G/3G/4G exklusive 450 MHz. Jämförbarheten behöver verifieras.']}
 
 
-def extract_heu2023(documents):
-    name = 'heu2023.pdf'
-    # Stable table number, title, currency and source-period guards.
-    texts = documents.pdf_text(name)
-    require('Horisont Europa' in texts[0], 'Vinnova: fel publikation')
-    require(any('februari 2024' in t and 'ackumulerad' in t for t in texts), 'Vinnova: dataperiod har ändrats')
-    candidates = [(i + 1, t) for i, t in enumerate(texts) if 'Tabell 78. Deltagare från Norrbotten' in t]
-    require(len(candidates) == 1, 'Vinnova: tabell 78 saknas eller dubbleras')
-    page_no, text = candidates[0]
-    text = text.split('Tabell 78.')[1].split('Tabell 79.')[0]
-    require('Beviljade medel (€)' in text, 'Vinnova: valuta eller mått har ändrats')
-    # The county total is the authoritative metric. Organisation breakdown is
-    # not summed: rounded source entries can differ from the published total.
-    match = re.search(r'Norrbottens län\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d ]+)\s*€', text)
-    require(match is not None, 'Vinnova: Norrbottens länstotal kunde inte läsas')
-    participants, coordinators, other = map(int, match.group(1, 2, 3))
-    require(participants == coordinators + other, 'Vinnova: deltagandesumman stämmer inte')
-    value = int(match[4].replace(' ', ''))
-    row = documents.row(name, 2023, '25', value, match[4] + ' €',
-        'Tabell 78. Deltagare från Norrbotten', f'Sida {page_no}; raden Norrbottens län',
-        Enhet='Euro', Metodperiod='Ackumulerat från programstart 2021; bilagor till och med februari 2024')
-    return {'3.4/4': {'rows': [row], 'updated': '2024-04-19', 'snapshot': True}}
-
-
-def extract_vinnova(documents):
-    name = 'heu2025.pdf'
-    # Stable table number, title, currency and source-period guards.
-    texts = documents.pdf_text(name)
-    require('Horisont Europa' in texts[0], 'Vinnova: fel publikation')
-    require(any('början av februari 2026' in t for t in texts), 'Vinnova: dataperiod har ändrats')
-    candidates = [(i + 1, t) for i, t in enumerate(texts) if 'Tabell 86. Deltagare från Norrbotten' in t]
-    require(len(candidates) == 1, 'Vinnova: tabell 86 saknas eller dubbleras')
-    page_no, text = candidates[0]
-    text = text.split('Tabell 86.')[1].split('Tabell 87.')[0]
-    require('Beviljade medel' in text, 'Vinnova: valuta eller mått har ändrats')
-    # The county total is the authoritative metric. Organisation breakdown is
-    # not summed: rounded source entries can differ from the published total.
-    match = re.search(r'Norrbottens län\s+(\d+)\s+(\d+)\s+(\d+)\s+([\d ]+)\s*€', text)
-    require(match is not None, 'Vinnova: Norrbottens länstotal kunde inte läsas')
-    participants, coordinators, other = map(int, match.group(1, 2, 3))
-    require(participants == coordinators + other, 'Vinnova: deltagandesumman stämmer inte')
-    value = int(match[4].replace(' ', ''))
-    row = documents.row(name, 2025, '25', value, match[4] + ' €',
-        'Tabell 86. Deltagare från Norrbotten', f'Sida {page_no}; raden Norrbottens län',
-        Enhet='Euro', Metodperiod='Ackumulerat från programstart 2021; årsbok 2025, början av 2026')
-    return {'3.4/4': {'rows': extract_heu2023(documents)['3.4/4']['rows'] + [row], 'updated': '2026-04-20', 'snapshot': True}}
-
-
 def extract_national_funding(documents):
     import gdp
     from concurrent.futures import ThreadPoolExecutor
@@ -389,19 +341,31 @@ def extract_national_funding(documents):
 
     with ThreadPoolExecutor(4) as pool:
         parts = list(pool.map(fetch, gdp.AGENCIES))
-    version = sha(''.join(documents.versions[a + '.csv']['sha256']
-                          for a in gdp.AGENCIES).encode())
+    kpi = json.loads(documents.body('kpi.json'), parse_float=Decimal)
+    require(kpi['id'] == ['ContentsCode', 'Tid'] and
+            list(kpi['dimension']['ContentsCode']['category']['index']) == ['000001Z8'],
+            'Oväntat KPI-urval')
+    annual = {int(y): Decimal(kpi['value'][i])
+              for y, i in kpi['dimension']['Tid']['category']['index'].items()
+              if kpi['value'][i] is not None}
+    base = min(max(annual), date.today().year - 1)
+    require(base >= gdp.START and all(annual.get(y, 0) > 0 for y in range(gdp.START, base+1)),
+            'Ofullständig KPI-serie')
+    version = sha(''.join(documents.versions[k]['sha256'] for k in sorted(documents.versions)).encode())
     rows = []
-    for year in range(gdp.START, date.today().year):
+    for year in range(gdp.START, base + 1):
         require(all(p.get((year, '00'), 0) > 0 for p in parts), f'GDP: ofullständigt år {year}')
         for code in ['00', *gdp.COUNTIES.values()]:
             value = sum(p.get((year, code), Decimal(0)) for p in parts)
-            rows.append(dict(Ar=year, Regionkod=code, Region=REGIONS[code], Varde=float(value),
-                             Kallvarde=str(value), Enhet='Kronor', Kvalificering='',
-                             Kalla='https://gdphub.se/csv-files', Kallfil='GDP, fyra finansiärer',
-                             Kallversion=version, Tabell='Beslutad finansiering',
-                             Position=f'{REGIONS[code]}, planerat utbetalningsår {year}'))
-    return {'3.4/4/vinnova': {'rows': rows, 'updated': date.today().isoformat()}}
+            fixed = (value * annual[base] / annual[year]).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            for choice, amount, prices in [('Ja', fixed, f'{base} års priser'), ('Nej', value, 'Löpande priser')]:
+                rows.append(dict(Ar=year, Regionkod=code, Region=REGIONS[code], Varde=float(amount),
+                                 Inflationsjustering=choice, Prisniva=prices, KPI=float(annual[year]),
+                                 Kallvarde=str(value), Enhet='Kronor', Kvalificering='',
+                                 Kalla='https://gdphub.se/csv-files', Kallfil='GDP och SCB TAB7052',
+                                 Kallversion=version, Tabell='Beslutad finansiering',
+                                 Position=f'{REGIONS[code]}, planerat utbetalningsår {year}'))
+    return {'3.4/4': {'rows': rows, 'priceYear': base, 'updated': date.today().isoformat()}}
 
 
 def validate(rows, config):
@@ -420,9 +384,9 @@ def validate(rows, config):
     return rows
 
 
-def csv_bytes(rows):
+def csv_bytes(rows, fields=FIELDS):
     output = io.StringIO(newline='')
-    writer = csv.DictWriter(output, FIELDS, delimiter=';', extrasaction='ignore', lineterminator='\r\n')
+    writer = csv.DictWriter(output, fields, delimiter=';', extrasaction='ignore', lineterminator='\r\n')
     writer.writeheader()
     for row in rows:
         writer.writerow({k: str(v).replace('.', ',') if isinstance(v, float) else v for k, v in row.items()})
@@ -449,13 +413,15 @@ def export(source, documents, datasets, configs, selected, root):
                              for r in rows if r['Varde'] is not None}
                 require(old_valid <= new_valid, 'Tidigare värden ersätts av saknade; kräver granskning')
             data['version'] = 3
-            data['csvFields'] = FIELDS
+            data['csvFields'] = (['Ar', 'Regionkod', 'Region', 'Inflationsjustering', 'Prisniva', 'KPI',
+                                  'Varde', 'Enhet', 'Kallvarde', 'Kalla', 'Kallfil', 'Kallversion', 'Tabell',
+                                  'Position', 'Kvalificering'] if source == 'gdp' else FIELDS)
             data['dataset'] = configs[page]['dataset']
             data['regions'] = {k: REGIONS[k] for k in configs[page]['regionCodes']}
             used_files = set(documents.versions) if source == 'gdp' else {r['Kallfil'] for r in rows}
             data['sources'] = {n: documents.versions[n] for n in sorted(used_files)}
             encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode() + b'\n'
-            csv_data = csv_bytes(rows)
+            csv_data = csv_bytes(rows, data['csvFields'])
             # Round-trip the audit export before replacing any public file.
             decoded = list(csv.DictReader(io.StringIO(csv_data.decode('utf-8-sig')), delimiter=';'))
             require(len(decoded) == len(rows), 'Fel antal CSV-rader')
@@ -544,8 +510,7 @@ def main():
                             print(f'{page}: {exc}', file=sys.stderr)
             elif source == 'gdp':
                 datasets = extract_national_funding(document)
-            else:
-                datasets = extract_vinnova(document)
+
         except Exception as exc:
             print(f'{source}: {exc}', file=sys.stderr)
         success, failed = export(source, document, datasets, configs, selected, root)

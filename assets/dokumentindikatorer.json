@@ -108,32 +108,51 @@
     "integerTicks": true
   },
   "3.4/4": {
-    "dataset": "Horisont_Europa_Norrbotten",
-    "title": "Beviljade medel inom Horisont Europa till deltagare i Norrbotten",
-    "description": "Beviljade EU-medel sedan 2021 enligt vald årsbok. Beloppen är ackumulerade.",
-    "unit": "Euro",
-    "source": "Vinnova, Horisont Europa – årsböcker 2023 och 2025",
-    "sourceUrl": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf#page=102",
-    "note": "Årsbok 2025, tabell 86, bygger på uppgifter från början av 2026. Årsbok 2023, tabell 78, avser februari 2024. Beloppen ska inte summeras. Länet avser organisationens registrering i EU:s deltagarportal och kan skilja sig från projektets verksamhetsort. Samfinansiering kan förekomma. Summera inte med de fyra svenska finansiärerna.",
+    "dataset": "GDP_Beviljade_medel",
+    "scaleToSelection": true,
+    "title": "Beviljade medel från fyra svenska forskningsfinansiärer",
+    "description": "Beviljade medel efter planerat utbetalningsår från 2018.",
+    "unit": "Kronor",
+    "source": "Vinnova, Formas, Forte och Vetenskapsrådet via GDP",
+    "sourceUrl": "https://gdphub.se/csv-files",
+    "note": "Beloppen följer mottagarens säteslän och inkluderar ändringsbeslut. Riket omfattar även svenska mottagare utan känt län. Beloppen avser beslutade medel och kan skilja sig från faktiska utbetalningar. Omräkningen till fasta priser bygger på SCB:s årsmedeltal för KPI.",
     "region": "25",
     "regionCodes": [
+      "00",
+      "01",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "12",
+      "13",
+      "14",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
       "25"
     ],
-    "dimensions": [],
-    "snapshot": true,
-    "integerTicks": true,
-    "relatedViews": [
+    "dimensions": [
       {
-        "label": "Svenska finansiärer",
-        "href": "vinnova/",
-        "active": false
-      },
-      {
-        "label": "Horisont Europa",
-        "href": "./",
-        "active": true
+        "field": "Inflationsjustering",
+        "label": "Inflationsjustering",
+        "order": [
+          "Ja",
+          "Nej"
+        ],
+        "default": "Ja"
       }
-    ]
+    ],
+    "integerTicks": true
   },
   "4.4/5": {
     "dataset": "Narhet_1_Gbit",
@@ -247,54 +266,5 @@
       }
     ],
     "methodUrl": "https://statistik.pts.se/files/mobiltacknings-och-bredbandskartlaggning/pts-mobilt%C3%A4ckning-och-bredbandskartl%C3%A4ggning-2024-metodbilaga.pdf"
-  },
-  "3.4/4/vinnova": {
-    "dataset": "GDP_Beviljade_medel",
-    "scaleToSelection": true,
-    "title": "Beviljade medel från fyra svenska forskningsfinansiärer",
-    "description": "Vinnova, Formas, Forte och Vetenskapsrådet. Belopp i kronor efter planerat utbetalningsår från 2018.",
-    "unit": "Kronor",
-    "source": "Vinnova, Formas, Forte och Vetenskapsrådet via GDP",
-    "sourceUrl": "https://gdphub.se/csv-files",
-    "note": "Beloppet följer den finansierade organisationens huvudkontor och inkluderar ändringsbeslut. Riket omfattar även svenska mottagare utan känt län. Beloppen är inte faktiska utbetalningar. EU-samfinansiering kan förekomma. Summera inte med Horisont Europa.",
-    "region": "25",
-    "regionCodes": [
-      "00",
-      "01",
-      "03",
-      "04",
-      "05",
-      "06",
-      "07",
-      "08",
-      "09",
-      "10",
-      "12",
-      "13",
-      "14",
-      "17",
-      "18",
-      "19",
-      "20",
-      "21",
-      "22",
-      "23",
-      "24",
-      "25"
-    ],
-    "dimensions": [],
-    "integerTicks": true,
-    "relatedViews": [
-      {
-        "label": "Svenska finansiärer",
-        "href": "./",
-        "active": true
-      },
-      {
-        "label": "Horisont Europa",
-        "href": "../",
-        "active": false
-      }
-    ]
   }
 }

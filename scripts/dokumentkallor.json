@@ -31,22 +31,9 @@
       }
     }
   },
-  "vinnova": {
-    "pages": [
-      "3.4/4"
-    ],
-    "files": {
-      "heu2023.pdf": {
-        "url": "https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf"
-      },
-      "heu2025.pdf": {
-        "url": "https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf"
-      }
-    }
-  },
   "gdp": {
     "pages": [
-      "3.4/4/vinnova"
+      "3.4/4"
     ],
     "files": {
       "vinnova.csv": {
@@ -60,6 +47,9 @@
       },
       "vr.csv": {
         "url": "https://stvrdatalagret.gdp.vr.se/csvfiles/1a.beslutadFinansiering.csv"
+      },
+      "kpi.json": {
+        "url": "https://statistikdatabasen.scb.se/api/v2/tables/TAB7052/data?lang=sv&outputFormat=json-stat2&valueCodes%5BContentsCode%5D=000001Z8&valueCodes%5BTid%5D=*"
       }
     }
   }

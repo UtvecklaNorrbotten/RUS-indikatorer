@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'assets/dokumentindikatorer.json').read_text())
-ANCHORS = {'3.4/4': (2025, 54201263), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
+ANCHORS = {'3.4/4': (2025, 264479028.29), '3.4/5': (2025, 70), '3.4/6': (2025, 6),
            '3.4/7': (2024, 21), '4.4/5': (2025, 94.58), '4.4/6': (2024, 84.5699354730762)}
 
 
@@ -98,6 +98,28 @@ def main():
                     assert 'Stockholms län' in page.locator('.plot-header h2').inner_text()
                 rows = selected_csv(page)
                 year, expected = ANCHORS[id]
+                if id == '3.4/4':
+                    data = json.loads((ROOT / id / 'data.json').read_text())
+                    year = data['priceYear']
+                    assert {r['Inflationsjustering'] for r in rows} == {'Ja'}
+                    assert {r['Prisniva'] for r in rows} == {f'{year} års priser'}
+                    expected = float(next(r['Kallvarde'] for r in rows if int(r['Ar']) == year))
+                    page.get_by_role('button', name='Filter', exact=True).click()
+                    control = page.get_by_label('Inflationsjustering', exact=True)
+                    control.select_option('Nej')
+                    page.get_by_role('button', name='Filter', exact=True).click()
+                    nominal = selected_csv(page)
+                    assert {r['Prisniva'] for r in nominal} == {'Löpande priser'}
+                    for fixed, raw in zip(rows, nominal, strict=True):
+                        assert fixed['Ar'] == raw['Ar']
+                        assert abs(float(fixed['Varde'].replace(',', '.')) -
+                                   float(raw['Kallvarde']) * float(rows[-1]['KPI'].replace(',', '.')) /
+                                   float(raw['KPI'].replace(',', '.'))) < 0.006
+                    page.get_by_role('button', name='Filter', exact=True).click()
+                    page.get_by_role('button', name='Återställ urval', exact=True).click()
+                    assert control.input_value() == 'Ja'
+                    if page.locator('.controls').is_visible():
+                        page.get_by_role('button', name='Filter', exact=True).click()
                 anchor = [r for r in rows if r['Regionkod'] == '25' and r['Ar'] == str(year)]
                 assert len(anchor) == 1, (id, anchor)
                 assert float(anchor[0]['Varde'].replace(',', '.')) == expected, (id, anchor)

@@ -1,29 +1,23 @@
-# PRV, PTS och Horisont Europa: källor, definitioner och drift
+# PRV, PTS och GDP: källor, definitioner och drift
 
-Uppdrag: arbetsboken **Indikatorer RUS 2026-12-02.xlsx**, Blad1, raderna 68–71 och 91–92, inklusive cellkommentarerna. Källa 1 används. Beställaren godkände den 6 december 2026 att ersätta den ursprungliga beskrivningen av Vinnovas projektmedel med Horisont Europa och att använda PRV:s nyaste årsbok om en sådan finns. PRV:s [årsbokssida](https://www.prv.se/sv/om-oss/statistik/statistikarsbok/) listar årsbok 2025 som senaste utgåva. Inga API:er används som ersättning för PDF- eller Excel-källorna.
+Källor för indikatorerna 3.4/4–7 och 4.4/5–6.
 
 ## Levererade indikatorer och originalkontroller
 
 | Indikator | Geografi och period | Originalvärde kontrollerat mot CSV och webbdata | Status |
 | --- | --- | --- | --- |
-| [3.4/4](../3.4/4/) | Norrbottens län sedan programstart 2021 | 35 078 913 euro (2023) och 54 201 263 euro (2025) | Två överlappande årsboksuppgifter |
+| [3.4/4](../3.4/4/) | Län och riket från 2018 | GDP och SCB TAB7052 | Beviljade medel, fasta eller löpande priser |
 | [3.4/5](../3.4/5/) | Alla 21 län, 2020–2025 | Norrbotten 2025: 70; årsbok 2025, avsnitt 10.3, tryckt sida 44/PDF-sida 45 | Klar; länsjämförelse |
 | [3.4/6](../3.4/6/) | Alla 21 län, 2020–2025 | Norrbotten 2025: 6; årsbok 2025, avsnitt 11.1, tryckt sida 51/PDF-sida 52 | Klar; länsjämförelse, revideringar dokumenterade |
 | [3.4/7](../3.4/7/) | Alla 21 län, 2014–2024 | Norrbotten 2024: 21; separata förstakällans årstabell, rad Norrbotten/kolumn 2024 | Klar för kontrollerade år; 2025 avvisad av summeringskontroll |
 | [4.4/5](../4.4/5/) | Riket, Norrbotten och länets 14 kommuner, 2021–2025 | Norrbotten/hushåll/totalt 2025: 94,58 %. Flik `Hastighet län hushåll`, cell O116 = 0,9458. Nämnare F116 = 125 960 | Klar; hushåll/företag och totalt/tätbebyggt/glesbebyggt |
 | [4.4/6](../4.4/6/) | Samma geografier, 2016–2024 | Norrbotten/grund 2024: 84,5699354730762 %. Flik `Yttäckning - aggregerad`, HK93 = 0,845699354730762 | Klar för exakt begärt teknikurval; grund/+8/+16 dB. 2025 kräver jämförbarhetskontroll |
 
-PDF-sidorna för PRV och Vinnova har även granskats visuellt. Uppgifterna är ansökningar respektive **beviljade** EU-medel, inte registreringar, beviljade immaterialrätter eller utbetalningar. Varje indikators `data.csv` innehåller originalets tal eller markering, redovisat värde, enhet, källa, filversion, tabell och sida/cell. För PTS bredband ingår källans nämnare. JSON och CSV jämförs före filbyte.
+## 3.4/4 Beviljade medel
 
-## 3.4/4: vad årsboken mäter
+[SCB:s KPI, TAB7052](https://statistikdatabasen2.scb.se/sv/table/TAB7052) används för fasta priser. Beloppet multipliceras med årsmedeltalet för det senaste avslutade året med KPI och divideras med årsmedeltalet för utbetalningsåret. Avrundning till ören görs efter summering. Filtret är aktiverat som standard. Löpande priser visar ursprungliga belopp.
 
-[Horisont Europa – årsbok 2023, Vinnova](https://www.vinnova.se/publikationer/horisont-europa-arsbok-2023/) publicerades 19 april 2024. [PDF, tabell 78 på sidan 111](https://www.vinnova.se/globalassets/publikationer/2024/arsbokheu2023_tillganglig.pdf#page=111).
-
-[Årsbok 2025, tabell 86 på PDF-sida 102](https://www.vinnova.se/globalassets/publikationer/horisont-europa-arsbok-2025.pdf#page=102) redovisar 93 deltaganden varav 10 koordinatorer. Årsboken anger början av februari 2026 i inledningen och en eCorda-leverans den 10 januari 2026 i metoden. Årsbok 2023 avser bilagans brytdatum februari 2024. Välj årsbok för att se respektive ackumulerat belopp.
-
-Valutan är euro. Beloppet konverteras inte till kronor. Länstillhörigheten bygger enligt metodavsnittet på sidan 57 på organisationernas egna uppgifter i EU-kommissionens Deltagandeportal. Det kan vara huvudkontorets län. Antagandet att beloppet visar FoU som faktiskt bedrivs i Norrbotten kan därför vara fel: organisationer kan bedriva verksamhet i flera län.
-
-[Beviljade medel från fyra svenska finansiärer](../3.4/4/vinnova/) omfattar Vinnova, Formas, Forte och Vetenskapsrådet från 2018 till senast avslutade kalenderår. Adressen finns kvar för tidigare inbäddningar. Varje belopp i beslutadFinansiering räknas en gång för mottagarens säteslän och planerat betalningsår. Ändringsbeslut ingår. Riket omfattar alla svenska mottagare, inklusive dem utan registrerat län. Beloppen får inte läggas ihop med Horisont Europa eftersom svenska finansiärer även fördelar samfinansierade bidrag (Vinnovas årsbok 2025, s. 21).
+[Beviljade medel från fyra svenska finansiärer](../3.4/4/) omfattar Vinnova, Formas, Forte och Vetenskapsrådet från 2018 till senaste avslutade kalenderår med KPI. Varje belopp i beslutadFinansiering räknas en gång för mottagarens säteslän och planerat betalningsår. Ändringsbeslut ingår. Riket omfattar alla svenska mottagare, inklusive dem utan registrerat län.
 
 Kör `python scripts/uppdatera_dokumentdata.py --source=gdp --force` med GDP_VINNOVA_API_KEY, GDP_FORMAS_API_KEY, GDP_FORTE_API_KEY och GDP_VR_API_KEY i miljön. Anropen till finansieradeaktiviteter kontrolleras mot x-totalrecords, unika diarienummer och myndigheternas [tabell 1a](https://gdphub.se/csv-files). Endast aggregerade belopp sparas. Vid avvikelse lämnas tidigare data kvar.
 
@@ -105,16 +99,16 @@ Endast de valda indikatorernas `data.json`, `data.csv` och källans versionsfil 
 python -m pip install -r scripts/requirements-dokument.txt
 python scripts/uppdatera_dokumentdata.py --source=prv
 python scripts/uppdatera_dokumentdata.py --source=pts
-python scripts/uppdatera_dokumentdata.py --source=vinnova
+python scripts/uppdatera_dokumentdata.py --source=gdp
 # Ett urval utan att ändra källans gemensamma referensversion:
 python scripts/uppdatera_dokumentdata.py --source=prv 3.4/5
 ```
 
-HTTP HEAD kontrollerar stark ETag när den finns. Annars hämtas filen och dess SHA-256 jämförs före ombearbetning. För patentsidans HTML jämförs också normaliserat huvudinnehåll, så ändrad spårningskod eller navigationsattribut inte tvingar fram ny PDF-läsning. Ett misslyckat HEAD-anrop leder till direkt filhämtning, inte till att källan felaktigt bedöms oförändrad. Ändrad parser, geografilista, källinställning eller indikatorinställning tvingar också bearbetning. Referensversionerna finns i `.github/kallstatus/{prv,pts,vinnova}.json` och sparas först efter validerad körning av hela källans urval. I Actions sparas de tillsammans med validerade data på main.
+HTTP HEAD kontrollerar stark ETag när den finns. Annars hämtas filen och dess SHA-256 jämförs före ombearbetning. För patentsidans HTML jämförs också normaliserat huvudinnehåll, så ändrad spårningskod eller navigationsattribut inte tvingar fram ny PDF-läsning. Ett misslyckat HEAD-anrop leder till direkt filhämtning, inte till att källan felaktigt bedöms oförändrad. Ändrad parser, geografilista, källinställning eller indikatorinställning tvingar också bearbetning. Referensversionerna finns i `.github/kallstatus/{prv,pts,gdp}.json` och sparas först efter validerad körning av hela källans urval. I Actions sparas de tillsammans med validerade data på main.
 
 Filer delas mellan de indikatorer som läser samma källa. Excelrubriker, mått, bas, geografikoppling, enheter, år, dubbletter, procentintervall och tidigare publicerad täckning kontrolleras. Tidigare numeriska värden får inte försvinna till null utan granskning. Oväntade årgångar avvisas tills definitionerna granskats. Misslyckad indikator behåller sina tidigare data; övriga kan sparas. Körsammanfattningen markerar misslyckandet. Versionsreferensen uppdateras inte efter en delvis misslyckad källkörning.
 
-En ny årsfil behöver registreras efter metodgranskning; det här flödet gissar inte nya filadresser eller definitioner. Särskilt gäller detta Vinnovas ackumulerade årsböcker och PTS ändrade teknikrubriker. Efter sparning verifieras både JSON och CSV mot GitHub Pages. Ett misslyckat test eller en ändrad källkod under publiceringen markeras som fel i körningen. Inga original-PDF:er eller arbetsböcker lagras i repot.
+En ny årsfil behöver registreras efter metodgranskning; det här flödet gissar inte nya filadresser eller definitioner. Särskilt gäller detta PTS ändrade teknikrubriker. Efter sparning verifieras både JSON och CSV mot GitHub Pages. Ett misslyckat test eller en ändrad källkod under publiceringen markeras som fel i körningen. Inga original-PDF:er eller arbetsböcker lagras i repot.
 
 ## Samordning och granskning
 

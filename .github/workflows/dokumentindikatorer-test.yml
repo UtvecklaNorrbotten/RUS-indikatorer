@@ -1,4 +1,4 @@
-name: PRV, PTS och Horisont Europa · kontroller
+name: PRV, PTS och GDP · kontroller
 
 on:
   pull_request:

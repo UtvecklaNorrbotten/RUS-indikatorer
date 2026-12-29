@@ -53,8 +53,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 3.2/1 | [Branschbredd](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/1/) | SCB via Kolada, N45702 | [JSON](3.2/1/data.json) |
 | 3.2/2 | [Chefer efter kön och bransch](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.2/2/) | SCB, TAB4436 | [JSON](3.2/2/data.json) |
 | 3.4/3 | [Yrken med krav på högskolekompetens](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/3/) | SCB, TAB4436 | [JSON](3.4/3/data.json) |
-| 3.4/4 | [Beviljade medel inom Horisont Europa till deltagare i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
-| 3.4/4 | [Beviljade medel från fyra svenska forskningsfinansiärer](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/vinnova/) | Vinnova, Formas, Forte och Vetenskapsrådet via GDP | [JSON](3.4/4/vinnova/data.json) · [CSV](3.4/4/vinnova/data.csv) |
+| 3.4/4 | [Beviljade medel från fyra svenska forskningsfinansiärer](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/4/) | Vinnova, Formas, Forte och Vetenskapsrådet via GDP | [JSON](3.4/4/data.json) · [CSV](3.4/4/data.csv) |
 | 3.4/5 | [Nationella varumärkesansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/5/) | PRV | [JSON](3.4/5/data.json) · [CSV](3.4/5/data.csv) |
 | 3.4/6 | [Nationella designansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/6/) | PRV | [JSON](3.4/6/data.json) · [CSV](3.4/6/data.csv) |
 | 3.4/7 | [Svenska patentansökningar per län](https://utvecklanorrbotten.github.io/RUS-indikatorer/3.4/7/) | PRV | [JSON](3.4/7/data.json) · [CSV](3.4/7/data.csv) |
@@ -85,9 +84,9 @@ Varje indikatorsida med statistik har en fil som heter `data.json` i samma mapp 
 | [Gemensam folkmängdstabell](data/folkmangd.csv) | Folkmängden den 31 december från 1995 för riket, Norrbottens län och länets 14 kommuner. Tabellen används bland annat för att beräkna antalet anmälda brott per 100 000 invånare. |
 | [Mappar för manuell uppladdning](indata/) | Här finns mappar för [Kulturdatabasen](indata/kulturdatabasen/), [Brå](indata/bra/1.4-5/), [Länstrafiken](indata/lanstrafiken/4.1-2/), [Pipos](indata/pipos/) och [Energiluppen](indata/energiluppen/). En mapp kan finnas redan innan någon har laddat upp underlaget. |
 | [Källversioner](.github/kallstatus/) | Uppgifter som används för att kontrollera om en källa har ändrats sedan den senaste godkända hämtningen. |
-| [Inställningar för indikatorsidorna](assets/indikatorer.json) | Rubriker, enheter, källor och val i diagrammen. För [PRV, PTS och Vinnova](scripts/dokumentkallor.json) finns också en lista över de dokument som används. |
+| [Inställningar för indikatorsidorna](assets/indikatorer.json) | Rubriker, enheter, källor och val i diagrammen. För [PRV, PTS och GDP](scripts/dokumentkallor.json) finns också en lista över de dokument som används. |
 
-GitHub innehåller inte alla originalfiler. När statistiken hämtas från PRV, PTS och Vinnova sparas till exempel de bearbetade värdena i JSON och CSV. Originalrapporterna och arbetsböckerna finns hos respektive myndighet.
+GitHub innehåller inte alla originalfiler. När statistiken hämtas från PRV, PTS och GDP sparas till exempel de bearbetade värdena i JSON och CSV. Originalrapporterna och arbetsböckerna finns hos respektive myndighet.
 
 **Alla uppladdade filer blir offentliga.** Följ [guiden för uppladdning](indata/README.md) och kontrollera att innehållet får publiceras.
 
@@ -110,8 +109,7 @@ Källorna skiljer sig åt i vilka år och geografiska områden de täcker. Ett s
 - **Arbetsmarknad och inkomst (2.2).** Indikatorerna 1 och 2 utgår från var arbetsplatsen ligger. Medianinkomsten anges i tusen kronor i löpande priser. Arbetslösheten beräknas som andel av arbetskraften och sysselsättningsgraden som andel av befolkningen i vald åldersgrupp.
 - **Utbildning (2.3).** Personer med okänd utbildning ingår i befolkningen när utbildningsandelarna beräknas. Övergång till eftergymnasial utbildning redovisas efter avgångsläsår och bostadsort. Uppföljningstiden avgör vilka år du kan välja. För folkbildning används SCB:s publicerade totaler.
 - **Företagare (3.1/2).** Andelen beräknas bland de sysselsatta i respektive grupp. SCB ändrade indelningen av företagare 2024.
-- **Svenska finansiärer (3.4/4).** Beviljade medel från Vinnova, Formas, Forte och Vetenskapsrådet visas tillsammans från 2018 för svenska mottagare. Beloppen följer mottagarens säteslän och planerat utbetalningsår. Medlen kan överlappa med Horisont Europa och ska inte summeras med EU-beloppen.
-- **Horisont Europa (3.4/4).** Årsböckerna 2023 och 2025 visar ackumulerade beviljade EU-medel från 2021. Välj en årsbok i filtret. Beloppen överlappar och ska inte summeras.
+- **Svenska finansiärer (3.4/4).** Beviljade medel från Vinnova, Formas, Forte och Vetenskapsrådet visas tillsammans från 2018 för svenska mottagare. Beloppen följer mottagarens säteslän och planerat utbetalningsår. Grundvyn visar fasta priser enligt SCB:s årsmedeltal för KPI (TAB7052). Välj Nej under Inflationsjustering för att visa löpande priser.
 - **Patent (3.4/7).** År 2025 saknas eftersom länens summa skiljer sig från den publicerade totalsiffran med 300 ansökningar.
 - **Mobiltäckning (4.4/6).** Metoden ändrades 2020. Jämför därför åren före och efter 2020 med försiktighet. Teknikurvalet för 2025 behöver kontrolleras innan året kan läggas till.
 
@@ -125,7 +123,7 @@ Källorna skiljer sig åt i vilka år och geografiska områden de täcker. Ett s
 - [Hälsa och välmående](docs/malbild-1.4.md)
 - [Gymnasiet och långtidsarbetslöshet](docs/powerbi-kompetens.md)
 - [Företag och yrken](docs/fyra-foretags-yrkesindikatorer.md)
-- [Horisont Europa, immateriella rättigheter, bredband och mobiltäckning](docs/prv-pts-horisont.md)
+- [Forskningsfinansiering, immateriella rättigheter, bredband och mobiltäckning](docs/prv-pts-gdp.md)
 - [Cykelvägar, flyg och sjöfart](docs/transportindikatorer.md)
 - [Utsläpp och trafikskador](docs/malbild-4.3.md)
 
@@ -144,7 +142,7 @@ För att starta en uppdatering själv, öppna [GitHub Actions](https://github.co
 - **Kolada.** Värden hämtas vid varje körning eftersom äldre uppgifter kan ändras. Nästa planerade publiceringsdag säger inget om när värdena senast ändrades.
 - **Brå.** [Brå-flödet](.github/workflows/webbdata-bra.yml) kontrollerar de två senaste sparade åren och alla nya år. Välj full historik om äldre uppgifter har ändrats.
 - **Sjötrafik.** Skriptet letar upp den senaste årsarbetsboken, läser om de två senaste åren och behåller äldre historik.
-- **Årsrapporter.** Granska nya årgångar från PRV, PTS och Vinnova innan du lägger till dem i [listan över dokument](scripts/dokumentkallor.json). För energi i flerbostadshus lägger du till granskade årsrapporter under `files` för 4.4/3 i [indikatorernas inställningar](assets/indikatorer.json).
+- **Årsrapporter.** Granska nya årgångar från PRV och PTS innan du lägger till dem i [listan över dokument](scripts/dokumentkallor.json). För energi i flerbostadshus lägger du till granskade årsrapporter under `files` för 4.4/3 i [indikatorernas inställningar](assets/indikatorer.json).
 
 Kör kommandona från projektets rotmapp. Välj det kommando som passar uppgiften.
 

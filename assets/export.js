@@ -1,5 +1,5 @@
-import {profile,download} from "./diagram.js?v=14";
-import {filename,filterPanel} from "./standard.js?v=rus24";
+import {profile,download} from "./diagram.js?v=rus48";
+import {filename,filterPanel} from "./standard.js?v=rus48";
 
 function add(parent, tag, text = "", className = "") {
   const node = document.createElement(tag);

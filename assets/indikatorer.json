@@ -129,7 +129,8 @@
         ]
       }
     ],
-    "note": "Årtalet på x-axeln är femårsperiodens sista år. Tabellen och CSV-filen visar hela femårsperioden."
+    "note": "Årtalet på x-axeln är femårsperiodens sista år. Tabellen och CSV-filen visar hela femårsperioden.",
+    "defaultComparisonRegion": ""
   },
   "1.4/2": {
     "region": "25",
@@ -222,6 +223,7 @@
   "1.4/3": {
     "region": "25",
     "regionCodes": [
+      "00",
       "01",
       "03",
       "04",
@@ -329,7 +331,8 @@
       }
     ],
     "note": "Andel av alla invånare 16–24 år i respektive grupp som uppfyller UVAS-definitionen. Sekretessmarkerade uppgifter visas som luckor.",
-    "methodUrl": "https://www.mucf.se/rapporter-och-statistik/statistik-om-unga-som-varken-arbetar-eller-studerar"
+    "methodUrl": "https://www.mucf.se/rapporter-och-statistik/statistik-om-unga-som-varken-arbetar-eller-studerar",
+    "defaultComparisonRegion": ""
   },
   "3.1/1": {
     "map": "norrbotten-kommuner.json",
@@ -608,7 +611,7 @@
   },
   "1.1/1": {
     "dataset": "Kulturkostnad_per_invanare",
-    "title": "Kulturkostnad per invånare",
+    "title": "Bruttokostnad för kultur per invånare",
     "description": "Kommunernas och regionens kostnad för det egna kulturåtagandet, i kronor per invånare och löpande priser.",
     "unit": "Kronor per invånare",
     "rounding": {
@@ -728,7 +731,8 @@
         "active": false,
         "href": "./rivning/"
       }
-    ]
+    ],
+    "dynamicAxis": true
   },
   "1.2/2": {
     "dataset": "Bostadsbestand",
@@ -777,7 +781,10 @@
         "totalLabel": "Samtliga upplåtelseformer",
         "compare": "Jämför upplåtelseformer"
       }
-    ]
+    ],
+    "comparison": "index",
+    "defaultComparisonRegion": "",
+    "dynamicAxis": true
   },
   "1.2/3": {
     "dataset": "Bostadsmarknadslage",
@@ -793,7 +800,7 @@
     "unit": "Kommunens bedömning",
     "source": "Boverkets bostadsmarknadsenkät via Kolada",
     "sourceUrl": "https://www.boverket.se/sv/om-boverket/oppna-data/bostadsmarknadsenkaten/",
-    "note": "Bedömningen avser vald grupp. Saknas betyder att en bedömning inte har publicerats för urvalet.",
+    "note": "Saknas betyder att en bedömning inte har publicerats för urvalet.",
     "valueLabels": {
       "0": "Brist",
       "1": "Balans",
@@ -926,10 +933,9 @@
         "url": "https://statistikdatabasen2.scb.se/sv/table/TAB638"
       }
     ],
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
     "methodInfo": {
-      "label": "Röjandeskydd från 2025",
-      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan åldersgrupper eller kön summera till något annat än SCB:s publicerade total. Åldersandelarna beräknas med den publicerade totalen och kan tillsammans avvika något från 100 procent."
+      "label": "Statistiken är röjandeskyddad från 2025",
+      "text": "Statistiken är röjandeskyddad från 2025, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
     "region": "25",
     "keepMissingPeriods": true,
@@ -956,7 +962,7 @@
         "field": "Aldersgrupp",
         "label": "Åldersgrupp",
         "compare": "Jämför åldersgrupper",
-        "default": "__compare",
+        "default": "Totalt",
         "order": [
           "0–19 år",
           "20–64 år",
@@ -972,7 +978,8 @@
         "order": [
           "Kvinnor",
           "Män"
-        ]
+        ],
+        "default": "__compare"
       },
       {
         "field": "Matt",
@@ -987,7 +994,8 @@
           "Antal": "Antal personer"
         }
       }
-    ]
+    ],
+    "populationTotal": true
   },
   "2.1/3": {
     "dataset": "Gymnasiebehorighet",
@@ -1045,7 +1053,8 @@
           "Män"
         ]
       }
-    ]
+    ],
+    "defaultComparisonRegion": ""
   },
   "2.1/4": {
     "dataset": "Hogskolebehorighet",
@@ -1100,9 +1109,11 @@
         "order": [
           "Kvinnor",
           "Män"
-        ]
+        ],
+        "default": "__compare"
       }
-    ]
+    ],
+    "defaultComparisonRegion": ""
   },
   "2.1/5": {
     "dataset": "Ekonomisk_forsorjningskvot",
@@ -1125,10 +1136,9 @@
       }
     ],
     "note": "Från hela folkmängden den 31 december dras årsgenomsnittet av sysselsatta 15–74 år efter bostadsort. Skillnaden divideras med antalet sysselsatta och multipliceras med 100. SCB ändrade klassificeringen av företagare 2024.",
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
     "methodInfo": {
-      "label": "Röjandeskydd i källuppgifterna",
-      "text": "SCB använder Cell Key Method (CKM) för att skydda enskilda personer. SCB tillför en liten slumpmässig osäkerhet i uppgifterna om sysselsättning och från 2025 även i folkmängden. Kvoten bygger på de publicerade värdena."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
     "comparison": "level",
     "region": "25",
@@ -1247,11 +1257,13 @@
     ],
     "awaitingFirstData": true,
     "methodInfo": {
-      "label": "Röjandeskydd i källuppgifterna",
-      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
-    "groupedBars": "Bransch"
+    "groupedBars": "Bransch",
+    "seriesBreaks": [
+      2024
+    ]
   },
   "2.2/2": {
     "dataset": "Sysselsatta_sektor",
@@ -1329,11 +1341,13 @@
     ],
     "awaitingFirstData": true,
     "methodInfo": {
-      "label": "Röjandeskydd i källuppgifterna",
-      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
-    "groupedBars": "Sektor"
+    "groupedBars": "Sektor",
+    "seriesBreaks": [
+      2024
+    ]
   },
   "2.2/3": {
     "dataset": "Median_nettoinkomst",
@@ -1341,7 +1355,7 @@
     "measureCode": "0000021T",
     "title": "Mediannettoinkomst",
     "description": "Årlig median för personer som bott i Sverige hela året. Beloppen är i löpande priser.",
-    "unit": "Tusen kronor",
+    "unit": "Tusental kronor",
     "source": "SCB, inkomst- och taxeringsregistret",
     "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB354",
     "note": "Nettoinkomsten omfattar bland annat lön, pension, bidrag och kapitalinkomster efter skatt och avdrag för exempelvis återbetalda studielån. Medianen är det mittersta värdet när inkomsterna ordnas efter storlek. Vistelsetid gäller utrikes födda.",
@@ -1415,7 +1429,8 @@
     ],
     "awaitingFirstData": true,
     "availableFilters": true,
-    "keepMissingPeriods": true
+    "keepMissingPeriods": true,
+    "zeroBaseline": true
   },
   "2.2/4": {
     "dataset": "Arbetsloshet",
@@ -1498,10 +1513,9 @@
     ],
     "awaitingFirstData": true,
     "methodInfo": {
-      "label": "Röjandeskydd i källuppgifterna",
-      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
     "comparison": "level",
     "keepMissingPeriods": true,
     "seriesBreaks": [
@@ -1637,10 +1651,9 @@
     ],
     "awaitingFirstData": true,
     "methodInfo": {
-      "label": "Röjandeskydd i källuppgifterna",
-      "text": "SCB använder Cell Key Method (CKM), som tillför en liten slumpmässig osäkerhet för att skydda enskilda personer. Därför kan publicerade totaler skilja sig från summan av delarna. Små värden bör tolkas med försiktighet."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
-    "methodUrl": "https://www.scb.se/FAQ-CKM",
     "comparison": "level",
     "keepMissingPeriods": true,
     "seriesBreaks": [
@@ -1672,8 +1685,8 @@
     ],
     "note": "Inflyttningar per 1 000 invånare med samma kön och födelseregion i området den 31 december. Flytt inom kommunen ingår inte. Länet omfattar flyttar från andra län och utlandet. Riket omfattar flyttar från utlandet. Från 2025 används SCB:s publicerade totaler.",
     "methodInfo": {
-      "label": "Slumpmässig osäkerhet från 2025",
-      "text": "SCB använder Cell Key Method (CKM) för att skydda enskilda personer. Publicerade totaler kan skilja sig från summan av sina delar."
+      "label": "Statistiken är röjandeskyddad från 2025",
+      "text": "Statistiken är röjandeskyddad från 2025, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
     "regionCodes": [
       "00",
@@ -1735,8 +1748,8 @@
     "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB3166",
     "note": "Slutliga årsgenomsnitt för sysselsatta 15–74 år. Samtliga företagare är summan av de två företagargrupperna. Nämnaren är SCB:s total för samma geografi, ålder, kön och födelseregion. År 2024 ändrade SCB metoden för att klassificera företagare. Avbrottet i linjen markerar metodbytet.",
     "methodInfo": {
-      "label": "Röjandeskydd i BAS",
-      "text": "SCB skyddar enskilda personer genom att tillföra en liten slumpmässig osäkerhet. Publicerade delgrupper kan därför summera till ett annat värde än totalen. Det påverkar särskilt andelar för små grupper."
+      "label": "Statistiken är röjandeskyddad",
+      "text": "Statistiken är röjandeskyddad, vilket innebär att vissa värden har justerats något för att skydda enskilda personer."
     },
     "region": "25",
     "regionCodes": [
@@ -2179,7 +2192,7 @@
     "unit": "Deltagare per 100 invånare 7–25 år",
     "source": "Riksidrottsförbundet, LOK-stöd per område",
     "sourceUrl": "https://www.rf.se/forskning-och-statistik/statistik/lok-stod-per-omrade",
-    "note": "RF:s färdiga kommunnyckeltal från fliken Tabell Kommun används. Varje person som deltagit i minst en aktivitet som beviljats LOK-stöd räknas en gång. Kommunen följer folkbokföringsadressen, inte föreningens adress. Nämnaren är invånare 7–25 år den 31 december i samma könskategori. Måttet avser deltagande, inte medlemskap i en förening. Kommunandelar summeras eller medelvärdesberäknas inte till län eller rike.",
+    "note": "Varje person som deltagit i minst en aktivitet som beviljats LOK-stöd räknas en gång. Kommunen följer folkbokföringsadressen, inte föreningens adress. Nämnaren är invånare 7–25 år den 31 december i samma könskategori. Måttet avser deltagande, inte medlemskap i en förening.",
     "region": "2580",
     "regionCodes": [
       "2505",
@@ -2198,7 +2211,7 @@
       "2584"
     ],
     "map": "norrbotten-kommuner.json",
-    "defaultView": "map",
+    "defaultView": "trend",
     "comparison": "none",
     "keepMissingPeriods": true,
     "dimensions": [
@@ -2211,7 +2224,8 @@
         "order": [
           "Kvinnor",
           "Män"
-        ]
+        ],
+        "default": "__compare"
       }
     ],
     "rounding": {
@@ -2514,7 +2528,8 @@
         "active": false,
         "href": "../rivning/"
       }
-    ]
+    ],
+    "dynamicAxis": true
   },
   "1.2/1/rivning": {
     "dataset": "Rivna_bostader",
@@ -2573,6 +2588,7 @@
         "active": true,
         "href": "../rivning/"
       }
-    ]
+    ],
+    "dynamicAxis": true
   }
 }

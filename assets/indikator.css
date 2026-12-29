@@ -541,3 +541,14 @@ main .controls.floating-filters {
 @media (max-width: 600px) {
   .floating-filters > .field { flex-basis: 100%; }
 }
+
+@media (min-width:701px) {
+  .series-header > p { grid-column:1; margin:0; }
+  .series-header > nav { grid-column:2; grid-row:1 / span 2; justify-self:end; }
+  .grouped-bars .visual:not(.table-mode) { grid-template-columns:minmax(0,1fr) minmax(285px,36%); }
+}
+.grouped-bars .panel th { overflow-wrap:anywhere; }
+.grouped-bars .panel .values-scroll { overflow:auto; }
+.year-range { max-width:32rem; margin:8px auto; text-align:center; }
+.year-range input { margin:0; }
+.data-grid { box-sizing:border-box; }

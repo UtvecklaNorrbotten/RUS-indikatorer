@@ -1,3 +1,4 @@
+import { legendWidth } from "./linjer.js?v=rus48";
 // Gemensamma funktioner för indikatorer, även för separata diagram i samma sida.
 export function filename(title, kind, extension) {
   return title.replace(/[\\/:*?"<>|]/g, "-") + " - " + kind + "." + extension;
@@ -70,7 +71,7 @@ export function filterPanel(panel, views, id, button) {
       if (!field.hidden && enabled.length > 1) count++;
       const option = select.selectedOptions[0];
       const group = option?.closest("optgroup")?.label;
-      select.title = (group ? group + " · " : "") + (option?.text ?? "");
+      select.title = (group ? group + ", " : "") + (option?.text ?? "");
       if (field.classList.contains("reference") && !panel.closest("[data-culture]")) {
         let label = field.querySelector(".choice-label");
         if (!label) {
@@ -189,7 +190,7 @@ export async function chartPng(canvas, charts, title, subtitle, source, legend, 
   let y=top+(contentHeight-count*dy)/2+dy;
   ctx.font="400 "+Math.min(14,dy*0.9)+"px "+profile.bodyFont;
   legend.forEach(({color,dash,bar},i)=>{
-    ctx.strokeStyle=color; ctx.lineWidth=bar ? 10 : 2.8*scale;
+    ctx.strokeStyle=color; ctx.lineWidth=bar ? 10 : legendWidth*scale;
     const pattern = Array.isArray(dash) ? dash : !dash || dash==="none" ? [] : dash.split(" ").map(Number);
     ctx.setLineDash(pattern.map(n => n*scale));
     ctx.beginPath(); ctx.moveTo(598,y-4); ctx.lineTo(630,y-4); ctx.stroke();
@@ -253,7 +254,7 @@ export function mobileInspection(root, chart, map, panel) {
     map.append(mapOutline);
     const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
     const value = path.getAttribute('aria-label') || 'Värde saknas';
-    mapValue.textContent = year ? year + ' · ' + value : value;
+    mapValue.textContent = year ? year + ', ' + value : value;
     mapTip.hidden = false;
     const rect = map.getBoundingClientRect();
     const visual = panel.parentElement.getBoundingClientRect();
@@ -270,7 +271,7 @@ export function mobileInspection(root, chart, map, panel) {
     if (!selectedPath || mapTip.hidden || map.hasAttribute("hidden")) return;
     const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
     const value = selectedPath.getAttribute('aria-label') || 'Värde saknas';
-    mapValue.textContent = year ? year + ' · ' + value : value;
+    mapValue.textContent = year ? year + ', ' + value : value;
     const rect = map.getBoundingClientRect();
     const visual = panel.parentElement.getBoundingClientRect();
     mapTip.style.top = (Math.max(0, rect.top - mapTip.offsetHeight - 6) - visual.top) + 'px';
@@ -355,4 +356,46 @@ export function mobileInspection(root, chart, map, panel) {
   window.addEventListener('scroll', place, {passive: true});
 
   root.querySelector(".toolbar").addEventListener("click", () => { hide(); hideMap(); });
+}
+
+// Mät innan en tabell öppnas. Även årval och radbrytningar tar plats i inbäddningen.
+document.addEventListener("click", event => {
+  const toggle = event.target.closest(".table-toggle");
+  if (!toggle) return;
+  const root = toggle.closest(".indicator-section, main");
+  const grid = root?.querySelector(".data-grid");
+  if (!grid) return;
+  const height = root.getBoundingClientRect().height;
+  grid.style.maxHeight = "";
+  queueMicrotask(() => {
+    if (grid.hidden) return;
+    const reserve = root.getBoundingClientRect().height - grid.getBoundingClientRect().height;
+    grid.style.maxHeight = Math.max(0, Math.floor(height - reserve)) + "px";
+  });
+}, true);
+
+export function yearRange(parent, years, value, change) {
+  const label = document.createElement("label");
+  label.className = "map-year-control year-range";
+  const text = document.createElement("span");
+  const input = document.createElement("input");
+  input.type = "range";
+  input.min = 0;
+  input.max = years.length - 1;
+  input.setAttribute("aria-label", "År");
+  function set(year) {
+    input.value = years.indexOf(year);
+    text.textContent = input.title = "År " + year;
+    input.setAttribute("aria-valuetext", year);
+  }
+  input.oninput = () => {
+    const year = years[+input.value];
+    set(year);
+    change(year);
+  };
+  set(value);
+  label.hidden = years.length < 2;
+  label.append(text, input);
+  parent.append(label);
+  return set;
 }

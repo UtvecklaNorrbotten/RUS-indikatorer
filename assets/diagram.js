@@ -1,3 +1,4 @@
+import { lineWidth } from "./linjer.js?v=rus48";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const numberFormat = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 
@@ -96,6 +97,7 @@ export function groupedBarChart(svg) {
   function draw() {
     const { width } = svg.getBoundingClientRect();
     if (!model || width < 100) return;
+    if (model.points) return model.draw(svg,width,model);
     const { groups, legend, unit } = model;
     const stackedLabels = width < 550 || groups.some(g => g.name.length * 8 > width / 2);
     const spacing = stackedLabels ? 53 : 36;
@@ -151,6 +153,11 @@ export function groupedBarChart(svg) {
         y: y + (stackedLabels ? 7 : 20),
         "text-anchor": stackedLabels ? "start" : "end"
       }, group.name);
+      const labelNode = labels.lastElementChild;
+      if (stackedLabels && labelNode.getComputedTextLength() > width - 16) {
+        labelNode.setAttribute("textLength", width - 16);
+        labelNode.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
       for (const [position, value] of group.values.entries()) {
         const label = `${group.name}, ${legend[position]}: ${formatValue(value)}`;
         const row = y + (stackedLabels ? 15 : 4) + position * 13;
@@ -400,7 +407,7 @@ export function lineChart(svg, onYear, onLeave) {
           continue;
         }
         if (seriesBreaks.includes(year)) penDown = false;
-        segments.push(`${penDown ? "L" : "M"}${x(year)},${y(value)}`);
+        segments.push(`${penDown ? "L" : "M"}${pointX(year,line.id)},${y(value)}`);
         penDown = true;
         const margin = line.margins?.get(year);
         if (Number.isFinite(margin)) {
@@ -416,9 +423,9 @@ export function lineChart(svg, onYear, onLeave) {
         const py = y(value);
         svgNode(group, "circle", { "data-line": line.id, cx: px, cy: py, r: 2.7, fill: line.color });
       }
-      if (!valueLabels) svgNode(group, "path", {
+      svgNode(group, "path", {
         "data-line": line.id, d: segments.join(" "), fill: "none", stroke: line.color,
-        "stroke-width": selected?.has(line.id) ? 3.8 : 2.8,
+        "stroke-width": selected?.has(line.id) ? lineWidth + 1 : lineWidth,
         "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": line.dash
       });
     }
@@ -526,7 +533,7 @@ export function annualChartPng(canvas, model, title, subtitle, source) {
       ctx.fill();
       return;
     }
-    ctx.lineWidth = 3;
+    ctx.lineWidth = lineWidth;
     ctx.lineCap = "butt";
     ctx.lineJoin = "round";
     ctx.strokeStyle = line.color;

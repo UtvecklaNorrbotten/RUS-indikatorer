@@ -70,6 +70,7 @@ bygg_webbdata <- function(data, dataset, installningar, datum = NA_character_) {
     version = 2L,
     dataset = dataset,
     updated = as.character(datum)[1],
+    fetched = if (is.na(datum)) format(Sys.time(), "%Y-%m-%d", tz = "Europe/Stockholm") else NULL,
     regions = as.list(setNames(regioner$Region, regioner$Regionkod)[sort(regioner$Regionkod)])
   ), setNames(list(I(perioder)), if (kvartal) "periods" else "years"), list(
     dimensions = lapply(kategorier, I),

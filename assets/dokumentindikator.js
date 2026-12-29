@@ -1,10 +1,11 @@
+import { legendWidth } from "./linjer.js?v=rus48";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash } from "./linjer.js?v=3";
-import {specialControls,drawMapPng} from "./export.js?v=rus24";
-import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus33";
-import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=21';
-import { municipalityMap } from './kommunkarta.js?v=4';
+import { lineDash } from "./linjer.js?v=rus48";
+import {specialControls,drawMapPng} from "./export.js?v=rus48";
+import {filename,chartPng,mobileInspection,outlineMap} from "./standard.js?v=rus48";
+import { datasetValueAxis, lineChart, groupedBarChart, download, formatValue, svgNode, profile } from './diagram.js?v=rus48';
+import { municipalityMap } from './kommunkarta.js?v=rus48';
 
 const add = (parent, tag, text = '', className = '') => {
   const node = document.createElement(tag);
@@ -53,7 +54,7 @@ async function start(root) {
   const data = await load('./data.json');
   if (data.version !== 3 || config.dataset !== data.dataset) throw new Error('Fel dataformat eller dataset');
   const gdp = config.dataset === 'GDP_Beviljade_medel';
-  const separator = gdp ? ', ' : ' · ';
+  const separator = gdp ? ', ' : ', ';
   let sourceDate = '';
   if (gdp) {
     config.unit = 'mnkr';
@@ -64,7 +65,7 @@ async function start(root) {
     }
     // The energy file's HTTP Last-Modified can predate observations in the
     // file. The data retrieval date is the comparable and verifiable date.
-    if (data.updated) sourceDate = '. Data hämtade ' + data.updated;
+    if (data.updated) sourceDate = '. Senaste datahämtningen ' + data.updated;
   }
   const geometry = config.map ? await load(`../../assets/${config.map}`) : null;
   const regions = data.regions;
@@ -118,7 +119,7 @@ async function start(root) {
     [['level','Nivå'], ['index','Utveckling (index)']], 'level', render);
   let baseYear;
   const priceLevel = () => state.parts[0] === 'Ja' ? data.priceYear + ' års priser' : 'Löpande priser';
-  const unit = () => baseYear == null ? config.unit : (gdp ? 'Index ' : 'Index, ') + baseYear + ' = 100';
+  const unit = () => baseYear == null ? config.unit : (gdp ? 'Index ' : 'Index ') + baseYear + ' = 100';
   function amount(row) {
     if (baseYear == null || !Number.isFinite(row?.Varde)) return row?.Varde;
     const base = get(baseYear, row.Regionkod)?.Varde;
@@ -141,7 +142,7 @@ async function start(root) {
     render();
   });
   if (config.breaks?.length) {
-    add(root, 'p', 'Metodförändringar: ' + config.breaks.map(b => `${b.year}: ${b.text}`).join(' · ')
+    add(root, 'p', 'Metodförändringar: ' + config.breaks.map(b => `${b.year}: ${b.text}`).join(', ')
       + '. Linjer kopplas inte över dessa gränser.', 'document-breaks');
   }
   const viewNote = geometry && add(root, 'p', '', 'selection-note');
@@ -199,7 +200,7 @@ async function start(root) {
     metadata.append(' via GDP');
   } else link(metadata, config.source, config.sourceUrl);
   if (gdp) metadata.append(sourceDate + '.');
-  else if (data.updated) metadata.append(`. Publicerad ${data.updated}.`);
+  else if (data.updated) metadata.append(`. Senaste datahämtningen ${data.updated}.`);
   else metadata.append('. Säkert publicerings- eller uppdateringsdatum saknas.');
   const note = add(footer, 'p', config.note, 'metadata');
   if (data.priceYear) {
@@ -218,7 +219,7 @@ async function start(root) {
       link(li, name, source.url);
       li.append(`${separator}SHA-256 ${source.sha256}`);
     }
-    link(add(footer, 'p', '', 'metadata'), 'Öppna i eget fönster', location.href);
+
   }
   let shownRows = [];
   const codes = () => state.compare && state.compare !== state.region
@@ -248,7 +249,7 @@ async function start(root) {
     year.select.value = String(y);
     if (!config.snapshot && state.view !== 'map') chart.focus(y);
     shownRows = (state.view === 'map' ? mapCodes : codes()).map(code => get(y, code)).filter(Boolean);
-    caption.textContent = `${config.snapshot ? 'Årsbok ' : ''}${y}${separator}${unit()}`;
+    caption.textContent = slider && !sliderBox.hidden ? unit() : `${config.snapshot ? 'Årsbok ' : ''}${y}${separator}${unit()}`;
     tbody.replaceChildren();
     references?.replaceChildren();
     for (const row of shownRows) {
@@ -265,8 +266,8 @@ async function start(root) {
       const li = add(references, 'li');
       const page = /PDF-sida (\d+)|^Sida (\d+)/.exec(row.Position);
       link(li, `${row.Region}: ${labelValue(row)} ${row.Enhet}`, row.Kalla + (page ? `#page=${page[1] ?? page[2]}` : ''));
-      li.append(` · ${row.Tabell}; ${row.Position}`);
-      if (row.Namnare !== undefined) li.append(` · Nämnare: ${formatValue(row.Namnare)} ${row.Bas.toLowerCase()}`);
+      li.append(`, ${row.Tabell}; ${row.Position}`);
+      if (row.Namnare !== undefined) li.append(`, Nämnare: ${formatValue(row.Namnare)} ${row.Bas.toLowerCase()}`);
     }
     if (state.view === 'map') {
       updateMap({ year: y, regions, values: Object.fromEntries(shownRows.map(r => [r.Regionkod, r.Varde])),
@@ -305,7 +306,7 @@ async function start(root) {
     refresh(isMap);
     if (viewNote) {
       viewNote.hidden = !isMap;
-      viewNote.textContent = 'Välj en kommun i kartan eller tabellen för att visa dess tidsserie. Färgskalan är densamma för alla år.';
+      viewNote.textContent = 'Klicka på en kommun i kartan eller tabellen för att visa dess tidsserie. Färgskalan är densamma för alla år.';
     }
     if (geometry) {
       mapSvg.toggleAttribute('hidden', !isMap);
@@ -315,7 +316,7 @@ async function start(root) {
     }
     chartSvg.toggleAttribute('hidden', isMap);
     heading.textContent = (isMap ? 'Kommuner i Norrbottens län' : codes().map(c => regions[c]).join(' och '))
-      + (gdp || baseYear == null ? '' : ' · ' + unit())
+      + (gdp || baseYear == null ? '' : ', ' + unit())
       + (data.priceYear ? separator + priceLevel() : state.parts.length ? separator + state.parts.join(separator) : '');
     legend.replaceChildren();
     const selectedRows = data.rows.filter(row => codes().includes(row.Regionkod)
@@ -323,7 +324,7 @@ async function start(root) {
     empty.hidden = isMap || selectedRows.some(row => row.Varde !== null);
     if (config.snapshot) {
       const row = data.rows.find(item => item.Ar === state.year);
-      heading.textContent += ' · Årsbok ' + row.Ar;
+      heading.textContent += ', Årsbok ' + row.Ar;
       snapshot.textContent = `${formatValue(row.Varde)} euro`;
       chart.render({ groups: [{ name: 'Norrbotten', values: [row.Varde] }], legend: ['Beviljade medel'], unit: 'Euro' });
     } else if (!isMap) {
@@ -336,7 +337,7 @@ async function start(root) {
         const dash = lineDash(i);
         const swatch = svgNode(span, "svg", { width: 34, height: 9, "aria-hidden": true });
         svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
-          stroke: color, "stroke-width": 3, "stroke-dasharray": dash });
+          stroke: color, "stroke-width": legendWidth, "stroke-dasharray": dash });
         span.append(regions[code]);
         return { id: code, name: regions[code], values: new Map(periods.map(y => [y, amount(get(y, code))])),
           color, dash };
@@ -349,6 +350,7 @@ async function start(root) {
     }
     showYear(state.pin ?? years.at(-1));
     if (slider) {
+      slider.title=String(state.year);
       slider.value=years.indexOf(state.year);
       yearLabel.textContent=state.year;
       slider.setAttribute("aria-valuetext",String(state.year));
@@ -391,7 +393,7 @@ async function start(root) {
       const entries=mapCodes.map(code=>({code,value:get(state.year,code)?.Varde,label:labelValue(get(state.year,code)),
         color:mapSvg.querySelector('[data-region="'+code+'"]').getAttribute("fill")}))
         .sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity));
-      drawMapPng(canvas,entries,heading.textContent+" · "+state.year,source,["0 %","100 %"],
+      drawMapPng(canvas,entries,heading.textContent+", "+state.year,source,["0 %","100 %"],
         {config,geometry,regions,unit:config.unit,formatObservation:formatValue});
     } else await chartPng(canvas,[chartSvg],config.title,heading.textContent,source,keys,profile);
   }

@@ -1,8 +1,9 @@
+import { lineWidth, legendWidth } from "./linjer.js?v=rus48";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash, vegaDash } from "./linjer.js?v=3";
-import { filterPanel, filename, chartPng } from "./standard.js?v=rus33";
-import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=21";
+import { lineDash, vegaDash } from "./linjer.js?v=rus48";
+import { yearRange, filterPanel, filename, chartPng } from "./standard.js?v=rus48";
+import { download, svgNode, profile, formatValue, timeSteps } from "./diagram.js?v=rus48";
 
 const background = "#F8F9F6";
 const font = "Segoe UI, Arial, sans-serif";
@@ -16,7 +17,7 @@ const wastePatterns = [
 ];
 const locale = { decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", " kr"] };
 const byName = (a, b) => a.localeCompare(b, "sv");
-const historyLegendStrokeWidth = 4;
+const historyLegendStrokeWidth = legendWidth;
 const breadthFormat = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function barSelection(fields, name) {
@@ -82,7 +83,7 @@ function migrationSpec(sex, types, unit, years) {
       order: { field: "Ordning", type: "quantitative", sort: "ascending" }
     },
     layer: [
-      { mark: { type: "area", fillOpacity: 0.42, line: { strokeWidth: 2.4 } },
+      { mark: { type: "area", fillOpacity: 0.42, line: { strokeWidth: lineWidth } },
         encoding: { strokeDash: { field: "Variabel", type: "nominal", legend: null,
           scale: { domain: types, range: types.map((_, i) => vegaDash(i)) } } } },
       {
@@ -121,7 +122,7 @@ function configureBreadthTrend(spec, years, series) {
   const { point, ...line } = spec.mark;
   spec.layer = [
     {
-      mark: line,
+      mark: { ...line, strokeWidth: lineWidth },
       encoding: {
         strokeDash: { field: "Region_kort", type: "nominal", legend: null,
           scale: { domain: series.map(item => item.name), range: series.map(item => item.dash) } }
@@ -391,7 +392,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       selection.legend(item, type);
       const swatch = svgNode(item, "svg", { width: 34, height: 9, "aria-hidden": true });
       svgNode(swatch, "line", { x1: 0, x2: 34, y1: 4.5, y2: 4.5,
-        stroke: powerBiColors[i], "stroke-width": 3, "stroke-dasharray": lineDash(i) });
+        stroke: powerBiColors[i], "stroke-width": legendWidth, "stroke-dasharray": lineDash(i) });
       add(item, "span", type);
     }
   }
@@ -464,11 +465,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const source = add(footer, "p", "Källa: ", "metadata");
   link(source, config.source, config.sourceUrl);
   for (const item of config.sources ?? []) {
-    source.append(" · ");
+    source.append(", ");
     link(source, item.label, item.url);
   }
   const updated = /^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "") ? data.updated : null;
-  if (updated) source.append(`. Statistiken uppdaterades senast ${updated}.`);
+  if (!updated && data.fetched) source.append(`. Senaste datahämtningen ${data.fetched}.`);
+  if (updated) source.append(`. Senast uppdaterad ${updated}.`);
   add(footer, "p", config.note, "metadata");
   if (config.methodInfo) addMethodInfo(footer, config.methodInfo, id);
   setupEmbed(root, footer);
@@ -491,14 +493,14 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
   const generalRows = migration ? [] : years.flatMap(year => codes.map(code => row(year, code, [])));
   const availableYears = years.filter(year => generalRows.some(item => item.Ar === year && Number.isFinite(item.Varde)));
   const shownYears = availableYears.slice(breadth ? -1 : -wastePatterns.length);
-  const latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
+  let latestRows = generalRows.filter(item => shownYears.includes(item.Ar));
   const selectedCodes = () => [region, reference].filter(Boolean);
   const migrationRows = () => sexes.flatMap(sex => selectedCodes().map(code => years.flatMap(year =>
     types.map(type => row(year, code, [sex, type, birth])))));
   const historyKeys = () => historySeries.filter(item => region ? selectedCodes().includes(item.code) : shownRegions.has(item.code))
     .map(item => region ? {...item, color:geographyColor(item.code,reference,profile)} : item);
   const selectionKey = () => JSON.stringify([region,reference,baseYear,birth,sexChoice,typeChoice]);
-  const historyUnit = () => baseYear == null ? "Andel (%)" : "Index, " + baseYear + " = 100";
+  const historyUnit = () => baseYear == null ? "Andel (%)" : "Index " + baseYear + " = 100";
   const historyRows = () => baseYear == null ? generalRows : generalRows.filter(item => item.Ar >= baseYear).map(item => {
     const base = get(baseYear,item.Regionkod,[]);
     return {...item, original:item.Varde, Varde: base > 0 && Number.isFinite(item.Varde) ? 100*item.Varde/base : null};
@@ -534,7 +536,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         types.reduce((sum,type) => sum + (get(year,code,[sex,type,birth],true) ?? 0),0)))));
       for (const sex of sexes) for (const code of selectedCodes()) {
         const spec = migrationSpec(sex, types, config.unit, years);
-        spec.title.text += " · " + regions[code];
+        spec.title.text += ", " + regions[code];
         if (typeChoice) spec.encoding.color.scale.range = [powerBiColors[allTypes.indexOf(typeChoice)]];
         spec.encoding.y.scale.domain = [0,maximum];
         next.push(makeChart(plot(),spec,rows[next.length]));
@@ -652,7 +654,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
         : history && (!region || reference) ? historyKeys() : [];
       const canvas = document.createElement("canvas");
       const sub = migration || history ? selectedCodes().map(code => regions[code]).join(" och ") || (keys.length===codes.length?"Alla geografier":"Valda geografier") : subtitle?.textContent ?? "";
-      await chartPng(canvas,documents,title,migration ? sub+" · Födelseregion: "+birth : sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
+      await chartPng(canvas,documents,title,migration ? sub+", Födelseregion: "+birth : sub,`Källa: ${config.source.split(",")[0]}${data.updated ? ". Senast uppdaterad "+data.updated : ""}`,keys,profile);
       const png = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
       if (!png) throw new Error("PNG saknas");
       download(png,"image/png",filename(title,"diagram","png"));
@@ -670,7 +672,12 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
     delete spec.title;
     spec.height = history ? 405 : 445;
     if (!history) {
-      subtitle.textContent = `År ${shownYears[0]}`;
+      yearRange(root, availableYears, shownYears[0], year => {
+        latestRows = generalRows.filter(item => item.Ar === year);
+        subtitle.textContent = "År " + year;
+        update();
+      });
+      subtitle.textContent = "År " + shownYears[0];
       const bars = spec.layer[0];
       bars.encoding.color = {field:"barColor",type:"nominal",scale:null,legend:null};
       bars.params = [barSelection(["Region_kort"], "stapel")];
@@ -683,7 +690,7 @@ export async function renderPowerBiPage(root, config, data, id, ui) {
       formatBreadthTooltip(bars.encoding.tooltip);
       const names = [...latestRows].sort((a, b) => (b.Varde ?? -Infinity) - (a.Varde ?? -Infinity) ||
         byName(a.Region_kort, b.Region_kort)).map(item => item.Region_kort);
-      for (const layer of spec.layer) layer.encoding.x.sort = names;
+      for (const layer of spec.layer) layer.encoding.x.sort = {field:"Varde",op:"max",order:"descending"};
       spec.layer[1].mark.fontSize = 14;
       spec.layer[1].encoding.opacity = selectedOpacity("stapel");
     } else {

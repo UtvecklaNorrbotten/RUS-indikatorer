@@ -12,3 +12,6 @@ export function lineDash(index) {
 export function vegaDash(index) {
   return index === 0 ? [1, 0] : lineDash(index).split(" ").map(Number);
 }
+
+export const lineWidth = 2.8;
+export const legendWidth = 4;

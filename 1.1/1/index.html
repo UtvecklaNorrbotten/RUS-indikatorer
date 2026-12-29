@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kulturkostnad per invånare – RUS-indikatorer</title>
-  <link rel="stylesheet" href="../../assets/indikator.css?v=rus24">
-  <script type="module" src="../../assets/indikator.js?v=rus35"></script>
+  <title>Bruttokostnad för kultur per invånare – RUS-indikatorer</title>
+  <link rel="stylesheet" href="../../assets/indikator.css?v=rus48">
+  <script type="module" src="../../assets/indikator.js?v=rus48"></script>
   <style>
     .mobile-select-value { display: none; }
     .map-year-control {
@@ -278,7 +278,7 @@
         map.append(mapOutline);
         const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
         const value = path.getAttribute('aria-label') || 'Värde saknas';
-        mapValue.textContent = year ? year + ' · ' + value : value;
+        mapValue.textContent = year ? year + ', ' + value : value;
         mapTip.hidden = false;
         const rect = map.getBoundingClientRect();
         const visual = panel.parentElement.getBoundingClientRect();
@@ -295,7 +295,7 @@
         if (!selectedPath || mapTip.hidden || map.hidden) return;
         const year = panel.querySelector('select')?.selectedOptions[0]?.textContent;
         const value = selectedPath.getAttribute('aria-label') || 'Värde saknas';
-        mapValue.textContent = year ? year + ' · ' + value : value;
+        mapValue.textContent = year ? year + ', ' + value : value;
         const rect = map.getBoundingClientRect();
         const visual = panel.parentElement.getBoundingClientRect();
         mapTip.style.top = (Math.max(0, rect.top - mapTip.offsetHeight - 6) - visual.top) + 'px';
@@ -381,7 +381,7 @@
 </head>
 <body>
   <main data-indikator="1.1/1" data-map-year-slider data-table-view data-culture>
-    <h1>Kulturkostnad per invånare</h1>
+    <h1>Bruttokostnad för kultur per invånare</h1>
     <p role="status">Laddar statistik …</p>
     <noscript>Aktivera JavaScript för att visa diagrammet.</noscript>
   </main>

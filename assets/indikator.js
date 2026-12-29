@@ -1,11 +1,14 @@
+import { legendWidth } from "./linjer.js?v=rus48";
 import { seriesSelection } from "./markering.js?v=3";
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import { lineDash } from "./linjer.js?v=3";
-import { downloadControls, drawMapPng } from "./export.js?v=rus32";
-import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus33";
-import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=21";
-import { municipalityMap } from "./kommunkarta.js?v=6";
+import { lineDash } from "./linjer.js?v=rus48";
+import { downloadControls, drawMapPng } from "./export.js?v=rus48";
+import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus48";
+import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=rus48";
+import { municipalityMap } from "./kommunkarta.js?v=rus48";
 
+import { asShares, distribution } from "./sysselsatta.js";
+import { yearRange } from "./standard.js?v=rus48";
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
 
@@ -104,7 +107,7 @@ function readData(config, data) {
     }
   }
   const axes = new Map(Array.from(ranges, ([key, range]) => [key,
-    datasetValueAxis(range, config.lineAxisIntervals ?? 6, config.chartType === "groupedColumns")]));
+    datasetValueAxis(range, config.lineAxisIntervals ?? 6, config.zeroBaseline || config.chartType === "groupedColumns")]));
   const fixedAxis = parts => axes.get(metric < 0 ? null : parts[metric]);
 
   if (packed) {
@@ -202,7 +205,7 @@ function makeSeries(data, config, controls, regions) {
     return {
       id,
       name: category && (regionStyle || compareGeographies)
-        ? `${regions[code]} · ${category}` : category ?? regions[code],
+        ? `${regions[code]}, ${category}` : category ?? regions[code],
       region: code,
       regionName: regions[code],
       category,
@@ -247,14 +250,14 @@ function makeSeries(data, config, controls, regions) {
       ? periods.filter(year => year <= present.at(-1)) : periods,
     valueLabels: config.valueLabels,
     series,
-    unit: usingIndex ? `Index, ${baseYear} = 100` : unit,
+    unit: usingIndex ? `Index ${baseYear} = 100` : unit,
     hideUnit: config.hideUnit && !usingIndex,
     integerTicks: usingIndex ? config.rounding?.indexStep === 1 : Boolean(config.rounding) || unit === "Antal personer",
     quarter: data.quarter,
     schoolYear: config.periodType === "schoolYear",
     seriesBreaks: config.seriesBreaks,
     lineAxisIntervals: config.lineAxisIntervals,
-    fixedAxis: usingIndex ? indexAxis(data, config, values, years, baseYear, regions) : data.fixedAxis(values),
+    fixedAxis: config.dynamicAxis || (config.populationTotal && values.includes("Antal")) ? undefined : usingIndex ? indexAxis(data, config, values, years, baseYear, regions) : data.fixedAxis(values),
     ranking: config.ranking,
     baseYear, hasMissingBase, referenceRegion
   };
@@ -325,6 +328,7 @@ function downloadCsv(records, id, filename = `RUS-${id}.csv`) {
 function parsePage(root, config, data, geometry, id, section = false) {
   const { regions } = data;
   const { rounding } = config;
+  if (config.populationTotal) addPopulationTotal(config, data);
   const observations = readData(config, data);
   const { dimensions, get } = observations;
   const groupIndex = dimensions.findIndex(dim => dim.field === config.groupedBars);
@@ -389,6 +393,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const controlPanel = add(root, "div", "", "controls");
   const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
   const geographyComparison = field(controlPanel, "Jämför med", [], "", code => {
+    if (code && !state.comparisonRegion) state.comparison = defaultComparison;
     state.comparisonRegion = code;
     filterChanged(isGrouped);
   });
@@ -418,10 +423,16 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   const toolbar = add(root, "div", "", "toolbar");
   const views = add(toolbar, "div", "", "view-switch");
+  let scatter = false;
+  let distributionData;
+  const branchView = config.groupedBars === "Bransch";
+  const barsButton = branchView && button(views,"Staplar",() => { scatter=false; render(); },"toggle");
+  const scatterButton = branchView && button(views,"Fyrfältare",() => { scatter=true; render(); },"toggle");
   const trendButton = geometry && button(views, "Tidsserie", () => changeView("trend"), "toggle");
   const mapButton = geometry && button(views, config.mapLabel ?? "Karta", () => changeView("map"), "toggle");
   if (!config.hideReset) {
     button(toolbar, "Återställ urval", () => {
+      scatter = false;
       state.region = defaultRegion;
       state.comparison = defaultComparison;
       state.comparisonRegion = defaultReference;
@@ -457,6 +468,10 @@ function parsePage(root, config, data, geometry, id, section = false) {
     state.pinnedYear = observations.quarter ? value : Number(value);
     if (isGrouped) render();
     else displayYear(state.pinnedYear);
+  });
+  const setYear = isGrouped && yearRange(plotCard, observations.years, observations.years.at(-1), year => {
+    state.pinnedYear = year;
+    render();
   });
   const mapScale = add(sidePanel, "div", "", "map-scale");
   mapScale.toggleAttribute("data-reversed", Boolean(config.ranking));
@@ -543,14 +558,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
     toggle.textContent = !open ? "Visa som tabell" : isMap ? "Visa karta" : "Visa diagram";
     if (isMap) selectionNote.hidden = open;
     if (!isMap) svg.setAttribute("aria-label", (plotTitle.dataset.description || plotTitle.textContent) + ", " +
-      (isGrouped ? config.unit : trend.unit) + ", " + (years.length ? formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : "Uppgift saknas") + ". Alla värden finns via Visa som tabell.");
+      (scatter ? "Fyrfältare" : isGrouped ? (state.comparisonRegion ? "Procent" : config.unit) : trend.unit) + ", " + (years.length ? formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : "Uppgift saknas") + ". Alla värden finns via Visa som tabell.");
     if (!open) return;
     if (isMap) {
       setOptions(yearSelect, years.map(y => [y, formatPeriod(y)]));
       yearSelect.value = activeYear;
     }
     const [headers, ...records] = selectedRecords();
-    const metric = 3 + dimensions.length;
+    const metric = scatter ? 4 : 3 + dimensions.length;
     const columns = headers.map((_,i)=>i).filter(i => {
       if (i === 1 || (i === 0 && (isMap || isGrouped))) return false;
       if (i >= 2 && i < metric && !(i === 2 && isMap)) return new Set(records.map(row=>row[i])).size > 1;
@@ -558,8 +573,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     });
     grid.replaceChildren();
     const result = add(grid, "table");
-    add(result, "caption", config.title + " · " + plotTitle.textContent +
-      (isGrouped ? "" : isMap ? " · " + formatPeriod(activeYear) : years.length ? " · " + formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : " · Uppgift saknas")).setAttribute("aria-live", "polite");
+    add(result, "caption", config.title + ", " + plotTitle.textContent +
+      (isGrouped ? "" : isMap ? ", " + formatPeriod(activeYear) : years.length ? ", " + formatPeriod(years[0]) + "–" + formatPeriod(years.at(-1)) : ", Uppgift saknas")).setAttribute("aria-live", "polite");
     const head = add(add(result, "thead"), "tr");
     for (const i of columns) add(head, "th", headers[i]).scope = "col";
     const body = add(result, "tbody");
@@ -587,15 +602,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
   meta.append("Källa: ");
   link(meta, config.source, config.sourceUrl);
   for (const source of config.sources ?? []) {
-    meta.append(" · ");
+    meta.append(", ");
     link(meta, source.label, source.url);
   }
   if (updated) meta.append(`. Senast uppdaterad ${updated}.`);
   const snapshotInfo = data.snapshots && add(meta, "span");
-  if (geometry) {
-    meta.append(" Kartunderlag: Förenklade kommungränser utan havsyta.");
-  }
-  const method = add(footer, "p", config.note, "metadata");
+  if (!updated && data.fetched) meta.append(`. Senaste datahämtningen ${data.fetched}.`);
+  if (config.seriesBreaks?.length) meta.append(" Tidsseriebrott " + new Intl.ListFormat("sv").format(config.seriesBreaks.map(formatPeriod)) + ".");
+  const method = add(footer, "p", config.note ?? "", "metadata");
   if (config.methodUrl) {
     method.append(" ");
     link(method, "Metod och kvalitet", config.methodUrl);
@@ -648,6 +662,38 @@ function parsePage(root, config, data, geometry, id, section = false) {
     activeYear = years.includes(state.pinnedYear) ? state.pinnedYear : years.at(-1);
     setOptions(yearField.input, years.map(year => [year, formatPeriod(year)]));
     yearField.input.value = activeYear;
+    yearField.wrapper.hidden = true;
+    setYear(activeYear);
+    if (branchView) {
+      barsButton.setAttribute("aria-pressed", !scatter);
+      scatterButton.setAttribute("aria-pressed", scatter);
+      for (const f of [geography, geographyComparison, dimensionFields[1]]) f.wrapper.hidden = scatter;
+      if (scatter) {
+        distributionData = distribution(get, dimensions, activeYear, "25");
+        const {points, reference} = distributionData;
+        plotTitle.textContent = "Norrbottens län, " + activeYear;
+        selectionNote.hidden = false;
+        selectionNote.textContent = reference ? "Streckade linjer visar länets andelar inklusive okänd bransch. Kvinnor " +
+          formatValue(reference.x) + " %, eftergymnasial utbildning " + formatValue(reference.y) +
+          " %. Cirklarnas yta visar antalet sysselsatta." : "Underlag saknas.";
+        svg.toggleAttribute("hidden", !reference);
+        svgButton.disabled = !reference;
+        empty.hidden = Boolean(reference);
+        if (reference) chart.render(distributionData);
+        caption.textContent = "Andelar i procent";
+        table.tHead.rows[0].replaceChildren();
+        for (const name of ["Bransch","Kvinnor","Eftergymn."]) add(table.tHead.rows[0],"th",name);
+        rows.replaceChildren();
+        for (const p of points) {
+          const tr = add(rows,"tr");
+          add(tr,"th",p.code + " " + p.name);
+          for (const n of [p.x,p.y]) add(tr,"td",formatValue(n));
+        }
+        return;
+      }
+      table.tHead.rows[0].replaceChildren();
+      for (const name of [groupDimension.label,...legend]) add(table.tHead.rows[0],"th",name);
+    }
     const categories = dimensions.flatMap((dim, index) => [groupIndex, genderIndex].includes(index)
       ? [] : [categoryTitle(dim, state.values[index])]);
     const templates = groupDimension.parts.map(group => ({
@@ -661,18 +707,25 @@ function parsePage(root, config, data, geometry, id, section = false) {
     geographyComparison.wrapper.hidden = geographyComparison.input.options.length < 2;
     comparisonField.wrapper.hidden = true;
     const codes = [state.region, state.comparisonRegion].filter(Boolean);
-    plotTitle.textContent = [codes.map(code => regions[code]).join(" och "), activeYear, ...categories].join(" · ");
+    plotTitle.textContent = [codes.map(code => regions[code]).join(" och "), activeYear, ...categories].join(", ");
     selectionNote.hidden = true;
     groups = templates.flatMap(({name,parts}) => codes.map(code => ({
-      code, parts, name: codes.length > 1 ? name + " · " + regions[code] : name,
+      code, parts, name: codes.length > 1 ? name + ", " + regions[code] : name,
       values: parts.map(part => get(activeYear, code, part))
     })));
+    if (codes.length > 1) {
+      groups = asShares(groups);
+      selectionNote.hidden = false;
+      selectionNote.textContent = "Fördelning per " + groupDimension.label.toLowerCase() +
+        " inom valt urval. Varje kön och geografi summerar till 100 procent.";
+    }
+    const unit = codes.length > 1 ? "Procent" : config.unit;
     const present = groups.some(group => group.values.some(Number.isFinite));
     svg.toggleAttribute("hidden", !present);
     empty.hidden = present;
     svgButton.disabled = !present;
-    if (present) chart.render({ groups, legend, unit: config.unit });
-    caption.textContent = `${activeYear} · ${config.unit}`;
+    if (present) chart.render({ groups, legend, unit });
+    caption.textContent = unit;
     rows.replaceChildren();
     for (const group of groups) {
       const row = add(rows, "tr");
@@ -711,6 +764,14 @@ function parsePage(root, config, data, geometry, id, section = false) {
           ? dim.parts.filter(part => available.has(part)).length > 1
           : available.has(value));
         setOptions(f.input, options);
+        if (isGrouped && dim.field === "Aldersgrupp") {
+          const old = document.createElement("optgroup");
+          old.label = "Äldre indelningar";
+          for (const option of [...f.input.options]) {
+            if (/^(16|20)–6[45] år$/.test(option.value)) old.append(option);
+          }
+          if (old.children.length) f.input.append(old);
+        }
         if (!options.some(([value]) => value === state.values[i])) {
           state.values[i] = options[0]?.[0];
         }
@@ -783,17 +844,17 @@ function parsePage(root, config, data, geometry, id, section = false) {
     svgButton.textContent = (isMap ? "Karta" : "Diagram") + " (PNG)";
 
     if (isMap) {
-      plotTitle.textContent = ["Kommuner i Norrbottens län", ...dimensions.map((dim, i) => categoryTitle(dim, mapParts[i]))].join(" · ");
+      plotTitle.textContent = ["Kommuner i Norrbottens län", ...dimensions.map((dim, i) => categoryTitle(dim, mapParts[i]))].join(", ");
       selectionNote.textContent = mapRange
-        ? "Välj en kommun för att visa dess tidsserie. Färgskalan är densamma för alla år."
-        : "Välj en kommun för att visa dess tidsserie.";
+        ? "Klicka på en kommun för att visa dess tidsserie. Färgskalan är densamma för alla år."
+        : "Klicka på en kommun för att visa dess tidsserie.";
     } else {
       const reference = model.referenceRegion === "00" ? "riket" : regions[model.referenceRegion];
       const geoLabel = reference ? `${regions[state.region]} och ${reference}` : regions[state.region];
       const categories = dimensions.map((dim, i) => state.values[i] === compareDimension
         ? dim.compare : categoryTitle(dim, state.values[i]));
-      plotTitle.textContent = reference && categories.length && !isComparingDimension ? categories.join(" · ") : [geoLabel, ...categories].join(" · ");
-      plotTitle.dataset.description = [geoLabel, ...categories].join(" · ");
+      plotTitle.textContent = reference && categories.length && !isComparingDimension ? categories.join(", ") : [geoLabel, ...categories].join(", ");
+      plotTitle.dataset.description = [geoLabel, ...categories].join(", ");
       selectionNote.textContent = model.hasMissingBase
         ? "Index saknar gemensamt startår med positiva värden. Diagrammet visar nivåer."
         : model.baseYear !== undefined ? `Alla serier sätts till 100 för ${formatPeriod(model.baseYear)}.` : "";
@@ -822,6 +883,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     if (mapYearControl && state.view === "map") {
       mapYearSlider.value = String(Math.max(0, mapYearOptions.indexOf(year)));
       mapYearLabel.textContent = year == null ? periodLabel : `${periodLabel}: ${formatPeriod(year)}`;
+      mapYearSlider.title = mapYearLabel.textContent;
       mapYearSlider.setAttribute("aria-valuetext", year == null ? "Värde saknas" : formatPeriod(year));
     }
     if (snapshotInfo) {
@@ -840,8 +902,8 @@ function parsePage(root, config, data, geometry, id, section = false) {
     table.hidden = false;
     const isMap = state.view === "map";
     const indexed = !isMap && trend.baseYear !== undefined;
-    caption.textContent = isMap || !trend.hideUnit
-      ? `${formatPeriod(year)} · ${isMap ? unitFor(config, state.values) : trend.unit}` : formatPeriod(year);
+    caption.textContent = isMap ? unitFor(config, state.values) : !trend.hideUnit
+      ? `${formatPeriod(year)}, ${isMap ? unitFor(config, state.values) : trend.unit}` : formatPeriod(year);
     const focused = document.activeElement?.dataset?.series;
     const mapParts = coordinatesForMap();
     const mapValues = isMap ? Object.fromEntries(municipalityCodes.map(code => [code, get(year, code, mapParts)])) : {};
@@ -877,7 +939,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         const swatch = svgNode(choice, "svg", { class: "swatch", viewBox: "0 0 44 10", style: "flex-basis:44px;width:44px;height:10px", "aria-hidden": "true" });
         svgNode(swatch, "line", {
           x1: 0, x2: 44, y1: 5, y2: 5, stroke: item.color,
-          "stroke-width": 3, "stroke-dasharray": item.dash
+          "stroke-width": legendWidth, "stroke-dasharray": item.dash
         });
       }
       add(choice, "span", item.name);
@@ -894,7 +956,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
   function selectedRecords() {
     const isMap = state.view === "map";
     const indexed = !isGrouped && trend.baseYear !== undefined && !isMap;
-    const csvUnit = unitFor(config, state.values).replaceAll("₂", "2");
+    if (scatter) return [["År","Regionkod","Region","Bransch","Kvinnor (%)","Eftergymnasial utbildning (%)","Antal sysselsatta"],
+      ...distributionData.points.map(p => [activeYear,"25",regions["25"],p.name,p.x,p.y,p.total])];
+    const csvUnit = isGrouped && state.comparisonRegion ? "Procent" : unitFor(config, state.values).replaceAll("₂", "2");
     const roundedAmounts = rounding?.step > 1;
     const roundedIndex = indexed && rounding?.indexStep !== undefined;
     const header = [periodLabel, "Regionkod", "Region", ...dimensions.map(dim => dim.label), csvUnit];
@@ -946,7 +1010,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
     const isMap = state.view === "map";
     {
       const model = trend;
-      const subtitle = plotTitle.textContent + (isMap ? " · " + activeYear : "");
+      const subtitle = plotTitle.textContent + (isMap ? ", " + activeYear : "");
       const limits = isMap && [minimum.textContent, maximum.textContent];
       const parts = isMap && coordinatesForMap();
       const entries = isMap && municipalityCodes.map(code => ({
@@ -1015,11 +1079,6 @@ function renderCharts(root, config, data, geometry, id) {
     const container = selected ? root : add(root, "section", "", "indicator-section");
     parsePage(container, { ...config, ...chart, full: {config,data}, dimensions, description: selected ? config.chartDescription : undefined },
       { ...data, series }, geometry, `${id}-${chart.slug}`, !selected);
-    if (!selected) {
-      const chartUrl = new URL(overviewUrl);
-      chartUrl.searchParams.set("diagram", chart.slug);
-      link(add(container.querySelector("footer"), "p", "", "metadata"), "Öppna diagrammet separat", chartUrl);
-    }
   }
   if (!selected) setupEmbed(root, add(root, "footer"));
 }
@@ -1044,7 +1103,7 @@ try {
     const geometry = config.map ? await load(new URL(config.map, import.meta.url)) : null;
     const id = root.dataset.indikator.replaceAll("/", "-");
     if (config.powerBiView) {
-      const { renderPowerBiPage } = await import("./powerbi.js?v=rus36");
+      const { renderPowerBiPage } = await import("./powerbi.js?v=rus48");
       await renderPowerBiPage(root, config, data, id, {
         add, field, link, load, readData, setupEmbed, addMethodInfo, downloadControls, downloadCsv, button
       });
@@ -1056,4 +1115,27 @@ try {
   status.textContent = "Statistiken kunde inte laddas. Ladda om sidan för att försöka igen.";
   status.setAttribute("role", "alert");
   console.error(error);
+}
+
+// Antal i de tre ömsesidigt uteslutande åldersgrupperna. Andelar för totalen
+// beräknas mot hela befolkningen, så kvinnor och män inte båda får 100 %.
+function addPopulationTotal(config, data) {
+  const { Aldersgrupp: ages, Kon: sexes, Matt: measures } = data.dimensions;
+  const total = ages.length;
+  const count = measures.indexOf("Antal");
+  Object.assign(config.dimensions[0], { total: "Totalt", totalLabel: "Totalt" });
+  for (const code of Object.keys(data.regions)) {
+    const sums = sexes.map((_, sex) => {
+      const rows = data.series.filter(r => r[0] === code && r[2] === sex && r[3] === count);
+      return data.years.map((_, i) => rows.length === total && rows.every(r => Number.isFinite(r[4][i]))
+        ? rows.reduce((sum, r) => sum + r[4][i], 0) : null);
+    });
+    const all = sums[sexes.indexOf("Totalt")];
+    sums.forEach((values, sex) => {
+      data.series.push([code, total, sex, count, values],
+        [code, total, sex, measures.indexOf("Andel"), values.map((n,i) =>
+          n != null && all[i] > 0 ? 100 * n / all[i] : null)]);
+    });
+  }
+  ages.push("Totalt");
 }

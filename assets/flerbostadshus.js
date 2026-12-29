@@ -1,7 +1,7 @@
 import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
-import {specialControls} from "./export.js?v=rus24";
-import {filename,chartPng} from "./standard.js?v=rus24";
-import { download, formatValue, profile, svgNode } from "./diagram.js?v=14";
+import {specialControls} from "./export.js?v=rus48";
+import {yearRange,filename,chartPng} from "./standard.js?v=rus48";
+import { download, formatValue, profile, svgNode } from "./diagram.js?v=rus48";
 
 const root = document.querySelector("[data-indikator]");
 const add = (parent, tag, text = "", cls = "") => {
@@ -41,7 +41,7 @@ try {
     select.addEventListener("change", () => { changed(select.value); render(); });
     return select;
   };
-  field("År", data.years.map(y => [y, y]), state.year, y => { state.year = Number(y); });
+
   field("Mått", measures.map(m => [m, m]), state.measure, m => { state.measure = m; });
   const regions = Object.entries(data.regions).sort((a,b) => a[1].localeCompare(b[1],"sv"));
   field("Geografi", [["","Alla geografier"], ...regions], "", code => { state.region = code; });
@@ -74,7 +74,7 @@ try {
     svg.setAttribute("font-size", mobile ? "13" : "15");
     svg.replaceChildren();
     svgNode(svg, "rect", { width, height, fill: profile.white });
-    svgNode(svg, "title", {}, `${config.title} · ${state.year} · ${unit()}. Norrbotten i mörkgrönt, riket i gult.`);
+    svgNode(svg, "title", {}, `${config.title}, ${state.year}, ${unit()}. Norrbotten i mörkgrönt, riket i gult.`);
     svgNode(svg, "text", { x: left, y: 18, fill: profile.ink }, unit());
     for (let tick = 0; tick <= max; tick += step) {
       svgNode(svg, "line", { x1: x(tick), x2: x(tick), y1: top, y2: height - 30, stroke: profile.lightGray });
@@ -94,6 +94,7 @@ try {
   }
   new ResizeObserver(drawBars).observe(svg);
   document.fonts.ready.then(drawBars);
+  yearRange(root,data.years,state.year,y => { state.year=y; render(); });
   const panel = add(root, "section", "", "data-grid");
   const toolbar=add(header,"div","","toolbar");
   const views=add(toolbar,"div","","view-switch");
@@ -111,6 +112,7 @@ try {
   const footer = add(root, "footer");
   add(footer, "p", config.note, "metadata");
   const link = add(add(footer, "p", "Källa: ", "metadata"), "a", config.source);
+  if (data.updated) link.parentNode.append(". Senast uppdaterad " + data.updated + ".");
   link.href = config.sourceUrl;
   link.target = "_blank";
   link.rel = "noopener";
@@ -123,13 +125,13 @@ try {
     plot.hidden=!panel.hidden;
     items = regions.filter(([code]) => !state.region || [state.region,state.reference].includes(code)).map(([code, name]) => ({ code, name, value: get(code, state.measure, state.year) }))
       .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity) || a.name.localeCompare(b.name, "sv"));
-    title.textContent = `${state.region ? items.map(i => i.name).join(" och ") : "Län och riket"} · ${state.year} · ${unit()}`;
+    title.textContent = `${state.region ? items.map(i => i.name).join(" och ") : "Län och riket"}, ${state.year}, ${unit()}`;
     note.textContent = state.year === 2023
       ? "2023 är en modellskattning utifrån 2022 års undersökning."
       : "2024 bygger på en ny undersökning med ändrat urval. Skillnader mot 2023 påverkas även av metodändringen.";
     bars = items;
     if(panel.hidden) drawBars();
-    caption.textContent = `${state.year} · Faktisk användning · ${unit()}`;
+    caption.textContent = `${state.year}, Faktisk användning, ${unit()}`;
     valueHeading.textContent = unit();
     rows.replaceChildren();
     for (const item of items) {

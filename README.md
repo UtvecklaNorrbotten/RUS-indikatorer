@@ -169,9 +169,8 @@ Lägg till `--force` i R-kommandona eller kommandot för PTS för att bearbeta u
 
 ```html
 <iframe
-  src="https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/2/"
-  title="Bostadsbestånd i Norrbottens län och kommuner"
-  style="display: block; width: 100%; height: 800px; border: 0;">
+title="RUS-indikatorer 1.2/3"
+src="https://utvecklanorrbotten.github.io/RUS-indikatorer/1.2/3/">
 </iframe>
 ```
 

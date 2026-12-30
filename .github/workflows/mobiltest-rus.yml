@@ -1,0 +1,16 @@
+name: Mobiltest RUS
+on:
+  push:
+    branches: [mobiltest-fyrfaltare-50]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          python3 -m http.server 8080 > /tmp/server.log 2>&1 &
+          node mobile.mjs

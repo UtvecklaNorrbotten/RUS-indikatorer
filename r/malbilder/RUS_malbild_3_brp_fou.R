@@ -33,7 +33,10 @@ if (id == "N07702") {
     inner_join(fasta, by = nycklar, relationship = "one-to-one") |>
     filter(is.finite(Varde)) |>
     mutate(Varde = Varde / fast)
-  attr(df, "tillganglighetsdatum") <- as.Date(NA_character_)
+  # Kolada anger nästa planerade publicering. Använd SCB:s verifierade BRP-datum.
+  df <- df |>
+    lagg_till_pxweb2_metadata("TAB3138") |>
+    lagg_till_styrande_metadata("TAB3138")
 } else {
   etikett <- function(falt, kod) {
     namn <- unlist(pxweb2_meta(id)$dimension[[falt]]$category$label)

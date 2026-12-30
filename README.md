@@ -61,7 +61,7 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 4.2/1 | [Laddpunkter för elfordon](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/1/) | Kolada, N07710–N07713 | [JSON](4.2/1/data.json) |
 | 4.2/2 | [Passagerartrafik vid Norrbottens flygplatser](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/2/) | Transportstyrelsen, EntryScape | [JSON](4.2/2/data.json) |
 | 4.2/3 | [Godshantering i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 20 | [JSON](4.2/3/data.json) |
-| 4.2/3 | [Fartygsanlöp i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/fartyg/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19 | [JSON](4.2/3/fartyg/data.json) |
+| 4.2/3 | [Ankommande fartyg i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/fartyg/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19 | [JSON](4.2/3/fartyg/data.json) |
 | 4.3/2 | [Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/) | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 | [Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/) | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
 | 4.4/3 | [Energi för uppvärmning och varmvatten i flerbostadshus](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.4/3/) | Energimyndigheten, Energistatistik för flerbostadshus, T3.9 | [JSON](4.4/3/data.json) |

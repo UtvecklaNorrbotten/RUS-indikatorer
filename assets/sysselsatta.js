@@ -31,7 +31,7 @@ export function distribution(get, dimensions, year, region) {
   return { draw: drawDistribution, points, reference:stats(branches.parts) };
 }
 
-export function drawDistribution(svg,width,{points,reference}) {
+export function drawDistribution(svg,width,{points,reference,info}) {
   const height = Math.min(540, Math.max(360, width * .8));
   svg.style.height = height + "px";
   svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
@@ -50,18 +50,54 @@ export function drawDistribution(svg,width,{points,reference}) {
   svgNode(svg,"path",{d:`M${x(reference.x)} ${y(0)}V${y(100)} M${x(0)} ${y(reference.y)}H${x(100)}`,
     stroke:"#333","stroke-dasharray":"5 4","stroke-width":1.6});
   const max = Math.max(...points.map(p => p.total));
-  const readout = label(6,37,"","start");
+  const marks = [];
+  let active;
+  const clear = () => {
+    active?.dot.setAttribute("fill", profile.green);
+    active = null;
+    info.textContent = "Tryck på en cirkel eller för pekaren över den för att se näringsgren och värden.";
+  };
+  function show(mark) {
+    if (active === mark) return;
+    clear();
+    active = mark;
+    const { dot, p } = mark;
+    dot.setAttribute("fill", "#c35b10");
+    const title = document.createElement("strong");
+    title.textContent = p.name;
+    info.replaceChildren(title);
+    for (const line of [formatValue(p.x) + " % kvinnor",
+      formatValue(p.y) + " % med eftergymnasial utbildning",
+      formatValue(p.total) + " sysselsatta"]) {
+      info.append(document.createElement("br"), line);
+    }
+  }
+  clear();
   for (const p of [...points].sort((a,b)=>b.total-a.total)) {
     const tip = p.name + ", " + formatValue(p.x) + " % kvinnor, " + formatValue(p.y) +
       " % eftergymnasial utbildning, " + formatValue(p.total) + " sysselsatta";
-    const dot = svgNode(svg,"circle",{cx:x(p.x),cy:y(p.y),r:Math.min(23,width/20)*Math.sqrt(p.total/max),
+    const r = Math.min(23,width/20)*Math.sqrt(p.total/max);
+    const dot = svgNode(svg,"circle",{cx:x(p.x),cy:y(p.y),r,
       fill:profile.green,"fill-opacity":.73,stroke:"#254320",tabindex:0,role:"img","aria-label":tip});
-    svgNode(dot,"title",{},tip);
-    dot.onfocus = dot.onpointerenter = dot.onclick = () => {
-      readout.textContent = p.code + "   " + formatValue(p.x) + " % / " + formatValue(p.y) + " %   (" + formatValue(p.total) + ")";
-      dot.setAttribute("fill","#c35b10");
-    };
-    dot.onblur = dot.onpointerleave = () => { readout.textContent=""; dot.setAttribute("fill",profile.green); };
-    label(x(p.x),y(p.y)-5,p.code).setAttribute("pointer-events","none");
+    const mark = { dot, p, x:x(p.x), y:y(p.y), r };
+    marks.push(mark);
+    dot.onfocus = () => show(mark);
+    dot.onblur = () => { if (active === mark) clear(); };
+    label(mark.x,mark.y-5,p.code).setAttribute("pointer-events","none");
   }
+  // Ett tryck nära en liten cirkel väljer närmaste centrum. Låt sidan rulla naturligt.
+  function inspect(event, touch) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const pos = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+    const distance = m => Math.hypot(pos.x-m.x,pos.y-m.y);
+    const closest = marks.filter(m => distance(m) <= Math.max(m.r, touch ? 24 : 9))
+      .sort((a,b) => distance(a)-distance(b))[0];
+    if (closest) show(closest);
+    else clear();
+  }
+  svg.onpointermove = e => { if (e.pointerType === "mouse") inspect(e,false); };
+  svg.onpointerleave = e => { if (e.pointerType === "mouse") clear(); };
+  svg.onclick = e => inspect(e,true);
+  svg.onkeydown = e => { if (e.key === "Escape") clear(); };
 }

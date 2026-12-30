@@ -7,7 +7,7 @@ import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspecti
 import { annualChartPng, datasetValueAxis, download, formatValue, groupedBarChart, groupedColumnChart, lineChart, profile, svgNode } from "./diagram.js?v=rus49";
 import { municipalityMap } from "./kommunkarta.js?v=rus49";
 
-import { asShares, distribution } from "./sysselsatta.js";
+import { asShares, distribution } from "./sysselsatta.js?v=50";
 import { yearRange } from "./standard.js?v=rus49";
 const compareDimension = "__compare";
 const colors = [profile.green, profile.orange, profile.ink, profile.lightGreen];
@@ -457,6 +457,13 @@ function parsePage(root, config, data, geometry, id, section = false) {
     class: "chart", role: "img", "aria-label": isGrouped ? "Jämförelse mellan kvinnor och män"
       : isColumnChart ? "Grupperat stapeldiagram per år" : "Statistik som tidsserie"
   });
+  const branchInfo = branchView && add(plotCard, "div", "", "branch-info");
+  if (branchInfo) {
+    branchInfo.hidden = true;
+    branchInfo.setAttribute("role", "status");
+    branchInfo.style.cssText = "padding:6px 10px;overflow-wrap:anywhere;line-height:1.35;font-size:15px;min-height:8em";
+    svg.before(branchInfo);
+  }
   const empty = add(plotCard, "p", "Värden saknas för det här urvalet.", "selection-note");
   const mapSvg = geometry && svgNode(plotCard, "svg", {
     class: "map", role: "group", "aria-label": "Kommuner i Norrbottens län"
@@ -665,6 +672,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
     yearField.wrapper.hidden = true;
     setYear(activeYear);
     if (branchView) {
+      branchInfo.hidden = !scatter || visual.classList.contains("table-mode");
+      branchInfo.replaceChildren();
+      svg.onpointermove = svg.onclick = svg.onpointerleave = svg.onkeydown = null;
       barsButton.setAttribute("aria-pressed", !scatter);
       scatterButton.setAttribute("aria-pressed", scatter);
       for (const f of [geography, geographyComparison, dimensionFields[1]]) f.wrapper.hidden = scatter;
@@ -679,7 +689,7 @@ function parsePage(root, config, data, geometry, id, section = false) {
         svg.toggleAttribute("hidden", !reference);
         svgButton.disabled = !reference;
         empty.hidden = Boolean(reference);
-        if (reference) chart.render(distributionData);
+        if (reference) chart.render({ ...distributionData, info:branchInfo });
         caption.textContent = "Andelar i procent";
         table.tHead.rows[0].replaceChildren();
         for (const name of ["Bransch","Kvinnor","Eftergymn."]) add(table.tHead.rows[0],"th",name);

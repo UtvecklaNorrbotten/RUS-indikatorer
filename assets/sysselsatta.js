@@ -32,6 +32,9 @@ export function distribution(get, dimensions, year, region) {
 }
 
 export function drawDistribution(svg,width,{points,reference,info}) {
+  // En ändring av enbart höjden får inte ersätta cirklar under pågående tryck.
+  if (info.firstChild && svg.dataset.scatterWidth === String(width) && svg.querySelector("circle")) return;
+  svg.dataset.scatterWidth = String(width);
   const height = Math.min(540, Math.max(360, width * .8));
   svg.style.height = height + "px";
   svg.setAttribute("viewBox",`0 0 ${width} ${height}`);

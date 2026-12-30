@@ -7,6 +7,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'r/malbilder/RUS_malbild_4_kolada.R'
       - '.github/workflows/webbdata-kolada.yml'
       - '.github/workflows/webbdata.yml'
       - 'r/uppdatera_webbdata.R'

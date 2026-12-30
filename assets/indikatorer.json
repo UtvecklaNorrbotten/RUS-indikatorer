@@ -2590,5 +2590,234 @@
       }
     ],
     "dynamicAxis": true
+  },
+  "3.3/1": {
+    "dataset": "Utsläppsintensitet",
+    "title": "Utsläppsintensitet",
+    "unit": "Ton CO₂e per miljon kronor",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25"
+    ],
+    "source": "Kolada N07702 och SCB TAB3138",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N07702",
+    "tableId": "N07702",
+    "dimensions": [],
+    "note": "Växthusgasutsläpp i ton koldioxidekvivalenter per miljon kronor BRP i 2024 års priser. För riket används BNP.",
+    "comparison": "level",
+    "seriesStyle": "region"
+  },
+  "3.4/1": {
+    "dataset": "Utgifter_FoU",
+    "title": "Utgifter för FoU i relation till BRP",
+    "unit": "Andel av BRP (%)",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25"
+    ],
+    "source": "SCB TAB5798 och TAB3138",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB5798",
+    "tableId": "TAB5798",
+    "dimensions": [
+      {
+        "field": "Sektor",
+        "label": "Sektor",
+        "total": "Samtliga sektorer",
+        "totalLabel": "Samtliga sektorer",
+        "compare": "Jämför sektorer"
+      }
+    ],
+    "note": "Utgifter för egen forskning och utveckling som andel av BRP i löpande priser. För riket används BNP.",
+    "comparison": "level",
+    "seriesStyle": "region"
+  },
+  "3.4/2": {
+    "dataset": "Personal_FoU",
+    "title": "Intern personal i egen FoU",
+    "unit": "Helårspersoner per 100 000 sysselsatta",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25"
+    ],
+    "source": "SCB TAB5806, RAMS och BAS",
+    "sourceUrl": "https://statistikdatabasen2.scb.se/sv/table/TAB5806",
+    "tableId": "TAB5806",
+    "dimensions": [
+      {
+        "field": "Sektor",
+        "label": "Sektor",
+        "total": "Samtliga sektorer",
+        "totalLabel": "Samtliga sektorer",
+        "compare": "Jämför sektorer"
+      },
+      {
+        "field": "Yrke",
+        "label": "Yrkesgrupp",
+        "total": "Samtliga yrken",
+        "totalLabel": "Samtliga yrken",
+        "compare": "Jämför yrkesgrupper"
+      }
+    ],
+    "note": "Intern FoU-personal i helårspersoner per 100 000 sysselsatta efter arbetsställets belägenhet. RAMS till och med 2019, BAS från 2020. Välj en sektor för att se tillgängliga yrkesgrupper. Nämnaren är alla sysselsatta.",
+    "comparison": "level",
+    "seriesStyle": "region"
+  },
+  "4.1/1": {
+    "dataset": "Kollektivtrafiknära_läge",
+    "title": "Befolkning i kollektivtrafiknära läge",
+    "unit": "Andel av befolkningen (%)",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "source": "Kolada N07418, N07419 och N07412",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=N07418",
+    "tableId": "N07418",
+    "dimensions": [
+      {
+        "field": "Omradestyp",
+        "label": "Område",
+        "total": "Samtliga områden",
+        "totalLabel": "Samtliga områden",
+        "compare": "Jämför områden"
+      },
+      {
+        "field": "Kon",
+        "label": "Kön",
+        "total": "Totalt",
+        "totalLabel": "Totalt",
+        "compare": "Jämför kön"
+      }
+    ],
+    "note": "Högst 500 meter fågelvägen från folkbokföringsadressen till en hållplats med minst en avgång i timmen vardagar kl. 06–20.",
+    "comparison": "level",
+    "seriesStyle": "region",
+    "map": "norrbotten-kommuner.json"
+  },
+  "4.2/4": {
+    "dataset": "Persontag",
+    "title": "Framförda persontåg i Norrbotten",
+    "unit": "Antal tåg",
+    "region": "25",
+    "regionCodes": [
+      "25"
+    ],
+    "source": "Trafikanalys T0604_RT_ar",
+    "sourceUrl": "https://www.trafa.se/bantrafik/punktlighet-pa-jarnvag/",
+    "tableId": "T0604_RT_ar",
+    "dimensions": [],
+    "note": "Antal framförda persontåg i Norrbottens län.",
+    "comparison": "none",
+    "seriesStyle": "region",
+    "relatedViews": [
+      {
+        "label": "Antal tåg",
+        "href": "./",
+        "active": true
+      },
+      {
+        "label": "Punktlighet",
+        "href": "punktlighet/",
+        "active": false
+      }
+    ]
+  },
+  "4.2/4/punktlighet": {
+    "dataset": "Punktlighet",
+    "title": "Persontågens punktlighet i Norrbotten",
+    "unit": "Andel inom 60 minuter (%)",
+    "region": "25",
+    "regionCodes": [
+      "25"
+    ],
+    "source": "Trafikanalys T0604_RT_ar",
+    "sourceUrl": "https://www.trafa.se/bantrafik/punktlighet-pa-jarnvag/",
+    "tableId": "T0604_RT_ar",
+    "dimensions": [],
+    "note": "RT60 anger andelen framförda persontåg som ankom högst 60 minuter efter tidtabell.",
+    "comparison": "none",
+    "seriesStyle": "region",
+    "relatedViews": [
+      {
+        "label": "Antal tåg",
+        "href": "../",
+        "active": false
+      },
+      {
+        "label": "Punktlighet",
+        "href": "./",
+        "active": true
+      }
+    ]
+  },
+  "4.3/1": {
+    "dataset": "Fossiloberoende_personbilar",
+    "title": "Fossiloberoende personbilar",
+    "unit": "Andel personbilar (%)",
+    "region": "25",
+    "regionCodes": [
+      "00",
+      "01",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "12",
+      "13",
+      "14",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "2505",
+      "2506",
+      "2510",
+      "2513",
+      "2514",
+      "2518",
+      "2521",
+      "2523",
+      "2560",
+      "2580",
+      "2581",
+      "2582",
+      "2583",
+      "2584"
+    ],
+    "source": "Kolada U00501, Miljöfordon Sverige",
+    "sourceUrl": "https://www.kolada.se/verktyg/jamforaren/?kpi=U00501",
+    "tableId": "U00501",
+    "dimensions": [],
+    "note": "Andel personbilar som kan köras med förnybara drivmedel. Måttet visar inte vilket drivmedel som faktiskt används.",
+    "comparison": "level",
+    "seriesStyle": "region",
+    "map": "norrbotten-kommuner.json"
   }
 }

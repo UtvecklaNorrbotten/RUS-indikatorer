@@ -9,7 +9,14 @@ webbkallor <- list(
     "3.1/3/konkurser" = "RUS_malbild_3.1.3_konkurser.R"
   ),
   foretagsklimat = list("3.1/1" = "RUS_malbild_3.1.1.R"),
+  persontag = list(
+    "4.2/4" = "RUS_malbild_4.2.4.R",
+    "4.2/4/punktlighet" = "RUS_malbild_4.2.4.R"
+  ),
   scb = list(
+    "3.3/1" = "RUS_malbild_3_brp_fou.R",
+    "3.4/1" = c("RUS_malbild_3_brp_fou.R", "TAB3138"),
+    "3.4/2" = c("RUS_malbild_3_brp_fou.R", "TAB900", "TAB5837", "TAB3157"),
     "1.1/1" = c("RUS_malbild_1.1.1.R", "TAB4199", "TAB4242", "folkmangd"),
     "1.2/1" = "RUS_malbild_1.2_bostader.R",
     "1.2/1/ombyggnad" = "RUS_malbild_1.2_forandring.R",
@@ -35,6 +42,8 @@ webbkallor <- list(
     "3.1/2" = "RUS_malbild_3.1.2.R"
   ),
   kolada = list(
+    "4.1/1" = "RUS_malbild_4_kolada.R",
+    "4.3/1" = "RUS_malbild_4_kolada.R",
     "1.2/3" = "RUS_malbild_1.2_3.R",
     "1.2/6" = "RUS_malbild_1.2.6_3.2.1.R",
     "1.4/2" = "RUS_malbild_1.4_kolada.R",
@@ -66,6 +75,8 @@ strada_filer <- setNames(
 
 las_kallversion <- function(kalla, skriptinfo, installningar) {
   if (kalla == "scb") {
+    # Kolada kan revidera utsläpp även när BRP är oförändrad.
+    if (identical(installningar$tableId, "N07702")) return(NULL)
     tabeller <- c(installningar$tableId, skriptinfo[-1L])
     if ("folkmangd" %in% tabeller) {
       tabeller <- c(setdiff(tabeller, "folkmangd"), "TAB638", folkmangdens_arstabeller()$id)

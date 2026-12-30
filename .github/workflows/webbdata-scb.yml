@@ -12,6 +12,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'r/malbilder/RUS_malbild_3_brp_fou.R'
       - '.github/workflows/webbdata-scb.yml'
       - '.github/workflows/webbdata.yml'
       - 'r/uppdatera_webbdata.R'

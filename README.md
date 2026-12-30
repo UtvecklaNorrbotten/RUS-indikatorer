@@ -66,8 +66,8 @@ Listan följer målbildens och indikatorns nummer. Vissa indikatorer har flera v
 | 4.2/2 | [Passagerartrafik vid Norrbottens flygplatser](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/2/) | Transportstyrelsen, EntryScape | [JSON](4.2/2/data.json) |
 | 4.2/3 | [Godshantering i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 20 | [JSON](4.2/3/data.json) |
 | 4.2/3 | [Ankommande fartyg i Luleå och Piteå](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/3/fartyg/) | Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19 | [JSON](4.2/3/fartyg/data.json) |
-| 4.2/4 | [Framförda persontåg i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/4/) | Trafikanalys T0604_RT_ar | [JSON](4.2/4/data.json) |
-| 4.2/4 | [Persontågens punktlighet i Norrbotten](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/4/punktlighet/) | Trafikanalys T0604_RT_ar | [JSON](4.2/4/punktlighet/data.json) |
+| 4.2/4 | [Framförda persontåg](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/4/) | Trafikanalys T0604_RT_ar | [JSON](4.2/4/data.json) |
+| 4.2/4 | [Persontågens punktlighet](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.2/4/punktlighet/) | Trafikanalys T0604_RT_ar | [JSON](4.2/4/punktlighet/data.json) |
 | 4.3/1 | [Fossiloberoende personbilar](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/1/) | Kolada U00501, Miljöfordon Sverige | [JSON](4.3/1/data.json) |
 | 4.3/2 | [Växthusgasutsläpp från transporter](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/2/) | Nationella emissionsdatabasen, SMHI | [JSON](4.3/2/data.json) |
 | 4.3/3 | [Skadade i fall-, påkörnings- och cykel-mopedolyckor](https://utvecklanorrbotten.github.io/RUS-indikatorer/4.3/3/) | Transportstyrelsen, Strada | [JSON](4.3/3/data.json) |
@@ -109,7 +109,7 @@ Källorna skiljer sig åt i vilka år och geografiska områden de täcker. Ett s
 - **Utsläppsintensitet (3.3/1).** Utsläpp i ton koldioxidekvivalenter delas med BRP i miljoner kronor i 2024 års priser. SCB:s årliga volymförändringar kedjas till 2024. Kommunernas BRP saknar motsvarande volymserie.
 - **Forskning och utveckling (3.4/1 och 3.4/2).** Utgifterna för egen FoU delas med BRP i löpande priser. För riket används BNP. Intern FoU-personal mäts i helårspersoner per 100 000 sysselsatta efter arbetsställets belägenhet (RAMS till och med 2019, BAS från 2020). Sektor och yrke avgränsar täljaren. Offentliga delsektorer ingår redan i offentlig sektor.
 - **Kollektivtrafiknära läge (4.1/1).** Kolada redovisar separata andelar för hela området, inom tätort och utanför tätort. Välj område och kön i filtret.
-- **Persontåg (4.2/4).** Växla mellan antalet framförda persontåg och andelen som ankom högst 60 minuter efter tidtabell (RT60). Båda serierna avser Norrbottens län från 2013.
+- **Persontåg (4.2/4).** Växla mellan antalet framförda persontåg och andelen som ankom högst 60 minuter efter tidtabell (RT60). Båda serierna omfattar riket och 20 län från 2013. Länet bestäms av slutstationen. Gotland saknar uppgifter. Trafikanalys riksvärde för RT60 avviker från det tågviktade länsgenomsnittet. Båda nivåerna återges som publicerade.
 - **Fossiloberoende personbilar (4.3/1).** Koladas andel av samtliga personbilar visas för länets kommuner, alla län och riket.
 - **Kulturkostnad (1.1/1).** Kommunens fyra kulturposter läggs ihop och delas med antalet invånare. För länet och riket kan du visa kommunernas och regionernas kostnader var för sig eller tillsammans.
 - **Bostadsmarknad (1.2/3).** Kommunerna bedömer själva läget. I datafilen betyder 0 underskott, 1 balans och 2 överskott. Ett saknat svar anges som `null`.

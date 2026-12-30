@@ -1,6 +1,6 @@
 import { legendWidth } from "./linjer.js?v=rus49";
 import { seriesSelection } from "./markering.js?v=3";
-import { comparisonMenu, geographyColor } from "./jamforelse.js?v=1";
+import { comparisonMenu, geographyOptions, geographyColor } from "./jamforelse.js?v=2";
 import { lineDash } from "./linjer.js?v=rus49";
 import { downloadControls, drawMapPng } from "./export.js?v=rus49";
 import { filterPanel, filename, chartPng, allRecords, outlineMap, mobileInspection } from "./standard.js?v=rus49";
@@ -338,11 +338,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
   const groupDimension = dimensions[groupIndex];
   const legend = isGrouped ? dimensions[genderIndex].parts : [];
   const municipalityCodes = Object.keys(geometry?.features ?? {}).sort((a, b) => ordered(regions[a], regions[b]));
-  const geoOptions = Object.keys(regions).filter(code => !observations.regionYears || observations.regionYears.has(code)).sort((a, b) =>
-    (b === config.region) - (a === config.region) || (b === "00") - (a === "00") || ordered(regions[a], regions[b])
-  ).map(code => [code, regions[code]]);
-
-  const defaultRegion = geoOptions.some(([code]) => code === config.region) ? config.region : geoOptions[0][0];
+  const availableRegion = code => !observations.regionYears || observations.regionYears.has(code);
+  const codes = Object.keys(regions).filter(availableRegion);
+  const defaultRegion = codes.includes(config.region) ? config.region : codes.includes("00") ? "00" : codes[0];
   const defaultView = geometry && config.defaultView === "map" ? "map" : "trend";
   const defaultValues = dimensions.map(dim => dim.default ?? dim.total ?? dim.parts[0]);
   const defaultComparison = config.comparison === "index" ? "index" : "level";
@@ -391,7 +389,9 @@ function parsePage(root, config, data, geometry, id, section = false) {
 
   const culture = root.hasAttribute("data-culture");
   const controlPanel = add(root, "div", "", "controls");
-  const geography = field(controlPanel, "Geografi", geoOptions, state.region, changeRegion);
+  const geography = field(controlPanel, "Geografi", [], state.region, changeRegion);
+  geographyOptions(geography.input, regions, availableRegion);
+  geography.input.value = state.region;
   const geographyComparison = field(controlPanel, "Jämför med", [], "", code => {
     if (code && !state.comparisonRegion) state.comparison = defaultComparison;
     state.comparisonRegion = code;

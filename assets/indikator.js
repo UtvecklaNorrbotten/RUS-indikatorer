@@ -1061,36 +1061,34 @@ function parsePage(root, config, data, geometry, id, section = false) {
 }
 
 function renderCharts(root, config, data, geometry, id) {
-  const overviewUrl = new URL(window.location.href);
-  const slug = overviewUrl.searchParams.get("diagram");
-  overviewUrl.searchParams.delete("diagram");
-  overviewUrl.hash = "";
-  const selected = config.charts.find(chart => chart.slug === slug);
-  if (slug !== null && !selected) {
-    const status = root.querySelector("[role=status]");
-    status.textContent = "Diagrammet finns inte. ";
-    link(status, "Visa alla diagram", overviewUrl);
-    return;
+  const url = new URL(location.href);
+  const slug = url.searchParams.get("diagram");
+  const chart = config.charts.find(item => item.slug === slug) ?? config.charts[0];
+  const group = data.dimensions.Delomrade.indexOf(chart.group);
+  const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
+  const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
+  document.title = chart.title + " – " + config.title;
+  parsePage(root, { ...config, ...chart, full: {config,data}, dimensions, description: config.chartDescription },
+    { ...data, series }, geometry, id + "-" + chart.slug);
+  const header = root.querySelector("header");
+  const heading = header.querySelector("h1");
+  heading.textContent = config.title;
+  const question = field(header, "Välj fråga", [], chart.slug, value => {
+    url.searchParams.set("diagram", value);
+    location.replace(url.href);
+  });
+  question.wrapper.classList.add("question-picker");
+  heading.after(question.wrapper);
+  const full = add(header, "p", chart.title, "question-text");
+  question.wrapper.after(full);
+  const compact = matchMedia("(max-width: 760px)");
+  function updateOptions() {
+    setOptions(question.input, config.charts.map(item => [item.slug, compact.matches ? item.group : item.title]));
+    question.input.value = chart.slug;
+    full.hidden = !compact.matches;
   }
-
-  if (selected) {
-    document.title = `${selected.title} – RUS-indikatorer`;
-  } else {
-    root.replaceChildren();
-    const header = add(root, "header");
-    add(header, "h1", config.title);
-    add(header, "p", [config.description, config.chartDescription].filter(Boolean).join(" "));
-  }
-
-  for (const chart of selected ? [selected] : config.charts) {
-    const group = data.dimensions.Delomrade.indexOf(chart.group);
-    const series = data.series.filter(row => row[1] === group).map(([code, , ...values]) => [code, ...values]);
-    const dimensions = config.dimensions.slice(1).map(dim => ({ ...dim, default: chart.default }));
-    const container = selected ? root : add(root, "section", "", "indicator-section");
-    parsePage(container, { ...config, ...chart, full: {config,data}, dimensions, description: selected ? config.chartDescription : undefined },
-      { ...data, series }, geometry, `${id}-${chart.slug}`, !selected);
-  }
-  if (!selected) setupEmbed(root, add(root, "footer"));
+  compact.addEventListener("change", updateOptions);
+  updateOptions();
 }
 
 const root = document.querySelector("[data-indikator]");

@@ -409,12 +409,12 @@
     "note": "Antal nystartade företag enligt Tillväxtanalys kommuntabell. Inga läns- eller riksvärden beräknas från kommunerna. Saknade och sekretesskyddade uppgifter visas som luckor. Källans API saknar ett giltigt uppdateringsdatum. Konkurser visas som en separat årsserie via länken ovan.",
     "relatedViews": [
       {
-        "label": "Nystartade företag per kvartal",
+        "label": "Nystartade företag",
         "href": "./",
         "active": true
       },
       {
-        "label": "Företagskonkurser per år",
+        "label": "Konkurser",
         "href": "konkurser/"
       }
     ]
@@ -454,11 +454,11 @@
     "note": "Företagskonkurser enligt Tillväxtanalys, inklusive enskilda näringsidkare. Måttet är antal konkurser, inte antal anställda som berörs av konkurser. Redovisade nollor behålls; saknade och sekretesskyddade uppgifter visas som luckor. Nyföretagandet visas i en separat kvartalsserie via länken ovan.",
     "relatedViews": [
       {
-        "label": "Nystartade företag per kvartal",
+        "label": "Nystartade företag",
         "href": "../"
       },
       {
-        "label": "Företagskonkurser per år",
+        "label": "Konkurser",
         "href": "./",
         "active": true
       }
@@ -2425,7 +2425,7 @@
         "active": true
       },
       {
-        "label": "Fartygsanlöp",
+        "label": "Ankommande fartyg",
         "href": "fartyg/",
         "active": false
       }
@@ -2433,9 +2433,9 @@
   },
   "4.2/3/fartyg": {
     "dataset": "Fartygsanlop",
-    "title": "Fartygsanlöp i Luleå och Piteå",
-    "description": "Anlöp av ankommande handelsfartyg, per hamn och år.",
-    "unit": "Antal anlöp",
+    "title": "Ankommande fartyg i Luleå och Piteå",
+    "description": "Antal gånger handelsfartyg har anlänt till respektive hamn under året.",
+    "unit": "Antal ankomster",
     "source": "Trafikanalys, Sjötrafik, årsarbetsbok, tabell 19",
     "sourceUrl": "https://www.trafa.se/sjofart/sjotrafik/",
     "regionCodes": [
@@ -2457,7 +2457,7 @@
         "default": "Ankommande fartyg"
       }
     ],
-    "note": "Senaste årsarbetsbok hittas automatiskt på källans publiceringssida. Senaste och föregående år läses om; äldre sparade år behålls. Saknade och undertryckta uppgifter visas som luckor. Källans uppdateringsdatum saknas och ersätts inte med hämtdatum. Antal anlöp (ankommande fartyg), inte unika fartyg eller summan av ankommande och avgående. Handelsfartyg enligt källans avgränsning.",
+    "note": "Varje ankomst räknas. Samma fartyg kan därför räknas flera gånger under året.",
     "relatedViews": [
       {
         "label": "Godshantering",
@@ -2465,7 +2465,7 @@
         "active": false
       },
       {
-        "label": "Fartygsanlöp",
+        "label": "Ankommande fartyg",
         "href": "./",
         "active": true
       }

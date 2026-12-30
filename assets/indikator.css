@@ -552,3 +552,12 @@ main .controls.floating-filters {
 .year-range { max-width:32rem; margin:8px auto; text-align:center; }
 .year-range input { margin:0; }
 .data-grid { box-sizing:border-box; }
+
+.question-picker { display:grid; gap:4px; width:100%; max-width:48rem; margin:10px 0; }
+.question-picker span, .question-text { font-weight:500; }
+.question-picker select { min-width:0; min-height:44px; font-size:16px; }
+.series-navigation--switch a { text-align:center; }
+@media (max-width:700px) {
+  .series-navigation--switch { width:100%; grid-auto-columns:minmax(0,1fr); }
+  .series-navigation--switch a { padding-inline:4px; overflow-wrap:anywhere; }
+}
